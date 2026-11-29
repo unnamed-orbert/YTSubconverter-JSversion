@@ -24,7 +24,7 @@ const noWrapPadding = args.includes(NOWRAP_FLAG);
 // a largura (ver fitEdges / getWindowPosition em YttDocument).
 const EDGES_FLAG = '--bordas';
 const fitEdges = args.includes(EDGES_FLAG);
-// Corrigir duplicação massiva (src/dedup.js): de .ytt/.json3 (ou .srt com duplicação massiva) para .srt é automático, como na ferramenta YTT → SRT.
+// Corrigir duplicação massiva (src/dedup.js): de .ytt/.json3 para .srt, e de .srt/.sbv com duplicação massiva para qualquer saída, é automático, como na ferramenta YTT → SRT.
 // --manter-duplicacao desliga; --corrigir-duplicacao aplica também na saída .ytt/.ass.
 const DEDUP_FLAG = '--corrigir-duplicacao';
 const KEEP_DUP_FLAG = '--manter-duplicacao';
@@ -95,7 +95,9 @@ try {
   }
   const outputExt = extname(output).toLowerCase();
   const toSrt = outputExt === '.srt';
-  if ((forceDedup || (toSrt && !keepDuplication)) && canFixMassiveDuplication(doc)) fixMassiveDuplication(doc, { plainText: toSrt });
+  // Num .srt/.sbv com duplicação massiva a correção vale para qualquer saída (as repetições não são animação).
+  const plainInput = inputFormat === InputFormat.Srt || inputFormat === InputFormat.Sbv;
+  if ((forceDedup || ((toSrt || plainInput) && !keepDuplication)) && canFixMassiveDuplication(doc)) fixMassiveDuplication(doc, { plainText: toSrt });
   const result = convertDocument(doc, outputExt, { fadeShadowCutoff, tagHierarchy, noWrapPadding, fitEdges });
   writeFileSync(output, result.save({ bom: true }), 'utf8');
   console.log(`${input} -> ${output}`);

@@ -61,11 +61,13 @@ async function convertFile(file, targetExt) {
     noWrapPadding: noWrapPadding.checked,
     fitEdges: fitEdges.checked,
   };
-  // Corrigir duplicação massiva: só no caminho .ytt/.json3/.srt -> .srt (para .ytt/.ass a legenda fica como está).
-  const dedup = targetExt === '.srt' && fixDuplication.checked;
   const content = new Uint8Array(await file.arrayBuffer());
   const format = getInputFormat(file.name, content);
   if (!format) throw new PageError('errUnknownFormat');
+  // Corrigir duplicação massiva: num .srt/.sbv vale para qualquer saída (as repetições não são animação, voltariam
+  // no .ytt/.ass); num .ytt/.json3 só para a saída .srt (no .ytt/.ass os quadros são a animação).
+  const plainInput = format === InputFormat.Srt || format === InputFormat.Sbv;
+  const dedup = fixDuplication.checked && (targetExt === '.srt' || plainInput);
   const isYtt = format === InputFormat.Ytt;
   const name = baseName(file.name) + targetExt;
 
@@ -101,13 +103,8 @@ async function load(fileName, content, dedup, plainText) {
   return doc;
 }
 
-// A correção de duplicação só vale para a saída .srt.
-function updateDedupState() {
-  fixDuplication.disabled = format.value !== '.srt';
-  fixDuplication.closest('label').classList.toggle('disabled', fixDuplication.disabled);
-}
-format.addEventListener('change', updateDedupState);
-updateDedupState();
+// A correção de duplicação vale para qualquer saída num .srt/.sbv e só para .srt num .ytt/.json3, então a caixa
+// fica sempre disponível (o tipo de cada arquivo só é conhecido na conversão).
 
 /**
  * Arquivos carregados. Cada um guarda a linha da lista e o que está aberto dele, para ser convertido de novo quando

@@ -50,8 +50,8 @@ const STRINGS = {
     captureTitle: 'Na recuperação de tags: até quantos px do texto as cópias coloridas do \\ytchroma são capturadas e ligadas a ele. Aumente se o chroma sair picado em várias linhas soltas.',
     dedupTitle:
       'Ao converter para .srt: um .json3/.ytt cheio de estilos e animação (fade, movimento, karaokê, várias sombras) repete a mesma frase em centenas de linhas, uma por quadro, e o .srt baixado do editor de legendas do YouTube depois de mexer numa legenda assim vem igual. ' +
-      'Com isto ligado (o padrão), as repetições viram uma linha por frase, com os tempos acertados, igual à ferramenta YTT → SRT. Um .srt normal (sem repetições) não muda. Para saída .ytt/.ass não muda nada.',
-    dedupLabel: 'Corrigir duplicação massiva (.json3/.ytt/.srt para .srt)',
+      'Com isto ligado (o padrão), as repetições viram uma linha por frase, com os tempos acertados, igual à ferramenta YTT → SRT. Um .srt normal (sem repetições) não muda. Num .json3/.ytt com saída .ytt/.ass não muda nada (os quadros são a animação); num .srt/.sbv vale para todas as saídas.',
+    dedupLabel: 'Corrigir duplicação massiva (.json3/.ytt para .srt; .srt para todos)',
     cleanHeading: 'Limpar .srt/.sbv que passou pelo editor de legendas do YouTube',
     cleanWarn: '⚠ Isso acontece se você mexer no editor de legendas do YouTube: ao abrir e salvar ali uma legenda com estilos, o .srt baixado vem com tags de posição, de janela (<ws>) e de estilo no meio do texto, e com as falas repetidas quadro a quadro. Estas opções tiram essas tags antes da conversão (só valem para entrada .srt/.sbv).',
     cleanPositions: 'Remover posições',
@@ -210,8 +210,8 @@ const STRINGS = {
     captureTitle: 'When recovering tags: how many px away from the text the colored \\ytchroma copies are captured and attached to it. Increase it if the chroma comes out split into loose lines.',
     dedupTitle:
       'When converting to .srt: a .json3/.ytt full of styles and animation (fade, movement, karaoke, multiple shadows) repeats the same sentence across hundreds of lines, one per frame, and the .srt downloaded from the YouTube subtitle editor after touching such a subtitle comes out the same. ' +
-      'With this on (the default), the repeats become one line per sentence, with the timings fixed, just like the YTT → SRT tool. A normal .srt (without repeats) is left alone. For .ytt/.ass output nothing changes.',
-    dedupLabel: 'Fix massive duplication (.json3/.ytt/.srt to .srt)',
+      'With this on (the default), the repeats become one line per sentence, with the timings fixed, just like the YTT → SRT tool. A normal .srt (without repeats) is left alone. For a .json3/.ytt with .ytt/.ass output nothing changes (the frames are the animation); for a .srt/.sbv it applies to every output.',
+    dedupLabel: 'Fix massive duplication (.json3/.ytt to .srt; .srt to all)',
     cleanHeading: 'Clean up a .srt/.sbv that went through the YouTube subtitle editor',
     cleanWarn: '⚠ This happens if you touch the YouTube subtitle editor: when a styled subtitle is opened and saved there, the downloaded .srt comes with position, window (<ws>) and style tags in the middle of the text, and with the lines repeated frame by frame. These options remove those tags before converting (they only apply to .srt/.sbv input).',
     cleanPositions: 'Remove positions',
@@ -370,8 +370,8 @@ const STRINGS = {
     captureTitle: 'Al recuperar etiquetas: hasta cuántos px del texto se capturan las copias de color del \\ytchroma y se unen a él. Auméntalo si el chroma sale partido en varias líneas sueltas.',
     dedupTitle:
       'Al convertir a .srt: un .json3/.ytt lleno de estilos y animación (fade, movimiento, karaoke, varias sombras) repite la misma frase en cientos de líneas, una por cuadro, y el .srt descargado del editor de subtítulos de YouTube después de tocar un subtítulo así sale igual. ' +
-      'Con esto activado (por defecto), las repeticiones se vuelven una línea por frase, con los tiempos ajustados, igual que la herramienta YTT → SRT. Un .srt normal (sin repeticiones) no cambia. Para salida .ytt/.ass no cambia nada.',
-    dedupLabel: 'Corregir duplicación masiva (.json3/.ytt/.srt a .srt)',
+      'Con esto activado (por defecto), las repeticiones se vuelven una línea por frase, con los tiempos ajustados, igual que la herramienta YTT → SRT. Un .srt normal (sin repeticiones) no cambia. En un .json3/.ytt con salida .ytt/.ass no cambia nada (los cuadros son la animación); en un .srt/.sbv vale para todas las salidas.',
+    dedupLabel: 'Corregir duplicación masiva (.json3/.ytt a .srt; .srt a todos)',
     cleanHeading: 'Limpiar un .srt/.sbv que pasó por el editor de subtítulos de YouTube',
     cleanWarn: '⚠ Esto pasa si tocas el editor de subtítulos de YouTube: al abrir y guardar allí un subtítulo con estilos, el .srt descargado viene con etiquetas de posición, de ventana (<ws>) y de estilo en medio del texto, y con las líneas repetidas cuadro a cuadro. Estas opciones quitan esas etiquetas antes de convertir (solo valen para entrada .srt/.sbv).',
     cleanPositions: 'Quitar posiciones',
@@ -530,8 +530,8 @@ const STRINGS = {
     captureTitle: 'Lors de la récupération des balises : à combien de px du texte les copies colorées du \\ytchroma sont capturées et rattachées. Augmentez-le si le chroma sort découpé en lignes isolées.',
     dedupTitle:
       'En convertissant en .srt : un .json3/.ytt plein de styles et d’animations (fondu, mouvement, karaoké, plusieurs ombres) répète la même phrase sur des centaines de lignes, une par image, et le .srt téléchargé depuis l’éditeur de sous-titres de YouTube après avoir touché un tel sous-titre sort pareil. ' +
-      'Activé (par défaut), les répétitions deviennent une ligne par phrase, avec les temps corrigés, comme l’outil YTT → SRT. Un .srt normal (sans répétitions) ne change pas. Pour la sortie .ytt/.ass rien ne change.',
-    dedupLabel: 'Corriger la duplication massive (.json3/.ytt/.srt vers .srt)',
+      'Activé (par défaut), les répétitions deviennent une ligne par phrase, avec les temps corrigés, comme l’outil YTT → SRT. Un .srt normal (sans répétitions) ne change pas. Pour un .json3/.ytt en sortie .ytt/.ass rien ne change (les images sont l’animation) ; pour un .srt/.sbv elle vaut pour toutes les sorties.',
+    dedupLabel: 'Corriger la duplication massive (.json3/.ytt vers .srt ; .srt vers tous)',
     cleanHeading: 'Nettoyer un .srt/.sbv passé par l’éditeur de sous-titres de YouTube',
     cleanWarn: '⚠ Cela arrive si vous touchez à l’éditeur de sous-titres de YouTube : quand un sous-titre stylé y est ouvert et enregistré, le .srt téléchargé contient des balises de position, de fenêtre (<ws>) et de style au milieu du texte, et les lignes répétées image par image. Ces options retirent ces balises avant la conversion (seulement pour une entrée .srt/.sbv).',
     cleanPositions: 'Retirer les positions',

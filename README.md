@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.10.1**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.11.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
@@ -23,6 +23,8 @@ node bin/ytsubconverter.js subtitle.json3 output.ass # YouTube json3 to .ass (or
 node bin/ytsubconverter.js subtitle.json3 output.srt # clean .srt, one line per sentence (see below)
 node bin/ytsubconverter.js timedtext.ttml output.srt # YouTube TTML (fmt=ttml) to a clean .srt (or .ytt/.ass)
 node bin/ytsubconverter.js subtitle.ass output.ttml  # writes TTML
+node bin/ytsubconverter.js timedtext.vtt output.srt  # YouTube WebVTT (fmt=vtt) to a clean .srt (or .ytt/.ass)
+node bin/ytsubconverter.js subtitle.ass output.vtt   # writes WebVTT
 ```
 
 The input format is detected **from the content** (`src/detect.js`), not the extension: a json3
@@ -86,6 +88,7 @@ browser's (other languages fall back to English); it can be changed with the sel
 | .ass | ✅ | ✅ (without the "visual" mode of `VisualizingAssDocument`) |
 | .json3 (YouTube) | ✅ (extra, not in the original) | — |
 | .ttml / .dfxp | ✅ (extra) | ✅ (extra) |
+| .vtt (WebVTT) | ✅ (extra) | ✅ (extra) |
 
 ### json3
 
@@ -105,6 +108,20 @@ inline `tts:*`, inheritance), regions (become positions), clock/offset/frame/tic
 (karaoke) are supported. A TTML that YouTube made from a YTSubConverter .ytt (sdp-us profile + zwsp padding) gets its
 hidden text back: pure black text and the #A0AAB4 padding become invisible again and there is no box (YouTube
 always writes `backgroundColor="black"`). Simultaneous lines are treated as stacked by the duplication fix, as in a .srt.
+
+### WebVTT
+
+WebVTT (`.vtt`, also served by YouTube at `/api/timedtext?...&fmt=vtt`) is read and written (`src/formats/vtt.js`,
+an extra), the same way as TTML: translated to srv3 and read by the .ytt reader. YouTube's VTT keeps colors
+(`c.colorRRGGBB` classes with `::cue` rules in a `Style:` header), bold/italic/underline and a rough position (top or
+bottom via `line:0%`, the column via `position`/`align`, with the .ytt `ah` written as is); opacity, shadows,
+outline, size and font are dropped. Reading supports `STYLE` blocks (`::cue`, `::cue(.class)`, `::cue(c.class)`,
+`::cue(b)`, `::cue(#id)`, `::cue(v[voice=...])` with color/background with transparency, font, size and
+`text-shadow`), the default color classes, `<c> <b> <i> <u> <v> <lang> <ruby>/<rt>`, `<00:01.500>` timestamps
+inside a cue (karaoke), entities, `line`/`position`/`align` settings and `REGION`s (become positions). A VTT that
+YouTube made from a YTSubConverter .ytt (zwsp padding) gets its hidden text back (#A0AAB4 zwsp and black text
+invisible, no box), and identical consecutive cues are dropped. Writing produces a `STYLE` block with one class per
+style, `<b>/<i>/<u>`, `line`/`position`/`align` for the anchor, `<ruby><rt>` and timestamps for karaoke.
 
 ### Fix massive duplication
 

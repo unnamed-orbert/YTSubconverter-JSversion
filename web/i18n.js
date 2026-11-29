@@ -14,7 +14,7 @@ const STRINGS = {
     pageTitle: 'Conversor de legendas',
     heading: 'Conversor de legendas para o YouTube',
     intro:
-      'Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b> ou <b>.ttml</b> (formatos que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube, ' +
+      'Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formatos que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube, ' +
       'ou solte um <b>.ytt</b> para ver como ele fica. Solte também um vídeo (junto com a legenda ou depois) para ver a legenda por cima dele. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. ' +
       'Tudo acontece no seu navegador: o arquivo não é enviado para lugar nenhum.',
     language: 'Idioma',
@@ -61,6 +61,7 @@ const STRINGS = {
     optAss: '.ass (Aegisub, com estilos)',
     optSrt: '.srt (texto simples)',
     optTtml: '.ttml (TTML/DFXP, cores e posições)',
+    optVtt: '.vtt (WebVTT, cores e posições)',
     fadeTitle:
       'O YouTube não deixa a sombra/contorno ficar transparente (só a cor #222222), então no fade o texto some e o contorno fica, deixando um rastro. ' +
       'Com isto ligado, quando a opacidade do texto fica abaixo da porcentagem a sombra/contorno é removida e o texto some sozinho. ' +
@@ -97,7 +98,7 @@ const STRINGS = {
     dedupTitle:
       'Ao converter para .srt: um .json3/.ytt cheio de estilos e animação (fade, movimento, karaokê, várias sombras) repete a mesma frase em centenas de linhas, uma por quadro, e o .srt baixado do editor de legendas do YouTube depois de mexer numa legenda assim vem igual. ' +
       'Com isto ligado (o padrão), as repetições viram uma linha por frase, com os tempos acertados, igual à ferramenta YTT → SRT. Um .srt normal (sem repetições) não muda. Num .json3/.ytt com saída .ytt/.ass não muda nada (os quadros são a animação); num .srt/.sbv vale para todas as saídas.',
-    dedupLabel: 'Corrigir duplicação massiva (.json3/.ytt/.ttml para .srt; .srt para todos)',
+    dedupLabel: 'Corrigir duplicação massiva (.json3/.ytt/.ttml/.vtt para .srt; .srt para todos)',
     srtTagsLabel: 'Interpretar tags do .ass/.ytt dentro do .srt/.sbv ({\\an8}, <wp>…)',
     srtTagsTitle: 'Para um .srt/.sbv com tags do .ass ({\\an8}, {\\pos}, {\\c}, {\\fad}…) ou do .ytt (<wp>, <ws>, <p>) no texto, que o YouTube mostra como texto. Ligado, o .srt vira um .ass: as tags do .ass valem, <b>/<i>/<u>/<font color> viram as tags equivalentes, e os ids do .ytt viram estilos com o mesmo nome (wp="2" vira o estilo wp2, cópia do Default, para você ajustar no Aegisub). Na saída .ass baixa esse .ass; na saída .ytt os efeitos são convertidos.',
     cleanHeading: 'Simular o editor de legendas do YouTube',
@@ -152,7 +153,7 @@ const STRINGS = {
     kindMissing: "linha a mais/a menos",
     compareDist: "{px} px de distância",
     error: 'Erro: {message}',
-    errUnknownFormat: 'Não reconheci o formato desta legenda. Use .srt, .sbv, .ass, .ytt/.srv3, json3 ou .ttml.',
+    errUnknownFormat: 'Não reconheci o formato desta legenda. Use .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml ou .vtt.',
     errNoSubtitles: 'Nenhuma legenda encontrada neste arquivo.',
     previewHeading: 'Preview:',
     play: 'Tocar',
@@ -275,14 +276,14 @@ const STRINGS = {
     noScript: 'Esta página precisa de JavaScript.',
     fileWarn:
       'Abra esta página por um servidor (por exemplo o GitHub Pages); abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.',
-    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, baseado no YTSubConverter 1.6.6.',
+    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, baseado no YTSubConverter 1.6.6.',
   },
 
   en: {
     pageTitle: 'Subtitle converter',
     heading: 'Subtitle converter for YouTube',
     intro:
-      'Drop a <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b> or <b>.ttml</b> subtitle (formats YouTube serves) and download a <b>.ytt</b> ready to upload to YouTube, ' +
+      'Drop a <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> or <b>.vtt</b> subtitle (formats YouTube serves) and download a <b>.ytt</b> ready to upload to YouTube, ' +
       'or drop a <b>.ytt</b> to see how it looks. Drop a video too (with the subtitle or later) to watch the subtitle over it. The format is detected from the content, so the file can have no extension or the wrong one. ' +
       'Everything happens in your browser: the file is never uploaded anywhere.',
     language: 'Language',
@@ -329,6 +330,7 @@ const STRINGS = {
     optAss: '.ass (Aegisub, with styles)',
     optSrt: '.srt (plain text)',
     optTtml: '.ttml (TTML/DFXP, colors and positions)',
+    optVtt: '.vtt (WebVTT, colors and positions)',
     fadeTitle:
       "YouTube doesn't let shadows/outlines be transparent (except the color #222222), so during a fade the text disappears but the outline stays, leaving a trail. " +
       'With this on, once the text opacity drops below the percentage, the shadow/outline is removed and the text fades out on its own. ' +
@@ -365,7 +367,7 @@ const STRINGS = {
     dedupTitle:
       'When converting to .srt: a .json3/.ytt full of styles and animation (fade, movement, karaoke, multiple shadows) repeats the same sentence across hundreds of lines, one per frame, and the .srt downloaded from the YouTube subtitle editor after touching such a subtitle comes out the same. ' +
       'With this on (the default), the repeats become one line per sentence, with the timings fixed, just like the YTT → SRT tool. A normal .srt (without repeats) is left alone. For a .json3/.ytt with .ytt/.ass output nothing changes (the frames are the animation); for a .srt/.sbv it applies to every output.',
-    dedupLabel: 'Fix massive duplication (.json3/.ytt/.ttml to .srt; .srt to all)',
+    dedupLabel: 'Fix massive duplication (.json3/.ytt/.ttml/.vtt to .srt; .srt to all)',
     srtTagsLabel: 'Interpret .ass/.ytt tags inside the .srt/.sbv ({\\an8}, <wp>…)',
     srtTagsTitle: 'For a .srt/.sbv with .ass tags ({\\an8}, {\\pos}, {\\c}, {\\fad}…) or .ytt tags (<wp>, <ws>, <p>) in the text, which YouTube shows as text. When on, the .srt becomes an .ass: .ass tags apply, <b>/<i>/<u>/<font color> become the equivalent tags, and .ytt ids become styles with the same name (wp="2" becomes style wp2, a copy of Default, for you to adjust in Aegisub). With .ass output you download that .ass; with .ytt output the effects are converted.',
     cleanHeading: 'Simulate the YouTube subtitle editor',
@@ -420,7 +422,7 @@ const STRINGS = {
     kindMissing: "extra/missing line",
     compareDist: "{px} px apart",
     error: 'Error: {message}',
-    errUnknownFormat: "Couldn't recognize this subtitle's format. Use .srt, .sbv, .ass, .ytt/.srv3, json3 or .ttml.",
+    errUnknownFormat: "Couldn't recognize this subtitle's format. Use .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml or .vtt.",
     errNoSubtitles: 'No subtitles found in this file.',
     previewHeading: 'Preview:',
     play: 'Play',
@@ -543,14 +545,14 @@ const STRINGS = {
     noScript: 'This page needs JavaScript.',
     fileWarn:
       'Open this page through a server (for example GitHub Pages); when the file is opened straight from disk, the browser blocks JavaScript modules.',
-    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, based on YTSubConverter 1.6.6.',
+    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, based on YTSubConverter 1.6.6.',
   },
 
   es: {
     pageTitle: 'Conversor de subtítulos',
     heading: 'Conversor de subtítulos para YouTube',
     intro:
-      'Arrastra un subtítulo <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b> o <b>.ttml</b> (formatos que sirve YouTube) y descarga el <b>.ytt</b> listo para subir a YouTube, ' +
+      'Arrastra un subtítulo <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> o <b>.vtt</b> (formatos que sirve YouTube) y descarga el <b>.ytt</b> listo para subir a YouTube, ' +
       'o suelta un <b>.ytt</b> para ver cómo queda. Suelta también un video (junto con el subtítulo o después) para ver el subtítulo encima. El formato se reconoce por el contenido, así que el archivo puede venir sin extensión o con la extensión equivocada. ' +
       'Todo ocurre en tu navegador: el archivo no se envía a ningún sitio.',
     language: 'Idioma',
@@ -597,6 +599,7 @@ const STRINGS = {
     optAss: '.ass (Aegisub, con estilos)',
     optSrt: '.srt (texto simple)',
     optTtml: '.ttml (TTML/DFXP, colores y posiciones)',
+    optVtt: '.vtt (WebVTT, colores y posiciones)',
     fadeTitle:
       'YouTube no permite que la sombra/contorno sea transparente (salvo el color #222222), así que en un fundido el texto desaparece pero el contorno se queda, dejando un rastro. ' +
       'Con esto activado, cuando la opacidad del texto baja del porcentaje, se quita la sombra/contorno y el texto se desvanece solo. ' +
@@ -633,7 +636,7 @@ const STRINGS = {
     dedupTitle:
       'Al convertir a .srt: un .json3/.ytt lleno de estilos y animación (fade, movimiento, karaoke, varias sombras) repite la misma frase en cientos de líneas, una por cuadro, y el .srt descargado del editor de subtítulos de YouTube después de tocar un subtítulo así sale igual. ' +
       'Con esto activado (por defecto), las repeticiones se vuelven una línea por frase, con los tiempos ajustados, igual que la herramienta YTT → SRT. Un .srt normal (sin repeticiones) no cambia. En un .json3/.ytt con salida .ytt/.ass no cambia nada (los cuadros son la animación); en un .srt/.sbv vale para todas las salidas.',
-    dedupLabel: 'Corregir duplicación masiva (.json3/.ytt/.ttml a .srt; .srt a todos)',
+    dedupLabel: 'Corregir duplicación masiva (.json3/.ytt/.ttml/.vtt a .srt; .srt a todos)',
     srtTagsLabel: 'Interpretar etiquetas del .ass/.ytt dentro del .srt/.sbv ({\\an8}, <wp>…)',
     srtTagsTitle: 'Para un .srt/.sbv con etiquetas del .ass ({\\an8}, {\\pos}, {\\c}, {\\fad}…) o del .ytt (<wp>, <ws>, <p>) en el texto, que YouTube muestra como texto. Activado, el .srt se vuelve un .ass: las etiquetas del .ass valen, <b>/<i>/<u>/<font color> se vuelven las etiquetas equivalentes y los ids del .ytt se vuelven estilos con el mismo nombre (wp="2" se vuelve el estilo wp2, copia del Default, para ajustarlo en Aegisub). Con salida .ass se descarga ese .ass; con salida .ytt los efectos se convierten.',
     cleanHeading: 'Simular el editor de subtítulos de YouTube',
@@ -688,7 +691,7 @@ const STRINGS = {
     kindMissing: "línea de más/de menos",
     compareDist: "{px} px de distancia",
     error: 'Error: {message}',
-    errUnknownFormat: 'No se reconoció el formato de este subtítulo. Usa .srt, .sbv, .ass, .ytt/.srv3, json3 o .ttml.',
+    errUnknownFormat: 'No se reconoció el formato de este subtítulo. Usa .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml o .vtt.',
     errNoSubtitles: 'No se encontraron subtítulos en este archivo.',
     previewHeading: 'Vista previa:',
     play: 'Reproducir',
@@ -811,14 +814,14 @@ const STRINGS = {
     noScript: 'Esta página necesita JavaScript.',
     fileWarn:
       'Abre esta página desde un servidor (por ejemplo GitHub Pages); si abres el archivo directamente del disco, el navegador bloquea los módulos JavaScript.',
-    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, basado en YTSubConverter 1.6.6.',
+    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, basado en YTSubConverter 1.6.6.',
   },
 
   fr: {
     pageTitle: 'Convertisseur de sous-titres',
     heading: 'Convertisseur de sous-titres pour YouTube',
     intro:
-      'Glissez un sous-titre <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b> ou <b>.ttml</b> (formats servis par YouTube) et téléchargez le <b>.ytt</b> prêt à être envoyé sur YouTube, ' +
+      'Glissez un sous-titre <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formats servis par YouTube) et téléchargez le <b>.ytt</b> prêt à être envoyé sur YouTube, ' +
       "ou déposez un <b>.ytt</b> pour voir son rendu. Déposez aussi une vidéo (avec le sous-titre ou après) pour voir le sous-titre par-dessus. Le format est reconnu d'après le contenu : le fichier peut être sans extension ou avec une mauvaise extension. " +
       "Tout se passe dans votre navigateur : le fichier n'est envoyé nulle part.",
     language: 'Langue',
@@ -865,6 +868,7 @@ const STRINGS = {
     optAss: '.ass (Aegisub, avec styles)',
     optSrt: '.srt (texte simple)',
     optTtml: '.ttml (TTML/DFXP, couleurs et positions)',
+    optVtt: '.vtt (WebVTT, couleurs et positions)',
     fadeTitle:
       "YouTube ne permet pas de rendre l'ombre/le contour transparent (sauf la couleur #222222) : pendant un fondu, le texte disparaît mais le contour reste et laisse une trace. " +
       "Avec cette option, quand l'opacité du texte passe sous le pourcentage, l'ombre/le contour est retiré et le texte s'efface seul. " +
@@ -901,7 +905,7 @@ const STRINGS = {
     dedupTitle:
       'En convertissant en .srt : un .json3/.ytt plein de styles et d’animations (fondu, mouvement, karaoké, plusieurs ombres) répète la même phrase sur des centaines de lignes, une par image, et le .srt téléchargé depuis l’éditeur de sous-titres de YouTube après avoir touché un tel sous-titre sort pareil. ' +
       'Activé (par défaut), les répétitions deviennent une ligne par phrase, avec les temps corrigés, comme l’outil YTT → SRT. Un .srt normal (sans répétitions) ne change pas. Pour un .json3/.ytt en sortie .ytt/.ass rien ne change (les images sont l’animation) ; pour un .srt/.sbv elle vaut pour toutes les sorties.',
-    dedupLabel: 'Corriger la duplication massive (.json3/.ytt/.ttml vers .srt ; .srt vers tous)',
+    dedupLabel: 'Corriger la duplication massive (.json3/.ytt/.ttml/.vtt vers .srt ; .srt vers tous)',
     srtTagsLabel: 'Interpréter les balises .ass/.ytt dans le .srt/.sbv ({\\an8}, <wp>…)',
     srtTagsTitle: 'Pour un .srt/.sbv avec des balises .ass ({\\an8}, {\\pos}, {\\c}, {\\fad}…) ou .ytt (<wp>, <ws>, <p>) dans le texte, que YouTube affiche comme du texte. Activé, le .srt devient un .ass : les balises .ass s’appliquent, <b>/<i>/<u>/<font color> deviennent les balises équivalentes, et les ids du .ytt deviennent des styles du même nom (wp="2" devient le style wp2, copie de Default, à ajuster dans Aegisub). En sortie .ass vous téléchargez ce .ass ; en sortie .ytt les effets sont convertis.',
     cleanHeading: 'Simuler l’éditeur de sous-titres de YouTube',
@@ -956,7 +960,7 @@ const STRINGS = {
     kindMissing: "ligne en trop/manquante",
     compareDist: "{px} px d’écart",
     error: 'Erreur : {message}',
-    errUnknownFormat: "Format de sous-titre non reconnu. Utilisez .srt, .sbv, .ass, .ytt/.srv3, json3 ou .ttml.",
+    errUnknownFormat: "Format de sous-titre non reconnu. Utilisez .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml ou .vtt.",
     errNoSubtitles: 'Aucun sous-titre trouvé dans ce fichier.',
     previewHeading: 'Aperçu :',
     play: 'Lire',
@@ -1079,7 +1083,7 @@ const STRINGS = {
     noScript: 'Cette page a besoin de JavaScript.',
     fileWarn:
       "Ouvrez cette page via un serveur (par exemple GitHub Pages) : en ouvrant le fichier directement depuis le disque, le navigateur bloque les modules JavaScript.",
-    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, basé sur YTSubConverter 1.6.6.',
+    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, basé sur YTSubConverter 1.6.6.',
   },
 };
 

@@ -147,8 +147,8 @@ async function convertFile(file, targetExt) {
     const sim = await load(file.name, content, dedup, false, { youtubeUpload: true });
     ytt = convertDocument(sim, '.ytt', options).save();
   } else if (YTT_EXTENSIONS.includes(targetExt)) ytt = text;
-  // Saída .ttml: o preview mostra o que o TTML guarda (sem as sombras e efeitos que ele não tem), lendo o arquivo gerado.
-  else if (targetExt === '.ttml') ytt = convertDocument(await loadDocument(name, text), '.ytt', options).save();
+  // Saída .ttml/.vtt: o preview mostra o que o arquivo guarda (sem os efeitos que ele não tem), lendo o arquivo gerado.
+  else if (targetExt === '.ttml' || targetExt === '.vtt') ytt = convertDocument(await loadDocument(name, text), '.ytt', options).save();
   else if (isYtt && !dedup) ytt = content;
   // save() altera o documento, então o .ytt do preview sai de uma leitura nova.
   // Com a correção, o preview mostra as frases já juntas, mas com as cores e posições.

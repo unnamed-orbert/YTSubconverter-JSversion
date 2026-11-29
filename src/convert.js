@@ -5,6 +5,7 @@ import { YttDocument } from './formats/ytt.js';
 import { AssDocument } from './formats/ass/assDocument.js';
 import { Json3Document } from './formats/json3.js';
 import { TtmlDocument } from './formats/ttml.js';
+import { VttDocument } from './formats/vtt.js';
 import { detectFormat, InputFormat } from './detect.js';
 import { srtTagsToAss } from './srtTags.js';
 
@@ -17,6 +18,8 @@ const EXTENSION_FORMATS = {
   '.json': InputFormat.Json3,
   '.ttml': InputFormat.Ttml,
   '.dfxp': InputFormat.Ttml,
+  '.vtt': InputFormat.Vtt,
+  '.webvtt': InputFormat.Vtt,
   '.ass': InputFormat.Ass,
 };
 
@@ -59,17 +62,19 @@ export async function loadDocument(fileName, content, options = {}) {
       return Json3Document.parse(content);
     case InputFormat.Ttml:
       return TtmlDocument.parse(content);
+    case InputFormat.Vtt:
+      return VttDocument.parse(content);
     case InputFormat.Ass: {
       const { loadAssDocument } = await import('./formats/ass/index.js');
       return loadAssDocument(content, options);
     }
     default:
-      throw new Error('Formato de legenda não reconhecido. Use .srt, .sbv, .ass, .ytt/.srv3, json3 ou .ttml.');
+      throw new Error('Formato de legenda não reconhecido. Use .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml ou .vtt.');
   }
 }
 
 export function isExtensionSupported(ext) {
-  return ['.srt', '.sbv', '.ass', '.ytt', '.srv3', '.json3', '.json', '.ttml', '.dfxp'].includes(ext.toLowerCase());
+  return ['.srt', '.sbv', '.ass', '.ytt', '.srv3', '.json3', '.json', '.ttml', '.dfxp', '.vtt', '.webvtt'].includes(ext.toLowerCase());
 }
 
 /**
@@ -89,6 +94,9 @@ export function convertDocument(doc, newExtension, options = {}) {
     case '.ttml':
     case '.dfxp':
       return new TtmlDocument(doc);
+    case '.vtt':
+    case '.webvtt':
+      return new VttDocument(doc);
     default:
       throw new Error(`Formato de destino não suportado: ${newExtension}`);
   }

@@ -10,7 +10,7 @@
 // prontos: aqui as tags são recuperadas (src/recover/recoverTags.js, heurística) e o .ytt é refeito com mais quadros.
 
 import { loadDocument, convertDocument, getInputFormat } from './convert.js';
-import { InputFormat } from './detect.js';
+import { isFrameFormat } from './detect.js';
 import { loadStyleOptions } from './formats/ass/index.js';
 import { ORIGINAL_ANIMATION_FPS, normalizeAnimationFps } from './formats/ass/assDocument.js';
 import { recoverTags } from './recover/recoverTags.js';
@@ -26,10 +26,10 @@ export const AUTO_FPS_CANDIDATES = [20, 24, 30];
 /** Alvo padrão do automático: 80% do limite do navegador, para sobrar margem (a medida aqui é aproximada). */
 export const DEFAULT_AUTO_TARGET = 0.8;
 
-/** A entrada guarda só os quadros prontos (.ytt/.srv3/.json3): o fps passa pela recuperação das tags. */
+/** A entrada guarda só os quadros prontos (.ytt/.srv3/.json3/.ttml): o fps passa pela recuperação das tags. */
 export function needsRecoveryForFps(fileName, content) {
   const format = getInputFormat(fileName, content);
-  return format === InputFormat.Ytt || format === InputFormat.Json3;
+  return isFrameFormat(format);
 }
 
 /**

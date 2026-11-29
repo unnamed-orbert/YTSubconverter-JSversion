@@ -23,7 +23,7 @@
     </label>
   </div>
   <h1 data-i18n="heading">Conversor de legendas para o YouTube</h1>
-  <p class="sub" data-i18n-html="intro">Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b> ou <b>.json3</b> (o formato que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube,
+  <p class="sub" data-i18n-html="intro">Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b> ou <b>.ttml</b> (formatos que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube,
     ou solte um <b>.ytt</b> para ver como ele fica. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. Tudo acontece no seu navegador: o arquivo não é enviado para lugar nenhum.</p>
 
   <label id="drop" class="drop" tabindex="0">
@@ -39,6 +39,7 @@
           <option value=".ytt" selected data-i18n="optYtt">.ytt (YouTube, com estilos)</option>
           <option value=".ass" data-i18n="optAss">.ass (Aegisub, com estilos)</option>
           <option value=".srt" data-i18n="optSrt">.srt (texto simples)</option>
+          <option value=".ttml" data-i18n="optTtml">.ttml (TTML/DFXP, cores e posições)</option>
         </select>
       </label>
     </div>
@@ -46,7 +47,7 @@
     <details class="opt-group" data-group="cleanup" open>
       <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupCleanup">Limpeza</span> <span class="group-count"></span></summary>
       <label class="check" data-i18n-title="dedupTitle">
-        <input type="checkbox" id="fixDuplication" checked> <span data-i18n="dedupLabel">Corrigir duplicação massiva (.json3/.ytt para .srt; .srt para todos)</span>
+        <input type="checkbox" id="fixDuplication" checked> <span data-i18n="dedupLabel">Corrigir duplicação massiva (.json3/.ytt/.ttml para .srt; .srt para todos)</span>
       </label>
       <label class="check" data-i18n-title="srtTagsTitle">
         <input type="checkbox" id="interpretTags"> <span data-i18n="srtTagsLabel">Interpretar tags do .ass/.ytt dentro do .srt/.sbv ({\an8}, &lt;wp&gt;…)</span>
@@ -249,7 +250,7 @@
   <p id="filewarn" class="err" hidden data-i18n="fileWarn">Abra esta página por um servidor (por exemplo o GitHub Pages);
     abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.</p>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.9.1, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
 <script type="module" src="web/app.js"></script>

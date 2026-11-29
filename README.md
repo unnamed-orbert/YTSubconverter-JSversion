@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.9.1**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.10.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
@@ -21,6 +21,8 @@ node bin/ytsubconverter.js subtitle.ytt          # generates subtitle.srt
 node bin/ytsubconverter.js subtitle.srt output.ass   # .ass with the default YT* styles
 node bin/ytsubconverter.js subtitle.json3 output.ass # YouTube json3 to .ass (or output.ytt)
 node bin/ytsubconverter.js subtitle.json3 output.srt # clean .srt, one line per sentence (see below)
+node bin/ytsubconverter.js timedtext.ttml output.srt # YouTube TTML (fmt=ttml) to a clean .srt (or .ytt/.ass)
+node bin/ytsubconverter.js subtitle.ass output.ttml  # writes TTML
 ```
 
 The input format is detected **from the content** (`src/detect.js`), not the extension: a json3
@@ -83,7 +85,7 @@ browser's (other languages fall back to English); it can be changed with the sel
 | .ytt / .srv3 | ✅ | ✅ |
 | .ass | ✅ | ✅ (without the "visual" mode of `VisualizingAssDocument`) |
 | .json3 (YouTube) | ✅ (extra, not in the original) | — |
-| .ttml | ❌ | ❌ |
+| .ttml / .dfxp | ✅ (extra) | ✅ (extra) |
 
 ### json3
 
@@ -92,6 +94,15 @@ content as srv3/.ytt in JSON form (`pens`, `wsWinStyles`, `wpWinPositions`, `eve
 `src/formats/json3.js` translates the JSON to srv3 and uses the .ytt reader, which undoes
 YTSubConverter's tricks (padding spaces, the extra copy for dark text, etc.). Files saved as
 `subtitle.json3.txt`, or with another extension, are recognized by their content.
+
+### TTML
+
+TTML (`.ttml`/`.dfxp`, also served by YouTube at `/api/timedtext?...&fmt=ttml`) is read and written
+(`src/formats/ttml.js`, an extra). Like json3, it is translated to srv3 and read by the .ytt reader. YouTube's
+TTML is a hack on top of .ytt: positions, shadows, outline, karaoke and size are dropped, and each shadow layer
+becomes an identical copy of the line (the copies are dropped on reading). Styles (`<style>` references,
+inline `tts:*`, inheritance), regions (become positions), clock/offset/frame/tick times and `<span begin>`
+(karaoke) are supported. Simultaneous lines are treated as stacked by the duplication fix, as in a .srt.
 
 ### Fix massive duplication
 

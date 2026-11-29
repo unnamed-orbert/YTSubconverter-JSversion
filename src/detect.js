@@ -2,12 +2,14 @@
 // (arquivos baixados da internet muitas vezes vêm sem extensão ou com uma extensão errada).
 
 import { looksLikeJson3 } from './formats/json3.js';
+import { looksLikeTtml } from './formats/ttml.js';
 import { decodeText } from './util/misc.js';
 
 /** Formatos de entrada reconhecidos, com a extensão usada internamente para cada um. */
 export const InputFormat = Object.freeze({
   Json3: '.json3',
   Ytt: '.ytt',
+  Ttml: '.ttml',
   Ass: '.ass',
   Srt: '.srt',
   Sbv: '.sbv',
@@ -33,6 +35,8 @@ export function detectFormat(content) {
   if (looksLikeJson3(text)) return InputFormat.Json3;
   // srv3/ytt: XML cuja raiz é <timedtext> (pode haver declaração, comentários ou espaços antes).
   if (/^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*<timedtext[\s>]/.test(text)) return InputFormat.Ytt;
+  // TTML/DFXP: XML cuja raiz é <tt> (o YouTube serve em /api/timedtext?fmt=ttml).
+  if (looksLikeTtml(text)) return InputFormat.Ttml;
   if (ASS_SECTION.test(text) && ASS_DIALOGUE.test(text)) return InputFormat.Ass;
   if (SRT_TIMES.test(text)) return InputFormat.Srt;
   if (SBV_TIMES.test(text)) return InputFormat.Sbv;
@@ -43,4 +47,12 @@ function sample(content) {
   const bytes = content instanceof Uint8Array ? content : new Uint8Array(content);
   // Não corta no meio de um caractere de 2 bytes (UTF-16): tamanho par.
   return bytes.length > SAMPLE_SIZE ? bytes.subarray(0, SAMPLE_SIZE) : bytes;
+}
+
+/**
+ * Formatos que guardam os quadros prontos do YouTube (.ytt/.srv3, json3 e TTML): as animações já viraram linhas, a
+ * correção de duplicação vale para a saída .srt e a recuperação de tags se aplica.
+ */
+export function isFrameFormat(format) {
+  return format === InputFormat.Ytt || format === InputFormat.Json3 || format === InputFormat.Ttml;
 }

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)]
+// Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3|ttml)> [saida.(ytt|srv3|srt|ass|ttml)]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { extname } from 'node:path';
 import { loadDocument, convertDocument, getInputFormat } from '../src/convert.js';
-import { InputFormat } from '../src/detect.js';
+import { InputFormat, isFrameFormat } from '../src/detect.js';
 import { canFixMassiveDuplication, fixMassiveDuplication } from '../src/dedup.js';
 import { recoverTags } from '../src/recover/recoverTags.js';
 
@@ -82,7 +82,7 @@ function parseDurationArg(text) {
 }
 const [input, outputArg] = args.filter((a) => a !== fpsArg && a !== fpsTargetArg && a !== durationArg && a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== layersArg && a !== NOWAVE_FLAG && a !== NOFS_FLAG && a !== NOSHAKE_FLAG && a !== NOCOLOR_FLAG && a !== framesArg && a !== NOCHROMA_FLAG && a !== STATIC_FLAG && a !== SAMI_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== TAGS_FLAG);
 if (!input || input === '-h' || input === '--help') {
-  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--fps=N|auto [--fps-alvo=80] [--duracao=m:ss]] [--sem-chroma] [--estatica] [--sami] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
+  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3|ttml)> [saida.(ytt|srv3|srt|ass|ttml)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--fps=N|auto [--fps-alvo=80] [--duracao=m:ss]] [--sem-chroma] [--estatica] [--sami] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
   process.exit(input ? 0 : 1);
 }
 
@@ -95,11 +95,11 @@ try {
   process.exit(1);
 }
 const inputFormat = getInputFormat(input, content);
-// Sem saída: .ytt/.srv3/json3 viram .srt, o resto vira .ytt, com o nome da entrada sem a extensão.
+// Sem saída: .ytt/.srv3/json3/.ttml viram .srt, o resto vira .ytt, com o nome da entrada sem a extensão.
 const base = input.replace(/\.txt$/i, '').replace(/\.[a-z0-9]{1,5}$/i, '') || input;
-const isYttLike = [InputFormat.Ytt, InputFormat.Json3].includes(inputFormat);
+const isYttLike = isFrameFormat(inputFormat);
 if (recover && !isYttLike) {
-  console.error('Erro: --recuperar-tags só vale para entrada .ytt/.srv3/.json3.');
+  console.error('Erro: --recuperar-tags só vale para entrada .ytt/.srv3/.json3/.ttml.');
   process.exit(1);
 }
 const defaultExt = recover ? '.recuperado.ass' : isYttLike ? '.srt' : '.ytt';

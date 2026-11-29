@@ -79,7 +79,8 @@ export function phoneIssues(lines) {
       }
       const bg = s.backColor;
       // Caixa colorida: no celular ela fica preta (a transparência da caixa também não vale, mas isso não atrapalha a leitura).
-      if (bg.a > 0 && (bg.r || bg.g || bg.b)) sets.background.add(text);
+      // Quase preto (#080808, a caixa padrão do YouTube) conta como preto.
+      if (bg.a > 0 && Math.max(bg.r, bg.g, bg.b) > 16) sets.background.add(text);
       if (s.rubyPart !== RubyPart.None || s.offset !== OffsetType.Regular) sets.pcOnly.add(text);
     }
     if (line.verticalTextType !== VerticalTextType.None) sets.pcOnly.add(text);

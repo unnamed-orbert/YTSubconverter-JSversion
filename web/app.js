@@ -1,6 +1,6 @@
 // Página do conversor: roda tudo no navegador com os mesmos módulos do port (sem servidor).
 import { loadDocument, convertDocument, getInputFormat } from '../src/convert.js';
-import { InputFormat } from '../src/detect.js';
+import { InputFormat, isFrameFormat } from '../src/detect.js';
 import { YttDocument } from '../src/formats/ytt.js';
 import { YttPreview } from './preview.js';
 import { canFixMassiveDuplication, fixMassiveDuplication, looksMassivelyDuplicated } from '../src/dedup.js';
@@ -115,7 +115,7 @@ async function convertFile(file, targetExt) {
   // Mais fluidez (experimental, src/animationFps.js): só na saída .ytt/.srv3 e em entradas com animação (.ass, .srt com
   // tags interpretadas) ou quadros prontos (.ytt/.json3, que passam pela recuperação das tags).
   const fpsChoice = animFps.value;
-  const fpsInput = format === InputFormat.Ass || isYtt || format === InputFormat.Json3 || (plainInput && interpretTags.checked);
+  const fpsInput = format === InputFormat.Ass || isFrameFormat(format) || (plainInput && interpretTags.checked);
   let fpsNotice = null;
   if (fpsChoice && fpsInput && YTT_EXTENSIONS.includes(targetExt)) {
     const result = await convertWithFps(file, content, fpsChoice, options);
@@ -147,6 +147,8 @@ async function convertFile(file, targetExt) {
     const sim = await load(file.name, content, dedup, false, { youtubeUpload: true });
     ytt = convertDocument(sim, '.ytt', options).save();
   } else if (YTT_EXTENSIONS.includes(targetExt)) ytt = text;
+  // Saída .ttml: o preview mostra o que o TTML guarda (sem as sombras e efeitos que ele não tem), lendo o arquivo gerado.
+  else if (targetExt === '.ttml') ytt = convertDocument(await loadDocument(name, text), '.ytt', options).save();
   else if (isYtt && !dedup) ytt = content;
   // save() altera o documento, então o .ytt do preview sai de uma leitura nova.
   // Com a correção, o preview mostra as frases já juntas, mas com as cores e posições.
@@ -446,7 +448,7 @@ async function addRecoverButton(entry, actions) {
   const run = entry.run;
   const content = new Uint8Array(await file.arrayBuffer());
   const format = getInputFormat(file.name, content);
-  if (format !== InputFormat.Ytt && format !== InputFormat.Json3) return;
+  if (!isFrameFormat(format)) return;
 
   const btn = document.createElement('button');
   btn.type = 'button';

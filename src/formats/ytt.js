@@ -8,7 +8,7 @@ import { f32, roundHalfEven, tryParseInt } from '../util/numbers.js';
 import { roundTimeToFrameCenter, TIME_BASE } from '../util/time.js';
 import { parseXml, XmlNodeType } from '../util/xml.js';
 import { SubtitleDocument } from './subtitleDocument.js';
-import { limitSimultaneousLayers, preferredShadowTypes, removeAlphaWaves, removeColorAnimation, removeFontSizeAnimation, removeShake, thinAnimationFrames } from './yttReduce.js';
+import { limitSimultaneousLayers, preferredShadowTypes, removeAlphaWaves, removeColorAnimation, removeFontSizeAnimation, removeShake, thinAnimationFrames, makeStatic, removeChromaCopies } from './yttReduce.js';
 
 const ZERO_WIDTH_SPACE = '​';
 // Surrounded with zwsp's so it can be recognized and removed during reverse conversion
@@ -42,7 +42,7 @@ export class YttDocument extends SubtitleDocument {
    */
   constructor(doc, {
     fadeShadowCutoff = null, tagHierarchy = false, shadowFade = 'cor', noWrapPadding = false, fitEdges = false,
-    maxLayers = null, noAlphaWave = false, noFontSizeAnimation = false, noShake = false, noColorAnimation = false, framePercent = 100,
+    maxLayers = null, noAlphaWave = false, noFontSizeAnimation = false, noShake = false, noColorAnimation = false, framePercent = 100, staticLines = false, noChroma = false,
   } = {}) {
     super(doc);
     /** Máximo de camadas simultâneas (null = todas). Extensão do port, experimental. */
@@ -57,6 +57,10 @@ export class YttDocument extends SubtitleDocument {
     this.noColorAnimation = noColorAnimation;
     /** Porcentagem de quadros mantidos nas animações (100 = todos). Extensão do port, experimental. */
     this.framePercent = Number(framePercent) || 100;
+    /** Legenda estática: cada fala num quadro só, no estado final. Extensão do port, experimental. */
+    this.staticLines = staticLines;
+    /** Sem as cópias coloridas do \\ytchroma. Extensão do port, experimental. */
+    this.noChroma = noChroma;
     /** Âncora trocada para o lado perto da borda (ver getWindowPosition). Extensão do port, desligada por padrão. */
     this.fitEdges = fitEdges;
     /** Preenchimento sem pontos de quebra (ver NOWRAP_PADDING_SPACE). Extensão do port, desligada por padrão. */
@@ -199,6 +203,7 @@ export class YttDocument extends SubtitleDocument {
       positionKey: (l) => this.linePositionKey(l), alignmentKey: lineAlignmentKey, sectionKey: normalizedSectionKey,
       videoDimensions: this.videoDimensions,
     };
+    if (this.noChroma) this.lines = removeChromaCopies(this.lines);
     if (this.noShake) this.lines = removeShake(this.lines, chainOpts);
     if (this.noFontSizeAnimation) {
       this.lines = removeFontSizeAnimation(this.lines, {
@@ -212,6 +217,7 @@ export class YttDocument extends SubtitleDocument {
       });
     }
     if (this.noColorAnimation) this.lines = removeColorAnimation(this.lines, chainOpts);
+    if (this.staticLines) this.lines = makeStatic(this.lines, chainOpts);
     if (this.framePercent < 100) this.lines = thinAnimationFrames(this.lines, { ...chainOpts, percent: this.framePercent });
   }
 

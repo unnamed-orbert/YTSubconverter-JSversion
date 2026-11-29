@@ -12,6 +12,13 @@ import { json3ToSrv3, looksLikeJson3, srv3ToJson3 } from './formats/json3.js';
 
 /** Limite do navegador, em bits por segundo de vídeo (README do YTSubConverter, "Limitations"). */
 export const BROWSER_LIMIT_BITS_PER_SECOND = 10240;
+/**
+ * TV: não há número documentado. Nos testes do Carlos no YouTube (2026-11-29) uma legenda de 310 bits/s apareceu na
+ * TV e o limite parece ficar abaixo de 500. A calculadora usa 500 como limite estimado e 310 como o último valor
+ * que funcionou; entre os dois é "não testado".
+ */
+export const TV_ESTIMATE_BITS_PER_SECOND = 500;
+export const TV_TESTED_OK_BITS_PER_SECOND = 310;
 /** A partir desta fração do limite o arquivo é mostrado como "perto do limite". */
 export const NEAR_LIMIT = 0.8;
 

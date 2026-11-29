@@ -145,3 +145,19 @@ test('framePercent: 50% junta metade dos quadros curtos, no mesmo ritmo', async 
   assert.equal(after[0].t, before[0].t);
   assert.equal(after.at(-1).t + after.at(-1).d, before.at(-1).t + before.at(-1).d);
 });
+
+test('noChroma: tira as cópias coloridas semitransparentes e deixa o texto', async () => {
+  const events = [
+    'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\pos(950,1000)\\c&H0000FF&\\alpha&HA0&}Texto',
+    'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\pos(970,1000)\\c&HFF0000&\\alpha&HA0&}Texto',
+    'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\pos(960,1000)}Texto',
+  ].join('\n') + '\n';
+  assert.equal(paragraphs(await ytt(events)).length, 3);
+  assert.equal(paragraphs(await ytt(events, { noChroma: true })).length, 1);
+});
+
+test('staticLines: palavra por palavra vira a fala inteira num quadro só', async () => {
+  const events = 'Dialogue: 0,0:00:01.00,0:00:04.00,N,,0,0,0,,{\\k50}Um {\\k50}dois {\\k50}três\n';
+  const after = paragraphs(await ytt(events, { staticLines: true }));
+  assert.equal(after.length, 1);
+});

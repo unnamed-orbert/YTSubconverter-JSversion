@@ -5,6 +5,7 @@
 
 import { setText } from './i18n.js';
 import { DebugPanel } from './debugPanel.js';
+import { phoneLines } from './phoneSim.js';
 import { AnchorPoint, HorizontalTextDirection, OffsetType, RubyPart, ShadowType, VerticalTextType } from '../src/enums.js';
 
 // Coordenadas dos .ytt lidos pelo port estão nesta resolução de referência.
@@ -289,6 +290,19 @@ export class YttPreview {
     const debugRoot = root.querySelector('.debug');
     this.debug = debugRoot ? new DebugPanel(debugRoot, root.querySelector('.debug-check'), this) : null;
 
+    /** "Testar como usuário de smartphone" (phoneSim.js): '' (desligado), 'android' ou 'ios'. */
+    this.phoneMode = '';
+    this.phoneCache = null;
+    const phoneSelect = root.querySelector('.phone-mode');
+    if (phoneSelect) {
+      phoneSelect.addEventListener('change', () => {
+        this.phoneMode = phoneSelect.value;
+        this.phoneCache = null;
+        this.lastKey = null;
+        this.render();
+      });
+    }
+
     /** Simular o layout do player atual do YouTube (renderLineYouTube / layoutYouTubeCue). */
     this.youtubeLayout = false;
     const ytCheck = root.querySelector('.yt-layout-check');
@@ -408,6 +422,7 @@ export class YttPreview {
     // Lido só quando a simulação é ligada (raw é uma função).
     this.rawSource = raw;
     this.rawLines = null;
+    this.phoneCache = null;
     this.title.textContent = name;
     this.downloadLink.hidden = !download;
     if (download) {
@@ -507,7 +522,8 @@ export class YttPreview {
     if (key === this.lastKey) return;
     this.lastKey = key;
     this.active = active;
-    const raw = this.youtubeLayout ? this.getRawLines() : null;
+    let raw = this.youtubeLayout ? this.getRawLines() : null;
+    if (raw && this.phoneMode) raw = this.phoneView(raw, 'raw');
     if (raw) {
       // Os índices continuam os de this.lines (tabela de debug); as linhas desenhadas são as do .ytt cru.
       const shownRaw = raw.filter((l) => t >= l.start && t < l.end);
@@ -515,10 +531,20 @@ export class YttPreview {
       this.layer.replaceChildren(...boxes);
       boxes.forEach((box, k) => layoutYouTubeCue(box, shownRaw[k]));
     } else {
-      this.layer.replaceChildren(...renderStacked(this.lines, active, t));
+      const lines = this.phoneMode ? this.phoneView(this.lines, 'lines') : this.lines;
+      this.layer.replaceChildren(...renderStacked(lines, active, t));
     }
     this.applyHighlight();
     this.debug?.schedule();
+  }
+
+  /** As linhas como o app de celular desenha (mesmos índices), calculadas uma vez por modo. */
+  phoneView(lines, which) {
+    const key = `${this.phoneMode}|${which}`;
+    if (!this.phoneCache || this.phoneCache.lines !== lines || this.phoneCache.key !== key) {
+      this.phoneCache = { key, lines, result: phoneLines(lines, this.phoneMode) };
+    }
+    return this.phoneCache.result;
   }
 
   /** Linhas do .ytt com os truques do escritor (para simular o YouTube), lidas uma vez. */

@@ -210,3 +210,4 @@ button:hover { border-color: var(--accent); }
 .cues .cue.cmp-only { outline: 2px solid #ff3b30; outline-offset: 2px; }
 .cues.has-hl .cue.debug-hl.cmp-diff, .cues.has-hl .cue.debug-hl.cmp-only { outline-style: dashed; }
 .cmp-diffs .cmp-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.opt-group .opt-note { margin: 6px 0 2px; font-size: .85rem; color: var(--muted, inherit); opacity: .85; }

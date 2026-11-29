@@ -65,9 +65,23 @@ const recover = args.includes(RECOVER_FLAG);
 // --raio-captura=40: raio (px) em que as cópias do \ytchroma são capturadas e ligadas à linha principal
 const radiusArg = args.find((a) => a.startsWith('--raio-captura='));
 const captureRadius = radiusArg ? Number(radiusArg.split('=')[1]) : undefined;
-const [input, outputArg] = args.filter((a) => a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== layersArg && a !== NOWAVE_FLAG && a !== NOFS_FLAG && a !== NOSHAKE_FLAG && a !== NOCOLOR_FLAG && a !== framesArg && a !== NOCHROMA_FLAG && a !== STATIC_FLAG && a !== SAMI_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== TAGS_FLAG);
+// Experimental, para AUMENTAR a fluidez (src/animationFps.js): --fps=N quadros por segundo nas animações (o original
+// usa ~15); --fps=auto escolhe o maior que deixa a taxa até --fps-alvo=80 (% do limite do navegador, 10240 bits/s),
+// usando a duração --duracao=m:ss (sem ela, o fim da última legenda). Num .ytt/.json3 passa pela recuperação das tags.
+const fpsArg = args.find((a) => a.startsWith('--fps='));
+const fpsValue = fpsArg ? fpsArg.split('=')[1].trim().toLowerCase() : null;
+const fpsTargetArg = args.find((a) => a.startsWith('--fps-alvo='));
+const fpsTarget = fpsTargetArg ? Number(fpsTargetArg.split('=')[1]) / 100 : undefined;
+const durationArg = args.find((a) => a.startsWith('--duracao='));
+const durationMs = durationArg ? parseDurationArg(durationArg.split('=')[1]) : null;
+function parseDurationArg(text) {
+  const parts = String(text).trim().replace(',', '.').split(':').map(Number);
+  if (parts.some((n) => !Number.isFinite(n))) return null;
+  return Math.round(parts.reduce((acc, n) => acc * 60 + n, 0) * 1000) || null;
+}
+const [input, outputArg] = args.filter((a) => a !== fpsArg && a !== fpsTargetArg && a !== durationArg && a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== layersArg && a !== NOWAVE_FLAG && a !== NOFS_FLAG && a !== NOSHAKE_FLAG && a !== NOCOLOR_FLAG && a !== framesArg && a !== NOCHROMA_FLAG && a !== STATIC_FLAG && a !== SAMI_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== TAGS_FLAG);
 if (!input || input === '-h' || input === '--help') {
-  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--sem-chroma] [--estatica] [--sami] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
+  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--fps=N|auto [--fps-alvo=80] [--duracao=m:ss]] [--sem-chroma] [--estatica] [--sami] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
   process.exit(input ? 0 : 1);
 }
 
@@ -129,7 +143,23 @@ try {
     console.log(`${input} -> ${output}`);
     process.exit(0);
   }
-  const result = convertDocument(doc, outputExt, { fadeShadowCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSizeAnimation, noShake, noColorAnimation, framePercent, noChroma, staticLines, samiTags });
+  const yttOptions = { fadeShadowCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSizeAnimation, noShake, noColorAnimation, framePercent, noChroma, staticLines, samiTags };
+  if (fpsValue && ['.ytt', '.srv3'].includes(outputExt)) {
+    const { convertWithAnimationFps, ORIGINAL_ANIMATION_FPS } = await import('../src/animationFps.js');
+    const { gzipSync } = await import('node:zlib');
+    const r = await convertWithAnimationFps(input, content, fpsValue === 'auto' ? 'auto' : Number(fpsValue), {
+      loadOptions: { tagHierarchy, srtTags }, yttOptions, durationMs, target: fpsTarget, gzip: async (t) => gzipSync(t).length,
+    });
+    writeFileSync(output, '\uFEFF' + r.ytt, 'utf8');
+    const n = (v) => Math.round(v).toLocaleString('pt-BR');
+    console.log(`${input} -> ${output} (${r.fps ?? ORIGINAL_ANIMATION_FPS} fps nas animações, ~${n(r.bitsPerSecond)} bits/s)`);
+    if (r.recovered) console.log('Entrada .ytt/.json3: as tags foram recuperadas (heurística) e o .ytt foi refeito com mais quadros.');
+    if (r.tries) console.log(`Testados: ${r.tries.map((x) => `${x.fps ?? ORIGINAL_ANIMATION_FPS} fps = ${n(x.bitsPerSecond)} bits/s${x.fits ? '' : ' (acima do alvo)'}`).join('; ')}. Alvo: ${n(r.targetBitsPerSecond)} bits/s.`);
+    if (!durationMs) console.log('Sem --duracao: a taxa usa o fim da última legenda; num vídeo mais longo ela é menor.');
+    if (r.bitsPerSecond > 500) console.log('Aviso: acima de ~500 bits/s a legenda pode não aparecer na TV (estimativa dos testes).');
+    process.exit(0);
+  }
+  const result = convertDocument(doc, outputExt, yttOptions);
   writeFileSync(output, result.save({ bom: true }), 'utf8');
   console.log(`${input} -> ${output}`);
 } catch (err) {

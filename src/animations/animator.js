@@ -143,6 +143,11 @@ function createPostAnimationClusterLine(originalLine, lastLine, start, end, anim
 }
 
 function* createFrameLines(document, originalLine, timeRange, animations) {
+  const fps = document?.animationFps;
+  if (fps) {
+    yield* createFrameLinesAtFps(document, originalLine, timeRange, animations, fps);
+    return;
+  }
   const rangeStartFrame = startTimeToFrame(timeRange.start);
   const rangeEndFrame = endTimeToFrame(timeRange.end);
   const subStepFrames = (rangeEndFrame + 1 - rangeStartFrame) % FRAME_STEP_SIZE;
@@ -183,4 +188,40 @@ function applyAnimation(line, animWithSectionIdx, t) {
 
 function resetText(frameLine, originalLine) {
   for (let i = 0; i < frameLine.sections.length; i++) frameLine.sections[i].text = originalLine.sections[i].text;
+}
+
+/**
+ * Extensão do port (opção experimental animationFps): o C# gera um quadro a cada 2 quadros de 29,97 fps (~15 por
+ * segundo). Aqui o passo é 1000/fps ms, contado em tempo e não em quadros do vídeo, para valer também 20, 24, 60...
+ * A mesma lógica do original: cada quadro mostra o estado do meio do seu intervalo, o último vai até o fim do grupo e
+ * a animação que acabou de terminar é aplicada no fim (t = 1) no quadro seguinte.
+ */
+function* createFrameLinesAtFps(document, originalLine, timeRange, animations, fps) {
+  const step = 1000 / fps;
+  const count = Math.floor((timeRange.end - timeRange.start) / step + 1e-6);
+  const needTextReset = animations.some((a) => a.animation.affectsText);
+
+  let frameLine = originalLine;
+  let basePosition = originalLine.position ?? document.getDefaultPosition(originalLine.anchorPoint);
+
+  for (let i = 0; i < count; i++) {
+    frameLine = frameLine.clone();
+    frameLine.start = Math.round(timeRange.start + i * step);
+    frameLine.end = i < count - 1 ? Math.round(timeRange.start + (i + 1) * step) : timeRange.end;
+    frameLine.position = basePosition;
+    if (needTextReset) resetText(frameLine, originalLine);
+
+    const interpTime = timeRange.start + (i + 0.5) * step;
+    for (const animWithSection of animations) {
+      const { startTime, endTime } = animWithSection.animation;
+      if (interpTime >= startTime && interpTime < endTime) {
+        applyAnimation(frameLine, animWithSection, f32((interpTime - startTime) / (endTime - startTime)));
+      } else if (interpTime >= endTime && interpTime < endTime + step) {
+        applyAnimation(frameLine, animWithSection, 1);
+        if (animWithSection.animation instanceof MoveAnimation) basePosition = frameLine.position;
+      }
+    }
+
+    yield frameLine;
+  }
 }

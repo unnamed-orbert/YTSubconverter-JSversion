@@ -33,6 +33,7 @@ const noWrapPadding = document.getElementById('noWrapPadding');
 const fitEdges = document.getElementById('fitEdges');
 const maxLayers = document.getElementById('maxLayers');
 const noAlphaWave = document.getElementById('noAlphaWave');
+const noFontSize = document.getElementById('noFontSize');
 const captureRadius = document.getElementById('captureRadius');
 const fixDuplication = document.getElementById('fixDuplication');
 const cleanPositions = document.getElementById('cleanPositions');
@@ -70,8 +71,9 @@ async function convertFile(file, targetExt) {
     // Experimentais, para baixar a taxa (src/formats/yttReduce.js)
     maxLayers: maxLayers.value ? Number(maxLayers.value) : null,
     noAlphaWave: noAlphaWave.checked,
+    noFontSizeAnimation: noFontSize.checked,
   };
-  const reducing = options.maxLayers != null || options.noAlphaWave;
+  const reducing = options.maxLayers != null || options.noAlphaWave || options.noFontSizeAnimation;
   const content = new Uint8Array(await file.arrayBuffer());
   const format = getInputFormat(file.name, content);
   if (!format) throw new PageError('errUnknownFormat');
@@ -110,7 +112,7 @@ async function convertFile(file, targetExt) {
   // Com a correção, o preview mostra as frases já juntas, mas com as cores e posições.
   else ytt = convertDocument(await load(file.name, content, dedup, false), '.ytt', options).save();
   const baseline = reducing
-    ? async () => convertDocument(await load(file.name, content, dedup, false), '.ytt', { ...options, maxLayers: null, noAlphaWave: false }).save()
+    ? async () => convertDocument(await load(file.name, content, dedup, false), '.ytt', { ...options, maxLayers: null, noAlphaWave: false, noFontSizeAnimation: false }).save()
     : null;
   return { download, ytt, baseline };
 }
@@ -248,7 +250,7 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSize, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }

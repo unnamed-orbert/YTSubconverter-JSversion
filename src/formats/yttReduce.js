@@ -150,12 +150,27 @@ function opacity(line) {
  * @param {{positionKey: (line) => string, alignmentKey: (line) => string, sectionKey: (section) => string}} opts
  * @returns {import('../model.js').Line[]}
  */
-export function removeAlphaWaves(lines, { positionKey, alignmentKey, sectionKey }) {
+export function removeAlphaWaves(lines, opts) {
+  return rewriteChains(lines, opts, snapAlphaWave);
+}
+
+/**
+ * Tira a animação de tamanho (\\fs, \\fscx/\\fscy viram "sz" no .ytt): em cada sequência de quadros do mesmo texto no
+ * mesmo lugar, cada letra fica com o tamanho que ela tem por mais tempo (o tamanho "de repouso"; num crescimento
+ * contínuo, o do fim). Os quadros que ficam iguais viram um só. Cor, opacidade e posição não mudam.
+ * @param {import('../model.js').Line[]} lines em ordem de início
+ * @param {{positionKey: (line) => string, alignmentKey: (line) => string, sectionKey: (section) => string, scaleKey?: (scale: number) => string}} opts
+ */
+export function removeFontSizeAnimation(lines, opts) {
+  return rewriteChains(lines, opts, snapFontSize);
+}
+
+function rewriteChains(lines, { positionKey, alignmentKey, sectionKey, scaleKey = String }, snap) {
   const chains = buildChains(lines, (l) => `${positionKey(l)}|${alignmentKey(l)}|${l.layer ?? 0}|${l.text}`);
   const replaced = new Map();
   for (const chain of chains) {
     if (chain.length < 2) continue;
-    const result = flattenChain(chain, sectionKey);
+    const result = flattenChain(chain, sectionKey, scaleKey, snap);
     if (result) replaced.set(chain[0], result);
   }
   if (!replaced.size) return lines;
@@ -207,7 +222,7 @@ function shadowSignature(line) {
 }
 
 /** Devolve as linhas que substituem a cadeia, ou null se nada muda. */
-function flattenChain(chain, sectionKey) {
+function flattenChain(chain, sectionKey, scaleKey, snap) {
   // Estado de cada letra em cada quadro: a seção dela
   const frames = chain.map((line) => {
     const chars = [];
@@ -216,10 +231,15 @@ function flattenChain(chain, sectionKey) {
   });
   const n = frames[0].length;
   if (frames.some((f) => f.length !== n)) return null;
-  const keys = frames.map((f) => f.map((s) => sectionKey(s)));
-
-  let changed = false;
   const result = frames.map((f) => f.slice());
+  if (!snap({ chain, frames, result, n, sectionKey, scaleKey })) return null;
+  return rebuildChain(chain, result, sectionKey);
+}
+
+/** Onda de \\alpha: troca os estados de transição pelo estado estável de opacidade mais próxima. */
+function snapAlphaWave({ chain, frames, result, n, sectionKey }) {
+  const keys = frames.map((f) => f.map((s) => sectionKey(s)));
+  let changed = false;
   const invisible = new Map();
   const hidden = (section) => {
     let h = invisible.get(section);
@@ -267,9 +287,51 @@ function flattenChain(chain, sectionKey) {
       changed = true;
     }
   }
-  if (!changed) return null;
+  return changed;
+}
 
-  // Junta os quadros iguais e remonta as seções
+/** Animação de \\fs: cada letra fica com o tamanho que dura mais na cadeia. */
+function snapFontSize({ chain, frames, result, n, scaleKey }) {
+  let changed = false;
+  const resized = new Map(); // seção -> (tamanho -> cópia)
+  const withScale = (section, scale) => {
+    let m = resized.get(section);
+    if (!m) resized.set(section, (m = new Map()));
+    let s = m.get(scale);
+    if (!s) {
+      s = section.clone();
+      s.scale = scale;
+      m.set(scale, s);
+    }
+    return s;
+  };
+  for (let c = 0; c < n; c++) {
+    const time = new Map(); // tamanho (normalizado) -> {ms, scale}
+    for (let i = 0; i < chain.length; i++) {
+      const scale = frames[i][c].scale;
+      const k = scaleKey(scale);
+      const t = time.get(k) ?? { ms: 0, scale, last: i };
+      t.ms += chain[i].end - chain[i].start;
+      t.last = i;
+      time.set(k, t);
+    }
+    if (time.size < 2) continue;
+    // Mais tempo; empate: o que aparece por último (num crescimento contínuo, o tamanho final)
+    let best = null;
+    for (const t of time.values()) if (!best || t.ms > best.ms || (t.ms === best.ms && t.last > best.last)) best = t;
+    const target = scaleKey(best.scale);
+    for (let i = 0; i < chain.length; i++) {
+      const state = result[i][c];
+      if (scaleKey(state.scale) === target) continue;
+      result[i][c] = withScale(state, best.scale);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/** Junta os quadros iguais e remonta as seções. */
+function rebuildChain(chain, result, sectionKey) {
   const out = [];
   let prevKey = null;
   for (let i = 0; i < chain.length; i++) {

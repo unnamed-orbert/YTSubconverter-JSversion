@@ -8,7 +8,7 @@ import { f32, roundHalfEven, tryParseInt } from '../util/numbers.js';
 import { roundTimeToFrameCenter, TIME_BASE } from '../util/time.js';
 import { parseXml, XmlNodeType } from '../util/xml.js';
 import { SubtitleDocument } from './subtitleDocument.js';
-import { limitSimultaneousLayers, preferredShadowTypes, removeAlphaWaves } from './yttReduce.js';
+import { limitSimultaneousLayers, preferredShadowTypes, removeAlphaWaves, removeFontSizeAnimation } from './yttReduce.js';
 
 const ZERO_WIDTH_SPACE = '​';
 // Surrounded with zwsp's so it can be recognized and removed during reverse conversion
@@ -42,13 +42,15 @@ export class YttDocument extends SubtitleDocument {
    */
   constructor(doc, {
     fadeShadowCutoff = null, tagHierarchy = false, shadowFade = 'cor', noWrapPadding = false, fitEdges = false,
-    maxLayers = null, noAlphaWave = false,
+    maxLayers = null, noAlphaWave = false, noFontSizeAnimation = false,
   } = {}) {
     super(doc);
     /** Máximo de camadas simultâneas (null = todas). Extensão do port, experimental. */
     this.maxLayers = maxLayers != null && maxLayers >= 1 ? Math.floor(maxLayers) : null;
     /** Sem onda de \\alpha. Extensão do port, experimental. */
     this.noAlphaWave = noAlphaWave;
+    /** Sem animação de \\fs (cada letra fica com o tamanho que dura mais). Extensão do port, experimental. */
+    this.noFontSizeAnimation = noFontSizeAnimation;
     /** Âncora trocada para o lado perto da borda (ver getWindowPosition). Extensão do port, desligada por padrão. */
     this.fitEdges = fitEdges;
     /** Preenchimento sem pontos de quebra (ver NOWRAP_PADDING_SPACE). Extensão do port, desligada por padrão. */
@@ -180,11 +182,17 @@ export class YttDocument extends SubtitleDocument {
     this.lines = [...this.lines].sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0) || a.start - b.start);
   }
 
-  /** Opções experimentais maxLayers e noAlphaWave (ver yttReduce.js). */
+  /** Opções experimentais maxLayers, noFontSizeAnimation e noAlphaWave (ver yttReduce.js). */
   reduceRate() {
     if (this.maxLayers != null) {
       this.lines = limitSimultaneousLayers(this.lines, {
         maxLayers: this.maxLayers, windowPosition: (l) => this.getYouTubePositionWithAnchor(l), alignmentKey: lineAlignmentKey,
+      });
+    }
+    if (this.noFontSizeAnimation) {
+      this.lines = removeFontSizeAnimation(this.lines, {
+        positionKey: (l) => this.linePositionKey(l), alignmentKey: lineAlignmentKey, sectionKey: normalizedSectionKey,
+        scaleKey: (scale) => String(getYouTubeFontScale(scale)),
       });
     }
     if (this.noAlphaWave) {

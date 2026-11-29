@@ -275,7 +275,7 @@ const STRINGS = {
     noScript: 'Esta página precisa de JavaScript.',
     fileWarn:
       'Abra esta página por um servidor (por exemplo o GitHub Pages); abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.',
-    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.0, baseado no YTSubConverter 1.6.6.',
+    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, baseado no YTSubConverter 1.6.6.',
   },
 
   en: {
@@ -543,7 +543,7 @@ const STRINGS = {
     noScript: 'This page needs JavaScript.',
     fileWarn:
       'Open this page through a server (for example GitHub Pages); when the file is opened straight from disk, the browser blocks JavaScript modules.',
-    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.0, based on YTSubConverter 1.6.6.',
+    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, based on YTSubConverter 1.6.6.',
   },
 
   es: {
@@ -811,7 +811,7 @@ const STRINGS = {
     noScript: 'Esta página necesita JavaScript.',
     fileWarn:
       'Abre esta página desde un servidor (por ejemplo GitHub Pages); si abres el archivo directamente del disco, el navegador bloquea los módulos JavaScript.',
-    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.0, basado en YTSubConverter 1.6.6.',
+    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, basado en YTSubConverter 1.6.6.',
   },
 
   fr: {
@@ -1079,7 +1079,7 @@ const STRINGS = {
     noScript: 'Cette page a besoin de JavaScript.',
     fileWarn:
       "Ouvrez cette page via un serveur (par exemple GitHub Pages) : en ouvrant le fichier directement depuis le disque, le navigateur bloque les modules JavaScript.",
-    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.0, basé sur YTSubConverter 1.6.6.',
+    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, basé sur YTSubConverter 1.6.6.',
   },
 };
 

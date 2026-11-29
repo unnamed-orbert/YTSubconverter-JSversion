@@ -17,6 +17,8 @@
 //     centro) fica sem <wp>, na posição padrão do YouTube;
 //   - tempos: relógio (00:01:02.500, 00:01:02:15 com quadros) e deslocamento (1.5s, 1500ms, 90f, 1000t); begin de um
 //     <span> vira o tempo de karaokê do trecho (t do <s>);
+//   - TTML do YouTube feito de um .ytt do YTSubConverter (perfil sdp-us e o preenchimento entre zwsp): texto preto
+//     puro vira invisível, porque o YouTube perde a opacidade e esse preto é o texto escondido do escritor (fo=0);
 //   - <p> idênticos ao anterior (mesmo tempo, posição e trechos) são descartados: no TTML do YouTube cada camada de
 //     sombra do .ytt vira uma cópia igual, que só somaria opacidade.
 //
@@ -78,6 +80,10 @@ export function looksLikeTtml(text) {
 // ---------------------------------------------------------------- leitura
 
 const DEFAULT_FRAME_RATE = 30;
+/** Espaço de preenchimento do escritor de .ytt (zwsp, espaço, zwsp). */
+const YTSC_PADDING = '\u200b \u200b';
+/** Cor do zwsp de preenchimento do escritor de .ytt (fc #A0AAB4 com fo=0). */
+const YTSC_HIDDEN_COLOR = '#A0AAB4';
 const DEFAULT_CELL_RESOLUTION = [32, 15];
 const DEFAULT_EXTENT = [1280, 720];
 
@@ -146,6 +152,10 @@ function ttmlToSrv3Info(text) {
   }
 
   const body = child(root, 'body');
+  // TTML que o YouTube gerou de um .ytt do YTSubConverter: perfil sdp-us e o preenchimento entre zwsp do escritor.
+  // O YouTube joga fora a opacidade, e o texto invisível (que o escritor deixa preto com fo=0: letras que ainda não
+  // apareceram, cópias do Android) viraria texto preto visível. Nesse caso preto puro volta a ser invisível.
+  const hiddenBlack = /sdp-us/.test(attr(root, 'profile') ?? '') && text.includes(YTSC_PADDING);
   const paragraphs = [];
   if (body) collectParagraphs(ctx, body, { style: {}, region: null, begin: 0, end: Infinity }, paragraphs);
 
@@ -164,7 +174,7 @@ function ttmlToSrv3Info(text) {
   const seen = new Set();
   for (const p of paragraphs) {
     if (!(p.end > p.begin)) continue;
-    const segs = p.segments.map((seg) => ({ ...seg, pen: pens.idOf(penAttributes(seg.style, baseSize)) }));
+    const segs = p.segments.map((seg) => ({ ...seg, pen: pens.idOf(penAttributes(seg.style, baseSize, hiddenBlack)) }));
     const wp = windowPosition(p);
     const wpId = wp ? positions.idOf(wp) : null;
     const key = JSON.stringify([p.begin, p.end, wpId, segs.map((s) => [s.text, s.pen, s.offset])]);
@@ -422,17 +432,22 @@ export function parseTtmlColor(value) {
 const hex = (r, g, b) => '#' + [r, g, b].map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join('');
 
 /** Atributos do <pen> (texto, já com espaço na frente) para o estilo de um trecho. */
-function penAttributes(style, baseSize) {
+function penAttributes(style, baseSize, hiddenBlack = false) {
   let a = '';
   const opacity = style.opacity ?? 1;
   const fc = parseTtmlColor(style.color) ?? [255, 255, 255, 255];
   a += ` fc="${hex(fc[0], fc[1], fc[2])}"`;
-  const fo = Math.round(fc[3] * opacity);
+  // TTML do YouTube feito pelo YTSubConverter: preto puro (texto escondido) e #A0AAB4 (o zwsp de preenchimento) eram
+  // invisíveis no .ytt.
+  const hidden = hiddenBlack && ((fc[0] === 0 && fc[1] === 0 && fc[2] === 0) || hex(fc[0], fc[1], fc[2]) === YTSC_HIDDEN_COLOR);
+  const fo = hidden ? 0 : Math.round(fc[3] * opacity);
   // 254 é o "opaco" do .ytt (255 faz o Android ignorar a cor)
   a += ` fo="${Math.min(fo, 254)}"`;
 
   const bg = parseTtmlColor(style.backgroundColor);
-  if (bg == null) {
+  // No TTML do YouTube o fundo é sempre "black", não importa o .ytt. Num .ytt do YTSubConverter a caixa costuma estar
+  // desligada (estilos de efeito), então nesse caso fica sem caixa.
+  if (bg == null || hidden || (hiddenBlack && bg[0] === 0 && bg[1] === 0 && bg[2] === 0 && bg[3] === 255)) {
     a += ' bo="0"';
   } else if (!(bg[0] === 0 && bg[1] === 0 && bg[2] === 0 && bg[3] === 255)) {
     // Preto opaco é a caixa padrão (é assim que o YouTube escreve o fundo padrão no TTML): fica sem bc/bo.

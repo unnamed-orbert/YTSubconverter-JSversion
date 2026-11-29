@@ -1578,7 +1578,22 @@ function writeAss(doc, events) {
       const fore = last.fore.a < unsung.fore.a ? Color.fromArgb(last.fore.a, unsung.fore.r, unsung.fore.g, unsung.fore.b) : unsung.fore;
       secondary = e.karaoke.native ? Color.fromArgb(0, 0, 0, 0) : fore;
     }
-    const style = registry.get((e.mode === 'line' || e.mode === 'chars' ? e.initialChars : chars)[firstVisible], secondary);
+    let base = (e.mode === 'line' || e.mode === 'chars' ? e.initialChars : chars)[firstVisible];
+    // As sombras do estilo são as que a letra tem em algum momento, não só no estado inicial. Com a hierarquia de tags
+    // (ou o "true fade"), o .ytt tira sombra e contorno enquanto o texto está quase invisível: no começo de um fade a
+    // letra não tem sombra nenhuma. Pegar só o estado inicial dava um estilo YTPlain, e no YTSubConverter um estilo
+    // sem tipo de sombra ignora \3c/\4c, então o texto (preto, no caso do "Campeão") ficava sem contorno ao ser refeito.
+    // As sombras que só aparecem depois entram no estilo transparentes; os \t da linha as deixam opacas.
+    if (base !== chars[firstVisible]) {
+      const later = chars[firstVisible];
+      const missing = [...later.shadows].filter(([type]) => !base.shadows.has(type));
+      if (missing.length) {
+        const shadows = new Map(base.shadows);
+        for (const [type, color] of missing) shadows.set(type, Color.fromArgb(0, color.r, color.g, color.b));
+        base = { ...base, shadows };
+      }
+    }
+    const style = registry.get(base, secondary);
     const builder = new AssLineContentBuilder();
     const tags = [];
     const addTag = (tag, text, reason) => {

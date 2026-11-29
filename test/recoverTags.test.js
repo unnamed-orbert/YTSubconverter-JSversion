@@ -208,3 +208,17 @@ test('raio de captura é uma opção', async () => {
     assert.ok(tagOf(e, 'ytchroma'), `raio ${captureRadius}: ${e.assText}`);
   }
 });
+
+test('letra que começa invisível (sem sombra pelo corte do fade) ainda recupera o estilo com contorno', async () => {
+  // Trecho real ("Campeão", texto preto com contorno azul, convertido com a hierarquia de tags): enquanto as letras
+  // estão abaixo de 40% o .ytt não tem sombra. Pegar o estilo só do estado inicial dava YTPlain, e num estilo sem tipo
+  // de sombra o \\3c é ignorado: refeito (ex.: com mais fps), o texto preto ficava sem contorno.
+  const { readFileSync } = await import('node:fs');
+  const ytt = readFileSync(new URL('./files/campeao-sombra-no-fade.ytt', import.meta.url), 'utf8');
+  const result = recoverTags(ytt);
+  const campeao = result.ass.split('\n').find((l) => l.startsWith('Dialogue') && l.includes('mp'));
+  assert.ok(campeao, result.ass);
+  const styleName = campeao.split(',')[3];
+  const style = result.styles.find((s) => s.name === styleName);
+  assert.ok(style.shadowTypes.includes('Glow'), campeao);
+});

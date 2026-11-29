@@ -9,4 +9,4 @@ export { Json3Document, json3ToSrv3 } from './formats/json3.js';
 export { loadDocument, convertDocument, isExtensionSupported, getInputFormat } from './convert.js';
 export { detectFormat, InputFormat } from './detect.js';
 export { fixMassiveDuplication, canFixMassiveDuplication, looksMassivelyDuplicated } from './dedup.js';
-export { cleanSrtText, hasSrtCleanup } from './srtCleanup.js';
+export { simulateYouTubeEditor, hasEditorLoss } from './youtubeEditor.js';

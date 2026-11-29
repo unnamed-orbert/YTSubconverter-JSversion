@@ -100,18 +100,18 @@
       <input type="checkbox" class="yt-layout-check"> <span data-i18n="ytLayoutToggle">Simular o player atual do YouTube (experimental)</span>
     </label>
     <fieldset class="srt-clean">
-      <legend data-i18n="cleanHeading">Limpar .srt/.sbv que passou pelo editor de legendas do YouTube</legend>
-      <p class="warn" data-i18n="cleanWarn">⚠ Isso acontece se você mexer no editor de legendas do YouTube: ao abrir e salvar ali uma legenda com estilos, o .srt baixado vem com tags de posição, de janela (&lt;ws&gt;) e de estilo no meio do texto, e com as falas repetidas quadro a quadro. Estas opções tiram essas tags antes da conversão (só valem para entrada .srt/.sbv).</p>
+      <legend data-i18n="cleanHeading">Simular o editor de legendas do YouTube</legend>
+      <p class="warn" data-i18n="cleanWarn">⚠ Isso acontece se você mexer no editor de legendas do YouTube: ele não lida com as tags do .ass, e sim com o XML do .ytt, e ao salvar ali o &lt;head&gt; se perde. As falas continuam, mas os estilos (&lt;pen&gt;), as janelas (&lt;ws&gt;) e as posições (&lt;wp&gt;) definidos no &lt;head&gt; somem, e os estilos simples perdem as propriedades (cor, fonte, contorno…). Marque o que quer ver perdido no preview; o arquivo baixado não muda.</p>
       <label class="check" data-i18n-title="cleanPositionsTitle">
-        <input type="checkbox" id="cleanPositions"> <span data-i18n="cleanPositions">Remover posições</span>
+        <input type="checkbox" id="cleanPositions"> <span data-i18n="cleanPositions">Remover posições (&lt;wp&gt;)</span>
       </label>
       <label class="check" data-i18n-title="cleanWindowTitle">
         <input type="checkbox" id="cleanWindow"> <span data-i18n="cleanWindow">Remover estilos da janela (&lt;ws&gt;)</span>
       </label>
       <label class="check" data-i18n-title="cleanStylesTitle">
-        <input type="checkbox" id="cleanStyles"> <span data-i18n="cleanStyles">Remover estilos (cor, negrito, itálico, fonte)</span>
+        <input type="checkbox" id="cleanStyles"> <span data-i18n="cleanStyles">Remover estilos (&lt;pen&gt;)</span>
       </label>
-      <button type="button" id="cleanAll" data-i18n="cleanAll">Remover todos</button>
+      <button type="button" id="cleanAll" data-i18n="cleanAll">Remover todos (perder o &lt;head&gt;)</button>
     </fieldset>
     <label class="check debug-toggle" data-i18n-title="debugToggleTitle">
       <input type="checkbox" class="debug-check"> <span data-i18n="debugToggle">Mostrar tabela de debug</span>

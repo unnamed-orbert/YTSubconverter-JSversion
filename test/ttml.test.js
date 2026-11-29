@@ -60,8 +60,8 @@ test('ttml do YouTube: tira o preenchimento, junta as cópias iguais e mantém c
   const s = ru.sections.find((x) => x.text === 'ru');
   assert.equal(s.foreColor.r, 0xba);
   assert.equal(s.foreColor.b, 0xfe);
-  // "black" opaco é a caixa padrão do YouTube
-  assert.equal(s.backColor.toArgb(), (192 << 24) | 0x080808);
+  // Feito pelo YTSubConverter (zwsp de preenchimento): o "black" que o YouTube sempre escreve não vira caixa
+  assert.equal(s.backColor.a, 0);
   const k = kimi.sections.find((x) => x.text === '君と');
   assert.ok(k.bold && k.italic);
 });
@@ -85,6 +85,15 @@ test('ttml: tempos de relógio, quadros e deslocamento', () => {
   assert.equal(parseTime(ctx, '50f'), 2000);
   assert.equal(parseTime(ctx, '15000000t'), 1500);
   assert.throws(() => parseTime(ctx, 'agora'));
+});
+
+test('ttml comum: fundo preto opaco é a caixa padrão, texto preto continua visível', async () => {
+  const ttml = `<tt xmlns="http://www.w3.org/ns/ttml" xmlns:tts="http://www.w3.org/ns/ttml#styling"><body><div>
+<p begin="1s" end="2s" tts:backgroundColor="black"><span tts:color="black">preto</span></p></div></body></tt>`;
+  const doc = await loadDocument('x', ttml);
+  const s = doc.lines[0].sections.find((x) => x.text === 'preto');
+  assert.equal(s.backColor.toArgb(), (192 << 24) | 0x080808);
+  assert.ok(s.foreColor.a > 0);
 });
 
 test('ttml: cores com nome, #RRGGBBAA, rgb() e rgba()', () => {
@@ -174,4 +183,19 @@ Dialogue: 0,0:00:04.00,0:00:05.50,Default,,0,0,0,,{\\an7\\pos(128,72)}Canto\\Nde
   assert.ok(red.shadowColors.has(ShadowType.Glow));
   assert.equal(second.anchorPoint, AnchorPoint.TopLeft);
   assert.ok(Math.abs(second.position.x - 128) < 15 && Math.abs(second.position.y - 72) < 15);
+});
+
+test('ttml do YouTube feito pelo YTSubConverter: texto preto e o zwsp #A0AAB4 voltam a ser invisíveis, sem caixa', async () => {
+  // "Os universos" com "s universos" ainda escondido (no .ytt: fc #000000 fo=0); o YouTube perde a opacidade.
+  const ttml = youtubeTtml
+    .replace('<style xml:id="s5"', '<style xml:id="s6" tts:color="black" tts:fontWeight="bold"/>\n<style xml:id="s5"')
+    .replace('<div>', `<div>\n<p begin="00:00:05.000" end="00:00:06.000" style="s2"><span style="s3">${ZW}</span>${ZW}<span style="s4">${ZW} ${ZW}O</span><span style="s6">s universos${ZW} ${ZW}</span><span style="s3">${ZW}</span></p>`);
+  const doc = await loadDocument('timedtext.xml', ttml);
+  const line = doc.lines.find((l) => l.start === 5000);
+  assert.equal(line.text, 'Os universos');
+  const hidden = line.sections.find((s) => s.text.includes('universos'));
+  assert.equal(hidden.foreColor.a, 0);
+  const visible = line.sections.find((s) => s.text === 'O');
+  assert.ok(visible.foreColor.a > 0);
+  assert.ok(doc.lines.every((l) => l.sections.every((s) => s.backColor.a === 0)));
 });

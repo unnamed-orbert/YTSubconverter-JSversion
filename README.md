@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.10.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.10.1**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
@@ -102,7 +102,9 @@ TTML (`.ttml`/`.dfxp`, also served by YouTube at `/api/timedtext?...&fmt=ttml`) 
 TTML is a hack on top of .ytt: positions, shadows, outline, karaoke and size are dropped, and each shadow layer
 becomes an identical copy of the line (the copies are dropped on reading). Styles (`<style>` references,
 inline `tts:*`, inheritance), regions (become positions), clock/offset/frame/tick times and `<span begin>`
-(karaoke) are supported. Simultaneous lines are treated as stacked by the duplication fix, as in a .srt.
+(karaoke) are supported. A TTML that YouTube made from a YTSubConverter .ytt (sdp-us profile + zwsp padding) gets its
+hidden text back: pure black text and the #A0AAB4 padding become invisible again and there is no box (YouTube
+always writes `backgroundColor="black"`). Simultaneous lines are treated as stacked by the duplication fix, as in a .srt.
 
 ### Fix massive duplication
 

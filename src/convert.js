@@ -5,6 +5,7 @@ import { YttDocument } from './formats/ytt.js';
 import { AssDocument } from './formats/ass/assDocument.js';
 import { Json3Document } from './formats/json3.js';
 import { detectFormat, InputFormat } from './detect.js';
+import { srtTagsToAss } from './srtTags.js';
 
 const EXTENSION_FORMATS = {
   '.srt': InputFormat.Srt,
@@ -39,10 +40,16 @@ export async function loadDocument(fileName, content, options = {}) {
   const format = getInputFormat(fileName, content);
   switch (format) {
     // youtubeUpload: lê o .srt/.sbv como o servidor do YouTube lê um arquivo enviado (ver SrtDocument.parse)
+    // srtTags: interpreta as tags do .ass/.ytt que estão no texto do .srt/.sbv (vira um .ass, ver srtTags.js)
     case InputFormat.Srt:
-      return SrtDocument.parse(content, { youtube: !!options.youtubeUpload });
     case InputFormat.Sbv:
-      return SbvDocument.parse(content, { youtube: !!options.youtubeUpload });
+      if (options.srtTags && !options.youtubeUpload) {
+        const { loadAssDocument } = await import('./formats/ass/index.js');
+        return loadAssDocument(srtTagsToAss(content, format), options);
+      }
+      return format === InputFormat.Srt
+        ? SrtDocument.parse(content, { youtube: !!options.youtubeUpload })
+        : SbvDocument.parse(content, { youtube: !!options.youtubeUpload });
     case InputFormat.Ytt:
       return YttDocument.parse(content);
     case InputFormat.Json3:

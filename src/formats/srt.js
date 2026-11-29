@@ -114,12 +114,13 @@ function hasUnknownTags(text) {
  * @param {{youtube?: boolean}} [options] youtube: lê como o servidor do YouTube lê um .srt/.sbv enviado
  *   (ver SrtDocument.parse)
  */
-function addLine(doc, line, { youtube = false } = {}) {
+function addLine(doc, line, { youtube = false, raw = false } = {}) {
   if (line == null || line.sections.length === 0) return;
   line.sections[0].text = line.sections[0].text.trimEnd();
   // O YouTube só entende <b>, <i>, <u> e <font color> numa entrada "limpa": se a entrada tem outra tag
   // (<ws>, <wp>…), tudo fica como texto, inclusive o <b>. As tags do .ass ({\an8}…) ficam sempre como texto.
-  if (!(youtube && hasUnknownTags(line.sections[0].text))) applyHtmlTags(line);
+  // raw: o texto fica como está no arquivo, com todas as tags (usado por srtTags.js)
+  if (!raw && !(youtube && hasUnknownTags(line.sections[0].text))) applyHtmlTags(line);
   doc.lines.push(line);
 }
 
@@ -128,15 +129,16 @@ const pad = (n, len = 2) => String(n).padStart(len, '0');
 export class SrtDocument extends SubtitleDocument {
   /**
    * @param {string | Uint8Array} content
-   * @param {{youtube?: boolean}} [options] youtube: simula o que o servidor do YouTube faz com o .srt enviado
+   * @param {{youtube?: boolean, raw?: boolean}} [options] youtube: simula o que o servidor do YouTube faz com o .srt enviado
    *   (extensão do port, deduzida do .json3 que o YouTube devolveu para um .srt de teste do Carlos):
    *   - uma linha de tempo com algo depois dos tempos (ex.: "X1:100 X2:200 Y1:300 Y2:400") invalida a entrada toda;
    *   - <b>/<i>/<u>/<font> só viram formatação se a entrada não tiver outras tags (<ws>, <wp>…);
    *   - tags do .ass ({\an8}, {\pos}…) nunca são entendidas e ficam no texto.
+   *   raw: não interpreta nenhuma tag (o texto de cada linha fica igual ao do arquivo; usado por srtTags.js)
    */
-  static parse(content, { youtube = false } = {}) {
+  static parse(content, { youtube = false, raw = false } = {}) {
     const doc = new SrtDocument();
-    const opts = { youtube };
+    const opts = { youtube, raw };
     let subLine = null;
     let lineNumber = null;
     for (const fileLine of readLines(decodeText(content))) {
@@ -179,11 +181,11 @@ export class SrtDocument extends SubtitleDocument {
 export class SbvDocument extends SubtitleDocument {
   /**
    * @param {string | Uint8Array} content
-   * @param {{youtube?: boolean}} [options] youtube: como em SrtDocument.parse
+   * @param {{youtube?: boolean, raw?: boolean}} [options] como em SrtDocument.parse
    */
-  static parse(content, { youtube = false } = {}) {
+  static parse(content, { youtube = false, raw = false } = {}) {
     const doc = new SbvDocument();
-    const opts = { youtube };
+    const opts = { youtube, raw };
     let subLine = null;
     for (const fileLine of readLines(decodeText(content))) {
       const timesRegex = /^(\d+):(\d+):(\d+)[.,](\d+),(\d+):(\d+):(\d+)[.,](\d+)/;

@@ -5,6 +5,7 @@ import { YttDocument } from '../src/formats/ytt.js';
 import { YttPreview } from './preview.js';
 import { canFixMassiveDuplication, fixMassiveDuplication } from '../src/dedup.js';
 import { simulateYouTubeEditor } from '../src/youtubeEditor.js';
+import { srtTagsToAss } from '../src/srtTags.js';
 import { initI18n, setText, t } from './i18n.js';
 import { initTheme } from './theme.js';
 import { recoverTags } from '../src/recover/recoverTags.js';
@@ -37,6 +38,7 @@ const cleanWindow = document.getElementById('cleanWindow');
 const cleanStyles = document.getElementById('cleanStyles');
 const cleanAll = document.getElementById('cleanAll');
 const simulateUpload = document.getElementById('simulateUpload');
+const interpretTags = document.getElementById('interpretTags');
 const results = document.getElementById('results');
 const preview = new YttPreview(document.getElementById('preview'));
 const compare = new ComparePanel(document.getElementById('compare'));
@@ -81,7 +83,11 @@ async function convertFile(file, targetExt) {
 
   const doc = await load(file.name, content, dedup, true);
   if (doc.lines.length === 0) throw new PageError('errNoSubtitles');
-  const text = convertDocument(doc, targetExt, options).save({ bom: true });
+  // .srt/.sbv com tags interpretadas e saída .ass: baixa o .ass montado direto, com os estilos wp2, ws1… que os ids
+  // do .ytt viraram (o escritor .ass trocaria tudo pelos estilos YT*).
+  const text = plainInput && interpretTags.checked && targetExt === '.ass'
+    ? '\uFEFF' + srtTagsToAss(content, format)
+    : convertDocument(doc, targetExt, options).save({ bom: true });
   // O BOM vem como \uFEFF no texto; o Blob grava em UTF-8.
   const download = { name, blob: new Blob([text], { type: 'text/plain;charset=utf-8' }) };
 
@@ -101,7 +107,7 @@ async function convertFile(file, targetExt) {
 
 /** Lê o arquivo e, se pedido e a entrada for .ytt/.json3 ou um .srt com duplicação massiva, junta as cópias quadro a quadro. */
 async function load(fileName, content, dedup, plainText, extra = {}) {
-  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked, ...extra });
+  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked, srtTags: interpretTags.checked, ...extra });
   if (dedup && canFixMassiveDuplication(doc)) fixMassiveDuplication(doc, { plainText });
   return doc;
 }
@@ -232,7 +238,7 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication, simulateUpload]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }

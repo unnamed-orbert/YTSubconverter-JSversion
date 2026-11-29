@@ -369,12 +369,15 @@ export class YttDocument extends SubtitleDocument {
           continue;
         }
         // r = 1 na sombra opaca, 0 no corte: o contorno chega à cor do texto exatamente no corte.
-        // O contorno com "ec" é opaco e fica por baixo do texto: com o texto da cópia ainda transparente, um contorno
-        // já escuro aparece através das letras e elas escurecem por um quadro antes de ficarem opacas (piscada, bem
-        // visível com mais fps). Por isso r também não passa do que a opacidade do texto em cada cópia permite.
-        const r = Math.max(0, Math.min(1, (Math.min(color.a, copyAlpha) - cutoff) / (254 - cutoff)));
-        const mix = (from, to) => Math.round(to + (from - to) * r);
+        // O contorno com "ec" é opaco e fica por baixo do texto. Se ele é mais escuro que o texto (texto claro, contorno
+        // preto), com o texto da cópia ainda transparente ele aparece através das letras e elas escurecem por um quadro
+        // antes de ficarem opacas (piscada, bem visível com mais fps): aí r não passa do que a opacidade do texto em
+        // cada cópia permite. Se o contorno é mais claro (texto preto com contorno colorido), é ele que faz o texto
+        // aparecer: a conta continua a do contorno, senão o texto some (preto com contorno preto).
         const text = section.foreColor;
+        const darkerOutline = luminance(color) < luminance(text);
+        const r = Math.max(0, Math.min(1, ((darkerOutline ? Math.min(color.a, copyAlpha) : color.a) - cutoff) / (254 - cutoff)));
+        const mix = (from, to) => Math.round(to + (from - to) * r);
         section.shadowColors.set(type, Color.fromArgb(254, mix(color.r, text.r), mix(color.g, text.g), mix(color.b, text.b)));
         continue;
       }
@@ -928,6 +931,11 @@ function writeWindowStyle(w, id, style) {
   w.attr('sd', sd);
   w.attr('wfo', '0');
   w.end();
+}
+
+/** Luminância aproximada (0–255) de uma cor, para comparar contorno e texto. */
+function luminance(color) {
+  return 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
 }
 
 /** Uma sombra preta/cinza-escura: trocar pela automática (#222222) não muda a cor de forma visível. */

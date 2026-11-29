@@ -707,24 +707,30 @@ function readLine(elem, positions, windowStyles, pens, raw = false) {
 // (as tags podem aparecer como texto) e o YouTube pode corrigir isso e quebrar legendas já publicadas.
 
 const ZERO_WIDTH_JOINER = '\u200d';
-/** Tags na ordem em que abrem. Itálico já funciona no celular pelo pen, então fica de fora. */
-const SAMI_TAGS = [['b', (s) => s.bold], ['u', (s) => s.underline]];
+/** Tags na ordem em que abrem. O itálico do pen talvez já funcione no celular, mas vai junto por garantia. */
+const SAMI_TAGS = [['b', (s) => s.bold], ['i', (s) => s.italic], ['u', (s) => s.underline]];
+const SAMI_GROUP_FORE = Color.fromArgb(0, 0, 0, 0);
 const SAMI_GROUP_TEXT = /^(?:<\/?[biu]>)+$/;
 
-/** Grupo ruby (4 trechos) que leva as tags no parêntese, com o formato de `template`. */
+/**
+ * Grupo ruby (4 trechos) que leva as tags no parêntese. O formato é sempre o mesmo (invisível, tamanho 1), para os
+ * grupos de toda a legenda usarem só 3 pens: copiar o formato do trecho vizinho criava 3 pens novos para cada
+ * cor/tamanho/sombra e mais que dobrava a taxa. Do vizinho só vem o tempo do karaokê.
+ */
 function samiGroup(template, tags) {
   const make = (text, rubyPart) => {
-    const s = template.clone();
-    s.text = text;
+    const s = new Section(text);
+    s.foreColor = SAMI_GROUP_FORE;
+    s.backColor = Color.Empty;
     s.rubyPart = rubyPart;
-    s.underline = false;
+    s.startOffset = template.startOffset;
     return s;
   };
   return [make(ZERO_WIDTH_JOINER, RubyPart.Base), make(tags, RubyPart.Parenthesis), make('', RubyPart.TextBefore), make('', RubyPart.Parenthesis)];
 }
 
 /**
- * Põe as tags SAMI de negrito/sublinhado em volta dos trechos que têm b/u no pen. Um ruby que já existe conta como
+ * Põe as tags SAMI de negrito/itálico/sublinhado em volta dos trechos que têm b/i/u no pen. Um ruby que já existe conta como
  * uma unidade (base + 3), com o formato da base.
  */
 export function addSamiTags(line) {

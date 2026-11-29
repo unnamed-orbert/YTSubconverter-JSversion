@@ -47,8 +47,18 @@ test('ligado: <s> vazio no começo e tags escondidas no ruby, como na issue #101
   assert.match(xml, /<pen [^>]*b="1"/);
 });
 
-test('linha sem negrito/sublinhado não ganha nada', async () => {
-  const a = await ytt('Normal {\\i1}itálico', { samiTags: true });
+test('itálico também vira tag', async () => {
+  const xml = await ytt('Normal {\\i1}itálico', { samiTags: true });
+  assert.ok(xml.includes('>&lt;i&gt;<') && xml.includes('>&lt;/i&gt;<'));
+});
+
+test('os grupos usam sempre os mesmos 3 pens', async () => {
+  const xml = await ytt('{\\c&H0000FF&\\b1}a{\\c&H00FF00&}b{\\c&HFF0000&\\fs60}c{\\b0} d', { samiTags: true });
+  assert.equal((xml.match(/<pen [^>]*rb=/g) || []).length, 3);
+});
+
+test('linha sem negrito/itálico/sublinhado não ganha nada', async () => {
+  const a = await ytt('Normal {\\c&H0000FF&}azul', { samiTags: true });
   assert.ok(!a.includes('&lt;'));
   assert.ok(!/<s p="\d+"><\/s>/.test(a));
 });

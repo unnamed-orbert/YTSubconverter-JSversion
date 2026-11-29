@@ -198,8 +198,8 @@ Bold/underline without the SAMI trick is a phone warning; with it, phone and TV 
 `src/formats/ytt.js`): the phone apps ignore the pen's `b`/`u`, but parse SAMI tags written in the text
 (`&lt;b&gt;`). The converter writes them inside the parenthesis of a ruby group (base = ZWJ, parenthesis = tags, empty
 ruby text, empty parenthesis), which browsers hide, and starts the line with an empty `<s></s>` so browsers ignore
-the tags (otherwise they become line breaks). Phones have no ruby, so they read the tags. Italic already works on
-phones and is left out. From [issue #101](https://github.com/arcusmaximus/YTSubConverter/issues/101) of the original,
+the tags (otherwise they become line breaks). Phones have no ruby, so they read the tags. Italic (which may
+already work there) goes too. The groups always use the same 3 pens, so the rate goes up only 4–13% on the test files. From [issue #101](https://github.com/arcusmaximus/YTSubConverter/issues/101) of the original,
 declined there as a hack: YouTube may fix the behavior and break published subtitles, and TVs/consoles are untested
 (the tags may show up as text). Reading the `.ytt` back removes the groups; the smartphone test reads the tags.
 

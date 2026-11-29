@@ -115,3 +115,7 @@ Com vários tipos de sombra o texto é desenhado uma vez por tipo, e cada cópia
 enquanto o texto de cada cópia ainda é transparente, ele aparece através das letras e elas escurecem por um quadro
 antes de ficarem opacas. Com mais fps (opção "Mais fluidez") isso virava uma piscada no fim de cada fade. Por isso a
 cor do contorno é calculada pela opacidade do texto em cada cópia: abaixo do corte (40%) ele fica na cor do texto.
+
+Isso só vale quando o contorno é mais escuro que o texto (texto claro, contorno preto). Com texto escuro e contorno
+colorido (ex.: texto preto com contorno vermelho), é o contorno que faz o texto aparecer: ali a cor dele continua
+seguindo a opacidade total, como antes, senão o texto vira preto com contorno preto e some no fade.

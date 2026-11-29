@@ -14,6 +14,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Preto,Roboto,38,&H00FFFFFF,&HFF000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,25,25,15,1
 Style: Rosa,Roboto,38,&H00FFFFFF,&HFF000000,&H007545CF,&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,25,25,15,1
 Style: YTGlowSoftShadow,Roboto,38,&H00FFFFFF,&HFF000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,25,25,15,1
+Style: YTGlowSoftShadow Escuro,Roboto,38,&H00000000,&HFF000000,&H000000FF,&H000E0F4F,0,0,0,0,100,100,0,0,1,2,2,2,25,25,15,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -132,4 +133,23 @@ test('várias sombras: o contorno só escurece quando o texto de cada cópia já
     if (copy < 0.4) assert.equal(luma, 0xfe, p);
     else assert.ok(luma >= 0xfe * (1 - (copy - 0.4) / 0.6) - 2, p);
   }
+});
+
+test('texto preto com contorno colorido: o contorno continua colorido no fade (o texto não some)', async () => {
+  // Regressão da correção acima: com texto escuro, é o contorno que faz o texto aparecer. Ele não pode ir para a cor
+  // do texto (preto com contorno preto) enquanto a cópia ainda está transparente.
+  const doc = await loadDocument('x.ass', STYLES + 'Dialogue: 0,0:00:05.00,0:00:08.00,YTGlowSoftShadow Escuro,,0,0,0,,{\\fad(0,1000)}Campeão\n', { tagHierarchy: true });
+  const all = pens(convertDocument(doc, '.ytt', { tagHierarchy: true }).save());
+  const glows = all.filter((p) => /et="3"/.test(p) && fo(p) > 0 && fo(p) < 250 && mixOf(p));
+  assert.ok(glows.length > 3);
+  // Contorno vermelho (#FF0000) indo para o preto do texto pela opacidade total (2 cópias), não pela de cada cópia.
+  let reddest = 0;
+  for (const p of glows) {
+    const total = 255 * (1 - (1 - fo(p) / 255) ** 2);
+    const r = Math.max(0, Math.min(1, (total - 0.4 * 255) / (254 - 0.4 * 255)));
+    const red = parseInt(mixOf(p).slice(0, 2), 16);
+    assert.ok(red >= 255 * r - 3, p);
+    reddest = Math.max(reddest, red);
+  }
+  assert.ok(reddest >= 0xc0);
 });

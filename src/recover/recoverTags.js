@@ -28,6 +28,10 @@ import { YttDocument } from '../formats/ytt.js';
 import { AssLineContentBuilder, Float, formatTimestamp, SCRIPT_GENERATOR_VERSION } from '../formats/ass/assWriter.js';
 import { getAlignment } from '../formats/ass/assModel.js';
 import { getHorizontalTextDirectionId, getVerticalTextTypeId } from '../formats/ass/tags.js';
+import { formatMessage, msg } from '../messages.js';
+
+/** Motivo de uma tag recuperada: o texto em português e a mensagem para a página traduzir. */
+const why = (key, params) => ({ reason: formatMessage(msg(key, params)), reasonMsg: msg(key, params) });
 
 const DEFAULT_LINE_HEIGHT = 38;
 /** Ordem das camadas que o escritor .ytt gera (expandLineForMultiShadows). */
@@ -48,7 +52,8 @@ const ALPHA_TOLERANCE = 14;
  *   linha principal; quanto maior, mais longe (e mais tempo antes/depois) uma cópia pode estar para ser capturada
  * @returns {{events: RecoveredEvent[], styles: RecoveredStyle[], ass: string, styleOptionsXml: string, summary: Record<string, number>}}
  *
- * @typedef {{tag: string, text: string, reason: string}} RecoveredTag
+ * @typedef {{tag: string, text: string, reason: string, reasonMsg: {key: string, params: object}}} RecoveredTag
+ *   reason em português (linha de comando); reasonMsg para a página traduzir (src/messages.js)
  * @typedef {{start: number, end: number, style: string, text: string, assText: string, tags: RecoveredTag[], frames: number, phrase: number, sourceLines: number[]}} RecoveredEvent
  * @typedef {{name: string, shadowTypes: string[], line: string}} RecoveredStyle
  */
@@ -641,7 +646,7 @@ function nativeKaraoke(event) {
     lead: syllables[0].offset >= 100 ? Math.round(syllables[0].offset / 10) : 0,
     fadeType: false,
     native: true,
-    reason: `karaokê nativo do YouTube: ${syllables.length} sílabas com início marcado (atributo t); letras não cantadas ficam invisíveis`,
+    ...why('rsnNativeKaraoke', { n: syllables.length }),
   };
 }
 
@@ -994,10 +999,8 @@ function buildKaraoke(event, changes, gradual) {
 
   const lead = syllables[0].start - event.start;
   const fadeTransition = gradual;
-  const reason =
-    `${syllables.length} sílabas mudam de cor em sequência (primeira em ${lead} ms)` +
-    (fadeTransition ? ', cada uma com transição gradual' : '');
-  return { syllables, lead: lead >= 100 ? Math.round(lead / 10) : 0, fadeType: fadeTransition, reason };
+  const reason = why(fadeTransition ? 'rsnKaraokeGradual' : 'rsnKaraoke', { n: syllables.length, lead });
+  return { syllables, lead: lead >= 100 ? Math.round(lead / 10) : 0, fadeType: fadeTransition, ...reason };
 }
 
 // --- posição ------------------------------------------------------------------------------------
@@ -1299,9 +1302,13 @@ function detectChroma(events, doc, radius = DEFAULT_CAPTURE_RADIUS) {
     const copies = (pin?.copies ?? 0) + (pout?.copies ?? 0);
     main.chroma = {
       text: args == null ? '\\ytchroma' : `\\ytchroma(${args.join(',')})`,
-      reason:
-        `rastro de ${copies} cópias sem sombra em ${colors.length} cores (${colors.map(colorToHex).join(', ')}), deslocadas até ${Math.round(Math.hypot(part.list[0].off.x, part.list[0].off.y))} px` +
-        (inMs ? `, ${inMs} ms antes do texto aparecer` : '') + (outMs ? `, ${outMs} ms depois de ele sumir` : ''),
+      ...why('rsnChroma', {
+        copies,
+        count: colors.length,
+        colors: colors.map(colorToHex).join(', '),
+        dist: Math.round(Math.hypot(part.list[0].off.x, part.list[0].off.y)),
+        timing: inMs && outMs ? msg('rsnChromaInOut', { in: inMs, out: outMs }) : inMs ? msg('rsnChromaIn', { in: inMs }) : outMs ? msg('rsnChromaOut', { out: outMs }) : '',
+      }),
     };
   }
   return created;
@@ -1517,7 +1524,7 @@ function karaokeTypeTag(e) {
     if (changes.length === 0) {
       const c = e.cursorFrames[0].cursor;
       const text = needsColor ? `\\ytkt(${type},\\c${assColor(c.color)},${c.text})` : c.text === '_' ? `\\ytkt${type}` : `\\ytkt(${type},${c.text})`;
-      return { text, reason: `cursor "${c.text}" ${type === 'Cursor' ? 'logo depois do que já foi cantado' : 'antes da sílaba que está sendo cantada'} em ${e.cursorFrames.length} quadros` };
+      return { text, ...why(type === 'Cursor' ? 'rsnCursorAfter' : 'rsnCursorBefore', { cursor: c.text, frames: e.cursorFrames.length }) };
     }
     // O intervalo é o menor passo que explica todas as trocas
     const gaps = changes.map((t, i) => t - (i > 0 ? changes[i - 1] : 0)).filter((g) => g > 30);
@@ -1546,13 +1553,15 @@ function karaokeTypeTag(e) {
     const args = cycle.map((c) => `${needsColor ? `\\c${assColor(c.color)}` : ''},${c.text}`).join(',');
     return {
       text: `\\ytkt(${type},${interval},${args})`,
-      reason:
-        `cursor ${type === 'Cursor' ? 'logo depois do que já foi cantado' : 'antes da sílaba que está sendo cantada'} em ${e.cursorFrames.length} quadros, ` +
-        `trocando entre ${cycle.map((c) => `"${c.text}"`).join(', ')} a cada ~${interval} ms`,
+      ...why(type === 'Cursor' ? 'rsnCursorAfterCycle' : 'rsnCursorBeforeCycle', {
+        frames: e.cursorFrames.length,
+        cursors: cycle.map((c) => `"${c.text}"`).join(', '),
+        interval,
+      }),
     };
   }
   if (e.glitchFrames.length > 0) {
-    return { text: '\\ytkt(Glitch)', reason: `${e.glitchFrames.length} sílabas aparecem como um caractere aleatório no primeiro quadro em que são cantadas` };
+    return { text: '\\ytkt(Glitch)', ...why('rsnGlitch', { n: e.glitchFrames.length }) };
   }
   return null;
 }
@@ -1596,8 +1605,9 @@ function writeAss(doc, events) {
     const style = registry.get(base, secondary);
     const builder = new AssLineContentBuilder();
     const tags = [];
-    const addTag = (tag, text, reason) => {
-      tags.push({ tag, text, reason });
+    // from: o objeto com {reason, reasonMsg} (de why())
+    const addTag = (tag, text, from) => {
+      tags.push({ tag, text, reason: from.reason, reasonMsg: from.reasonMsg });
       count(tag);
     };
 
@@ -1614,7 +1624,7 @@ function writeAss(doc, events) {
       const full = rel1 <= 70 && e.end - m.t2 <= 70;
       const text = `\\move(${posTag(m.from)},${posTag(m.to)}${full ? '' : `,${rel1},${rel2}`})`;
       builder._pendingTags += text;
-      addTag('move', text, `posição anda em linha reta em ${m.frames} quadros`);
+      addTag('move', text, why('rsnMove', { frames: m.frames }));
     } else if (e.basePos) {
       const def = doc.getDefaultPosition(e.anchor);
       if (Math.abs(e.basePos.x - def.x) > 1 || Math.abs(e.basePos.y - def.y) > 1) builder._pendingTags += `\\pos(${posTag(e.basePos)})`;
@@ -1624,10 +1634,12 @@ function writeAss(doc, events) {
       const text = fadeTag(e);
       if (text) {
         builder._pendingTags += text;
-        const parts = [];
-        if (e.fade.in) parts.push(`entra em ${e.fade.in.frames} quadros (opacidade ${pct(e.fade.in.first, e.fade.maxAlpha)} → 100%)`);
-        if (e.fade.out) parts.push(`sai em ${e.fade.out.frames} quadros (100% → ${pct(e.fade.out.last, e.fade.maxAlpha)})`);
-        addTag(text.startsWith('\\fade(') ? 'fade' : 'fad', text, `todas as letras mudam de opacidade juntas: ${parts.join('; ')}`);
+        const { in: fin, out: fout, maxAlpha } = e.fade;
+        const parts = fin && fout
+          ? msg('rsnFadeInOut', { inFrames: fin.frames, from: pct(fin.first, maxAlpha), outFrames: fout.frames, to: pct(fout.last, maxAlpha) })
+          : fin ? msg('rsnFadeIn', { frames: fin.frames, from: pct(fin.first, maxAlpha) })
+          : fout ? msg('rsnFadeOut', { frames: fout.frames, to: pct(fout.last, maxAlpha) }) : '';
+        addTag(text.startsWith('\\fade(') ? 'fade' : 'fad', text, why('rsnFade', { parts }));
       }
     }
 
@@ -1640,21 +1652,21 @@ function writeAss(doc, events) {
       if (full) text = s.rx === 20 && s.ry === 20 ? '\\ytshake' : s.rx === s.ry ? `\\ytshake(${s.rx})` : `\\ytshake(${s.rx},${s.ry})`;
       else text = s.rx === s.ry ? `\\ytshake(${s.rx},${rel1},${rel2})` : `\\ytshake(${s.rx},${s.ry},${rel1},${rel2})`;
       builder._pendingTags += text;
-      addTag('ytshake', text, `posição pula sem direção em ${s.frames} quadros (até ${s.rx} px na horizontal e ${s.ry} px na vertical)`);
+      addTag('ytshake', text, why('rsnShake', { frames: s.frames, rx: s.rx, ry: s.ry }));
     }
 
     if (e.chroma) {
       builder._pendingTags += e.chroma.text;
-      addTag('ytchroma', e.chroma.text, e.chroma.reason);
+      addTag('ytchroma', e.chroma.text, e.chroma);
     }
 
     const karaokeType = e.karaoke ? karaokeTypeTag(e) : null;
     if (karaokeType) {
       builder._pendingTags += karaokeType.text;
-      addTag('ytkt', karaokeType.text, karaokeType.reason);
+      addTag('ytkt', karaokeType.text, karaokeType);
     } else if (e.karaoke?.fadeType) {
       builder._pendingTags += '\\ytkt(Fade)';
-      addTag('ytkt', '\\ytkt(Fade)', 'cada sílaba troca de cor aos poucos, não de uma vez');
+      addTag('ytkt', '\\ytkt(Fade)', why('rsnKaraokeFadeType'));
     }
 
     // --- trechos (letras com a mesma formatação, sílaba e animação)
@@ -1707,7 +1719,7 @@ function writeAss(doc, events) {
         const text = full ? `\\t(${accel}${tagText})` : `\\t(${t1},${t2},${accel}${tagText})`;
         builder._pendingTags += text;
         if ((e.mode === 'line' || e.karaokeThenTransform) && !lineReasonDone)
-          addTag('t', text, `${e.karaokeThenTransform ? 'depois do karaokê, ' : ''}todas as letras mudam juntas de ${t1} ms a ${t2} ms`);
+          addTag('t', text, why(e.karaokeThenTransform ? 'rsnTransformAfterKaraoke' : 'rsnTransformLine', { t1, t2 }));
         if (e.mode === 'chars') charTransforms++;
       }
       if (e.mode === 'line' || e.karaokeThenTransform) lineReasonDone = lineReasonDone || transitions.length > 0;
@@ -1718,8 +1730,8 @@ function writeAss(doc, events) {
       builder.appendText(chars.slice(j, k).map((c) => c.ch).join(''));
       j = k;
     }
-    if (charTransforms > 0) addTag('t', `\\t × ${charTransforms}`, `as letras mudam (cor/opacidade/tamanho) em momentos diferentes: um \\t por trecho`);
-    if (e.karaoke) addTag('k', `\\k × ${e.karaoke.syllables.length}`, e.karaoke.reason);
+    if (charTransforms > 0) addTag('t', `\\t × ${charTransforms}`, why('rsnTransformChars'));
+    if (e.karaoke) addTag('k', `\\k × ${e.karaoke.syllables.length}`, e.karaoke);
 
     const assText = builder.toString();
     const startMs = e.start;

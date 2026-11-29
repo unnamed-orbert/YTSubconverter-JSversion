@@ -263,7 +263,7 @@ export class DebugPanel {
       // Mesma heurística da recuperação do .ass: a linha inteira (todos os quadros) e o motivo de cada tag
       tagCell.append(el('span', 'tags-label', t('dbgAssRecovered')), ' ',
         el('code', null, `${formatTime(recovered.start)} → ${formatTime(recovered.end)} ${recovered.style}: ${recovered.assText}`));
-      for (const tag of recovered.tags) tagCell.append(el('div', 'hint', `${tag.text}: ${tag.reason}`));
+      for (const tag of recovered.tags) tagCell.append(el('div', 'hint', `${tag.text}: ${tag.reasonMsg ? t(tag.reasonMsg.key, tag.reasonMsg.params) : tag.reason}`));
     } else {
       tagCell.append(el('span', 'tags-label', t('dbgAssGuess')), ' ', el('code', null, guessAssTags(lines, group, track?.info)));
     }

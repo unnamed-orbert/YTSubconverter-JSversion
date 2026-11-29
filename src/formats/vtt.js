@@ -28,6 +28,7 @@
 import { AnchorPoint, RubyPart, ShadowType } from '../enums.js';
 import { decodeText, AnchorPointUtil } from '../util/misc.js';
 import { YttDocument, getFontStyleId, getYouTubeFontScale } from './ytt.js';
+import { MessageError } from '../messages.js';
 
 export class VttDocument extends YttDocument {
   /** @param {import('./subtitleDocument.js').SubtitleDocument} [doc] */
@@ -109,7 +110,7 @@ export function vttToSrv3(text) {
 
 function vttToSrv3Info(text) {
   const src = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
-  if (!looksLikeVtt(src)) throw new Error('VTT inválido: o arquivo não começa com "WEBVTT".');
+  if (!looksLikeVtt(src)) throw new MessageError('errVttNoHeader');
   const lines = src.split('\n');
 
   // Cabeçalho: até a primeira linha vazia. O YouTube põe "Kind:", "Language:" e o CSS entre "Style:" e "##".

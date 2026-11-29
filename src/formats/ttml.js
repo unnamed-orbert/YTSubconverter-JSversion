@@ -31,6 +31,7 @@ import { AnchorPoint, RubyPart, ShadowType } from '../enums.js';
 import { decodeText, AnchorPointUtil } from '../util/misc.js';
 import { parseXml, XmlNodeType } from '../util/xml.js';
 import { YttDocument, getAnchorPointId, getFontStyleId, getYouTubeFontScale } from './ytt.js';
+import { MessageError, errorDetail } from '../messages.js';
 
 export class TtmlDocument extends YttDocument {
   /** @param {import('./subtitleDocument.js').SubtitleDocument} [doc] */
@@ -122,9 +123,9 @@ function ttmlToSrv3Info(text) {
   try {
     root = parseXml(text.replace(/<!DOCTYPE[^>]*>/i, ''));
   } catch (err) {
-    throw new Error(`TTML inválido: ${err.message}`);
+    throw new MessageError('errTtmlInvalid', { detail: errorDetail(err) });
   }
-  if (root.localName !== 'tt') throw new Error('TTML inválido: a raiz não é <tt>.');
+  if (root.localName !== 'tt') throw new MessageError('errTtmlRoot');
 
   const ctx = {
     frameRate: Number(attr(root, 'frameRate')) || DEFAULT_FRAME_RATE,
@@ -369,7 +370,7 @@ export function parseTime(ctx, value) {
       case 't': return (n / ctx.tickRate) * 1000;
     }
   }
-  throw new Error(`TTML inválido: tempo "${value}" não reconhecido.`);
+  throw new MessageError('errTtmlTime', { value });
 }
 
 function parsePair(value, map) {

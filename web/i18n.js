@@ -2,6 +2,8 @@
 // No HTML: data-i18n="chave" (texto), data-i18n-html="chave" (texto com <b>/<a>),
 // data-i18n-title / data-i18n-aria-label (atributos). Em JS: t('chave', { nome: valor }).
 
+import { MESSAGES } from './messages.i18n.js';
+
 export const LANGUAGES = {
   pt: 'Português',
   en: 'English',
@@ -153,6 +155,8 @@ const STRINGS = {
     kindMissing: "linha a mais/a menos",
     compareDist: "{px} px de distância",
     error: 'Erro: {message}',
+    fileRecovered: 'recuperado',
+    fileRemade: 'refeito',
     errUnknownFormat: 'Não reconheci o formato desta legenda. Use .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml ou .vtt.',
     errNoSubtitles: 'Nenhuma legenda encontrada neste arquivo.',
     previewHeading: 'Preview:',
@@ -276,7 +280,7 @@ const STRINGS = {
     noScript: 'Esta página precisa de JavaScript.',
     fileWarn:
       'Abra esta página por um servidor (por exemplo o GitHub Pages); abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.',
-    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, baseado no YTSubConverter 1.6.6.',
+    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, baseado no YTSubConverter 1.6.6.',
   },
 
   en: {
@@ -422,6 +426,8 @@ const STRINGS = {
     kindMissing: "extra/missing line",
     compareDist: "{px} px apart",
     error: 'Error: {message}',
+    fileRecovered: 'recovered',
+    fileRemade: 'remade',
     errUnknownFormat: "Couldn't recognize this subtitle's format. Use .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml or .vtt.",
     errNoSubtitles: 'No subtitles found in this file.',
     previewHeading: 'Preview:',
@@ -545,7 +551,7 @@ const STRINGS = {
     noScript: 'This page needs JavaScript.',
     fileWarn:
       'Open this page through a server (for example GitHub Pages); when the file is opened straight from disk, the browser blocks JavaScript modules.',
-    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, based on YTSubConverter 1.6.6.',
+    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, based on YTSubConverter 1.6.6.',
   },
 
   es: {
@@ -691,6 +697,8 @@ const STRINGS = {
     kindMissing: "línea de más/de menos",
     compareDist: "{px} px de distancia",
     error: 'Error: {message}',
+    fileRecovered: 'recuperado',
+    fileRemade: 'rehecho',
     errUnknownFormat: 'No se reconoció el formato de este subtítulo. Usa .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml o .vtt.',
     errNoSubtitles: 'No se encontraron subtítulos en este archivo.',
     previewHeading: 'Vista previa:',
@@ -814,7 +822,7 @@ const STRINGS = {
     noScript: 'Esta página necesita JavaScript.',
     fileWarn:
       'Abre esta página desde un servidor (por ejemplo GitHub Pages); si abres el archivo directamente del disco, el navegador bloquea los módulos JavaScript.',
-    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, basado en YTSubConverter 1.6.6.',
+    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, basado en YTSubConverter 1.6.6.',
   },
 
   fr: {
@@ -960,6 +968,8 @@ const STRINGS = {
     kindMissing: "ligne en trop/manquante",
     compareDist: "{px} px d’écart",
     error: 'Erreur : {message}',
+    fileRecovered: 'recupere',
+    fileRemade: 'refait',
     errUnknownFormat: "Format de sous-titre non reconnu. Utilisez .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml ou .vtt.",
     errNoSubtitles: 'Aucun sous-titre trouvé dans ce fichier.',
     previewHeading: 'Aperçu :',
@@ -1083,9 +1093,12 @@ const STRINGS = {
     noScript: 'Cette page a besoin de JavaScript.',
     fileWarn:
       "Ouvrez cette page via un serveur (par exemple GitHub Pages) : en ouvrant le fichier directement depuis le disque, le navigateur bloque les modules JavaScript.",
-    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, basé sur YTSubConverter 1.6.6.',
+    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, basé sur YTSubConverter 1.6.6.',
   },
 };
+
+// Mensagens vindas de src/ (erros de leitura, motivos das tags recuperadas): src/messages.js e messages.i18n.js
+for (const [lang, messages] of Object.entries(MESSAGES)) Object.assign(STRINGS[lang], messages);
 
 const HTML_LANG = { pt: 'pt-BR', en: 'en', es: 'es', fr: 'fr' };
 const STORAGE_KEY = 'ytsubconverter.lang';
@@ -1116,8 +1129,8 @@ export function getLanguage() {
 /** Texto da chave no idioma atual, com {nome} trocado pelos valores (cai no português se faltar). */
 export function t(key, params = {}) {
   const text = STRINGS[current][key] ?? STRINGS.pt[key] ?? key;
-  // Um parâmetro {key: '...'} é outra chave, traduzida também (ex.: a mensagem dentro de "Erro: {message}").
-  const value = (v) => (v && typeof v === 'object' && 'key' in v ? t(v.key) : String(v));
+  // Um parâmetro {key: '...', params?} é outra chave, traduzida também (ex.: a mensagem dentro de "Erro: {message}").
+  const value = (v) => (v && typeof v === 'object' && 'key' in v ? t(v.key, v.params) : String(v));
   return text.replace(/\{(\w+)\}/g, (m, name) => (name in params ? value(params[name]) : m));
 }
 
@@ -1125,6 +1138,11 @@ export function t(key, params = {}) {
  * Coloca um texto traduzido num elemento e lembra a chave, para trocar junto quando o idioma mudar.
  * @param {HTMLElement} el
  */
+/** Um erro como parâmetro de t(): a mensagem traduzível dele (src/messages.js), ou o texto como veio. */
+export function errorParam(err) {
+  return err?.i18nKey ? { key: err.i18nKey, params: err.i18nParams } : String(err?.message ?? err);
+}
+
 export function setText(el, key, params) {
   el.dataset.i18n = key;
   if (params) el.dataset.i18nParams = JSON.stringify(params);

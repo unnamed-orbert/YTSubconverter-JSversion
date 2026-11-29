@@ -34,6 +34,9 @@ const fitEdges = document.getElementById('fitEdges');
 const maxLayers = document.getElementById('maxLayers');
 const noAlphaWave = document.getElementById('noAlphaWave');
 const noFontSize = document.getElementById('noFontSize');
+const noShake = document.getElementById('noShake');
+const noColorAnim = document.getElementById('noColorAnim');
+const framePercent = document.getElementById('framePercent');
 const captureRadius = document.getElementById('captureRadius');
 const fixDuplication = document.getElementById('fixDuplication');
 const cleanPositions = document.getElementById('cleanPositions');
@@ -72,8 +75,11 @@ async function convertFile(file, targetExt) {
     maxLayers: maxLayers.value ? Number(maxLayers.value) : null,
     noAlphaWave: noAlphaWave.checked,
     noFontSizeAnimation: noFontSize.checked,
+    noShake: noShake.checked,
+    noColorAnimation: noColorAnim.checked,
+    framePercent: Math.min(Math.max(Number(framePercent.value) || 100, 10), 100),
   };
-  const reducing = options.maxLayers != null || options.noAlphaWave || options.noFontSizeAnimation;
+  const reducing = options.maxLayers != null || options.noAlphaWave || options.noFontSizeAnimation || options.noShake || options.noColorAnimation || options.framePercent < 100;
   const content = new Uint8Array(await file.arrayBuffer());
   const format = getInputFormat(file.name, content);
   if (!format) throw new PageError('errUnknownFormat');
@@ -112,7 +118,7 @@ async function convertFile(file, targetExt) {
   // Com a correção, o preview mostra as frases já juntas, mas com as cores e posições.
   else ytt = convertDocument(await load(file.name, content, dedup, false), '.ytt', options).save();
   const baseline = reducing
-    ? async () => convertDocument(await load(file.name, content, dedup, false), '.ytt', { ...options, maxLayers: null, noAlphaWave: false, noFontSizeAnimation: false }).save()
+    ? async () => convertDocument(await load(file.name, content, dedup, false), '.ytt', { ...options, maxLayers: null, noAlphaWave: false, noFontSizeAnimation: false, noShake: false, noColorAnimation: false, framePercent: 100 }).save()
     : null;
   return { download, ytt, baseline };
 }
@@ -250,7 +256,7 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSize, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSize, noShake, noColorAnim, framePercent, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }

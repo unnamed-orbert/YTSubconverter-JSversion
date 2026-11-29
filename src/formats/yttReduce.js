@@ -362,3 +362,162 @@ function rebuildChain(chain, result, sectionKey) {
   // Quadros que ficaram totalmente invisíveis não desenham nada
   return out.filter((l) => l.sections.some((s) => s.foreColor.a > 0 || s.backColor.a > 0));
 }
+
+/**
+ * Tira a animação rápida de cor (cor que troca a cada quadro: arco-íris, cores do \ytchroma, \t de cor curto,
+ * varredura do \kf): em cada sequência de quadros do mesmo texto no mesmo lugar, cada estado de letra que dura menos
+ * de STABLE_MS vira o estado estável anterior (ou o seguinte, no começo). Uma letra que nunca para de trocar fica com
+ * o estado que dura mais. O karaokê continua trocando na mesma hora, só sem os quadros do meio.
+ */
+export function removeColorAnimation(lines, opts) {
+  return rewriteChains(lines, opts, snapColorFlicker);
+}
+
+function snapColorFlicker({ chain, frames, result, n, sectionKey }) {
+  const keys = frames.map((f) => f.map((s) => sectionKey(s)));
+  let changed = false;
+  for (let c = 0; c < n; c++) {
+    const runs = [];
+    for (let i = 0; i < chain.length; i++) {
+      const last = runs[runs.length - 1];
+      if (last && keys[last.from][c] === keys[i][c]) last.to = i;
+      else runs.push({ from: i, to: i });
+    }
+    if (runs.length < 2) continue;
+    for (const r of runs) r.stable = chain[r.to].end - chain[r.from].start >= STABLE_MS;
+    let fallback = null;
+    if (!runs.some((r) => r.stable)) {
+      const total = new Map();
+      for (const r of runs) {
+        const k = keys[r.from][c];
+        total.set(k, (total.get(k) ?? 0) + chain[r.to].end - chain[r.from].start);
+      }
+      let bestKey = null;
+      for (const [k, ms] of total) if (bestKey == null || ms > total.get(bestKey)) bestKey = k;
+      fallback = runs.find((r) => keys[r.from][c] === bestKey);
+    }
+    for (let k = 0; k < runs.length; k++) {
+      const r = runs[k];
+      if (r.stable) continue;
+      let target = fallback;
+      if (!target) {
+        for (let p = k - 1; p >= 0 && !target; p--) if (runs[p].stable) target = runs[p];
+        for (let q = k + 1; q < runs.length && !target; q++) if (runs[q].stable) target = runs[q];
+      }
+      if (!target || target === r) continue;
+      const state = frames[target.from][c];
+      for (let i = r.from; i <= r.to; i++) result[i][c] = state;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/**
+ * Tira o tremor (\shake e parecidos): o mesmo texto em quadros seguidos, com a posição indo e voltando (pelo menos
+ * duas trocas de direção) dentro de LAYER_DISTANCE% da tela, fica parado na posição mediana. Um \move (que vai
+ * sempre para o mesmo lado) não muda. Depois os quadros que ficam iguais viram um só.
+ * @param {{videoDimensions: {width: number, height: number}}} opts mais as de removeAlphaWaves
+ */
+export function removeShake(lines, opts) {
+  const { width, height } = opts.videoDimensions;
+  const maxDx = (width * LAYER_DISTANCE) / 100;
+  const maxDy = (height * LAYER_DISTANCE) / 100;
+  const chains = buildMotionChains(lines, opts.alignmentKey, maxDx, maxDy);
+
+  let changed = false;
+  for (const chain of chains) {
+    if (chain.length < 3 || chain.some((l) => !l.position)) continue;
+    const xs = chain.map((l) => l.position.x);
+    const ys = chain.map((l) => l.position.y);
+    if (Math.max(...xs) - Math.min(...xs) > maxDx || Math.max(...ys) - Math.min(...ys) > maxDy) continue;
+    if (reversals(xs) + reversals(ys) < 2) continue;
+    const position = { x: median(xs), y: median(ys) };
+    for (const l of chain) l.position = position;
+    changed = true;
+  }
+  if (!changed) return lines;
+  // Junta os quadros que ficaram iguais
+  return rewriteChains(lines, opts, () => true);
+}
+
+/** Só quadros mais curtos que isso (ms) são juntados: um estado que fica na tela não é quadro de animação. */
+const FRAME_MAX_MS = 150;
+
+/**
+ * Menos quadros nas animações: o mesmo texto em quadros seguidos curtos (cor, tamanho, \\move, tremor) fica com cerca
+ * de `percent`% dos quadros, espalhados por igual; cada quadro que sai é coberto pelo anterior (a animação fica mais
+ * "travada", mas no mesmo ritmo). O primeiro quadro de cada sequência e as linhas paradas não mudam.
+ * @param {{percent: number, alignmentKey: (line) => string, videoDimensions: {width: number, height: number}}} opts
+ */
+export function thinAnimationFrames(lines, { percent, alignmentKey, videoDimensions }) {
+  const ratio = Math.min(Math.max(Number(percent) || 100, 1), 100) / 100;
+  if (ratio >= 1) return lines;
+  const chains = buildMotionChains(lines, alignmentKey, (videoDimensions.width * LAYER_DISTANCE) / 100, (videoDimensions.height * LAYER_DISTANCE) / 100);
+  const drop = new Set();
+  for (const chain of chains) {
+    let kept = chain[0];
+    let credit = 0.5;
+    for (let i = 1; i < chain.length; i++) {
+      const frame = chain[i];
+      if (frame.end - frame.start >= FRAME_MAX_MS || kept.end - kept.start >= FRAME_MAX_MS) {
+        kept = frame;
+        credit = 0.5;
+        continue;
+      }
+      credit += ratio;
+      if (credit >= 1 - 1e-9) {
+        credit -= 1;
+        kept = frame;
+      } else {
+        drop.add(frame);
+        kept.end = frame.end;
+      }
+    }
+  }
+  return drop.size ? lines.filter((l) => !drop.has(l)) : lines;
+}
+
+/** Liga cada linha ao quadro anterior do mesmo texto que termina quando ela começa, o mais perto (pode ter andado). */
+function buildMotionChains(lines, alignmentKey, maxDx, maxDy) {
+  const open = new Map();
+  const chains = [];
+  const ORIGIN = { x: 0, y: 0 };
+  const pos = (l) => l.position ?? ORIGIN; // sem posição: o lugar padrão da âncora (está na chave)
+  for (const line of lines) {
+    const key = `${alignmentKey(line)}|${line.anchorPoint}|${line.layer ?? 0}|${line.text}`;
+    let list = open.get(key);
+    if (!list) open.set(key, (list = []));
+    let best = null;
+    let bestDist = Infinity;
+    for (const chain of list) {
+      const tail = chain[chain.length - 1];
+      if (tail.start >= line.start || Math.abs(tail.end - line.start) > CHAIN_GAP_MS) continue;
+      const dx = Math.abs(pos(tail).x - pos(line).x);
+      const dy = Math.abs(pos(tail).y - pos(line).y);
+      if (dx > maxDx || dy > maxDy) continue;
+      if (dx + dy < bestDist) { bestDist = dx + dy; best = chain; }
+    }
+    if (best) best.push(line);
+    else { const chain = [line]; chains.push(chain); list.push(chain); }
+    if (list.length > 8) open.set(key, list.filter((ch) => ch[ch.length - 1].end >= line.start - CHAIN_GAP_MS));
+  }
+  return chains;
+}
+
+function reversals(values) {
+  let count = 0;
+  let last = 0;
+  for (let i = 1; i < values.length; i++) {
+    const d = Math.sign(values[i] - values[i - 1]);
+    if (d === 0) continue;
+    if (last !== 0 && d !== last) count++;
+    last = d;
+  }
+  return count;
+}
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+}

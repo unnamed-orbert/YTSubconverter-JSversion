@@ -8,7 +8,7 @@ import { f32, roundHalfEven, tryParseInt } from '../util/numbers.js';
 import { roundTimeToFrameCenter, TIME_BASE } from '../util/time.js';
 import { parseXml, XmlNodeType } from '../util/xml.js';
 import { SubtitleDocument } from './subtitleDocument.js';
-import { limitSimultaneousLayers, preferredShadowTypes, removeAlphaWaves, removeFontSizeAnimation } from './yttReduce.js';
+import { limitSimultaneousLayers, preferredShadowTypes, removeAlphaWaves, removeColorAnimation, removeFontSizeAnimation, removeShake, thinAnimationFrames } from './yttReduce.js';
 
 const ZERO_WIDTH_SPACE = '​';
 // Surrounded with zwsp's so it can be recognized and removed during reverse conversion
@@ -42,7 +42,7 @@ export class YttDocument extends SubtitleDocument {
    */
   constructor(doc, {
     fadeShadowCutoff = null, tagHierarchy = false, shadowFade = 'cor', noWrapPadding = false, fitEdges = false,
-    maxLayers = null, noAlphaWave = false, noFontSizeAnimation = false,
+    maxLayers = null, noAlphaWave = false, noFontSizeAnimation = false, noShake = false, noColorAnimation = false, framePercent = 100,
   } = {}) {
     super(doc);
     /** Máximo de camadas simultâneas (null = todas). Extensão do port, experimental. */
@@ -51,6 +51,12 @@ export class YttDocument extends SubtitleDocument {
     this.noAlphaWave = noAlphaWave;
     /** Sem animação de \\fs (cada letra fica com o tamanho que dura mais). Extensão do port, experimental. */
     this.noFontSizeAnimation = noFontSizeAnimation;
+    /** Sem tremor (\\shake): posição que vai e volta fica parada. Extensão do port, experimental. */
+    this.noShake = noShake;
+    /** Sem animação rápida de cor (arco-íris, cores do \\ytchroma, varredura do \\kf). Extensão do port, experimental. */
+    this.noColorAnimation = noColorAnimation;
+    /** Porcentagem de quadros mantidos nas animações (100 = todos). Extensão do port, experimental. */
+    this.framePercent = Number(framePercent) || 100;
     /** Âncora trocada para o lado perto da borda (ver getWindowPosition). Extensão do port, desligada por padrão. */
     this.fitEdges = fitEdges;
     /** Preenchimento sem pontos de quebra (ver NOWRAP_PADDING_SPACE). Extensão do port, desligada por padrão. */
@@ -189,6 +195,11 @@ export class YttDocument extends SubtitleDocument {
         maxLayers: this.maxLayers, windowPosition: (l) => this.getYouTubePositionWithAnchor(l), alignmentKey: lineAlignmentKey,
       });
     }
+    const chainOpts = {
+      positionKey: (l) => this.linePositionKey(l), alignmentKey: lineAlignmentKey, sectionKey: normalizedSectionKey,
+      videoDimensions: this.videoDimensions,
+    };
+    if (this.noShake) this.lines = removeShake(this.lines, chainOpts);
     if (this.noFontSizeAnimation) {
       this.lines = removeFontSizeAnimation(this.lines, {
         positionKey: (l) => this.linePositionKey(l), alignmentKey: lineAlignmentKey, sectionKey: normalizedSectionKey,
@@ -200,6 +211,8 @@ export class YttDocument extends SubtitleDocument {
         positionKey: (l) => this.linePositionKey(l), alignmentKey: lineAlignmentKey, sectionKey: normalizedSectionKey,
       });
     }
+    if (this.noColorAnimation) this.lines = removeColorAnimation(this.lines, chainOpts);
+    if (this.framePercent < 100) this.lines = thinAnimationFrames(this.lines, { ...chainOpts, percent: this.framePercent });
   }
 
   getYouTubePositionWithAnchor(line) {

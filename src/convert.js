@@ -5,8 +5,6 @@ import { YttDocument } from './formats/ytt.js';
 import { AssDocument } from './formats/ass/assDocument.js';
 import { Json3Document } from './formats/json3.js';
 import { detectFormat, InputFormat } from './detect.js';
-import { cleanSrtText, hasSrtCleanup } from './srtCleanup.js';
-import { decodeText } from './util/misc.js';
 
 const EXTENSION_FORMATS = {
   '.srt': InputFormat.Srt,
@@ -35,14 +33,10 @@ export function getInputFormat(fileName, content) {
  * extension is only used when the content isn't recognized.
  * @param {string} fileName
  * @param {string | Uint8Array} content
- * @param {object} [options] passed to the format loader (e.g. styleOptions and tagHierarchy for .ass);
- *   srtCleanup ({positions, windowStyles, styles}, ver srtCleanup.js) tira tags de um .srt/.sbv antes da leitura
+ * @param {object} [options] passed to the format loader (e.g. styleOptions and tagHierarchy for .ass)
  */
 export async function loadDocument(fileName, content, options = {}) {
   const format = getInputFormat(fileName, content);
-  if ((format === InputFormat.Srt || format === InputFormat.Sbv) && hasSrtCleanup(options.srtCleanup)) {
-    content = cleanSrtText(decodeText(content), options.srtCleanup).text;
-  }
   switch (format) {
     case InputFormat.Srt:
       return SrtDocument.parse(content);

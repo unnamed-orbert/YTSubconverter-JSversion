@@ -30,21 +30,15 @@ const DEDUP_FLAG = '--corrigir-duplicacao';
 const KEEP_DUP_FLAG = '--manter-duplicacao';
 const forceDedup = args.includes(DEDUP_FLAG);
 const keepDuplication = args.includes(KEEP_DUP_FLAG);
-// Limpeza de .srt/.sbv (src/srtCleanup.js), para legendas que passaram pelo editor do YouTube:
-// --remover-posicoes, --remover-janela (<ws>), --remover-estilos, ou --limpar-srt para os três.
-const CLEAN_ALL_FLAG = '--limpar-srt';
-const CLEAN_FLAGS = { '--remover-posicoes': 'positions', '--remover-janela': 'windowStyles', '--remover-estilos': 'styles' };
-const srtCleanup = {};
-for (const [flag, key] of Object.entries(CLEAN_FLAGS)) srtCleanup[key] = args.includes(flag) || args.includes(CLEAN_ALL_FLAG);
 // --recuperar-tags: .ytt/.json3 -> .ass tentando reconstruir as tags originais (src/recover/recoverTags.js)
 const RECOVER_FLAG = '--recuperar-tags';
 const recover = args.includes(RECOVER_FLAG);
 // --raio-captura=40: raio (px) em que as cópias do \ytchroma são capturadas e ligadas à linha principal
 const radiusArg = args.find((a) => a.startsWith('--raio-captura='));
 const captureRadius = radiusArg ? Number(radiusArg.split('=')[1]) : undefined;
-const [input, outputArg] = args.filter((a) => a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== CLEAN_ALL_FLAG && !(a in CLEAN_FLAGS));
+const [input, outputArg] = args.filter((a) => a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg);
 if (!input || input === '-h' || input === '--help') {
-  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--manter-duplicacao | --corrigir-duplicacao] [--remover-posicoes] [--remover-janela] [--remover-estilos] [--limpar-srt] [--recuperar-tags [--raio-captura=40]]');
+  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--manter-duplicacao | --corrigir-duplicacao] [--recuperar-tags [--raio-captura=40]]');
   process.exit(input ? 0 : 1);
 }
 
@@ -69,7 +63,7 @@ const defaultExt = recover ? '.recuperado.ass' : isYttLike ? '.srt' : '.ytt';
 const output = outputArg ?? (base + defaultExt === input ? `${base}.convertido${defaultExt}` : base + defaultExt);
 
 try {
-  const doc = await loadDocument(input, content, { tagHierarchy, srtCleanup });
+  const doc = await loadDocument(input, content, { tagHierarchy });
   if (recover) {
     if (extname(output).toLowerCase() !== '.ass') throw new Error('--recuperar-tags gera .ass: use uma saída .ass.');
     const result = recoverTags({ lines: doc.lines, videoDimensions: doc.videoDimensions }, { captureRadius });

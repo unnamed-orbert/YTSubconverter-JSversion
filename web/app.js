@@ -4,6 +4,7 @@ import { InputFormat } from '../src/detect.js';
 import { YttDocument } from '../src/formats/ytt.js';
 import { YttPreview } from './preview.js';
 import { canFixMassiveDuplication, fixMassiveDuplication } from '../src/dedup.js';
+import { simulateYouTubeEditor } from '../src/youtubeEditor.js';
 import { initI18n, setText, t } from './i18n.js';
 import { initTheme } from './theme.js';
 import { recoverTags } from '../src/recover/recoverTags.js';
@@ -92,13 +93,9 @@ async function convertFile(file, targetExt) {
   return { download, ytt };
 }
 
-/**
- * Lê o arquivo (num .srt/.sbv, tirando antes as tags marcadas em "Limpar .srt") e, se pedido e a entrada for
- * .ytt/.json3 ou um .srt com duplicação massiva, junta as cópias quadro a quadro.
- */
+/** Lê o arquivo e, se pedido e a entrada for .ytt/.json3 ou um .srt com duplicação massiva, junta as cópias quadro a quadro. */
 async function load(fileName, content, dedup, plainText) {
-  const srtCleanup = { positions: cleanPositions.checked, windowStyles: cleanWindow.checked, styles: cleanStyles.checked };
-  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked, srtCleanup });
+  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked });
   if (dedup && canFixMassiveDuplication(doc)) fixMassiveDuplication(doc, { plainText });
   return doc;
 }
@@ -229,21 +226,35 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-// "Remover todos": marca as três limpezas de .srt de uma vez.
-cleanAll.addEventListener('click', () => {
-  for (const el of [cleanPositions, cleanWindow, cleanStyles]) el.checked = true;
-  scheduleRefresh();
-});
-
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication, cleanPositions, cleanWindow, cleanStyles]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }
 
+/** O que mostrar no preview: o .ytt gerado, ou como ele fica depois de passar pelo editor do YouTube. */
+let lastPreview = null;
+
 function showPreview(ytt, name, download, keepTime) {
-  // O preview lê o .ytt gerado (o mesmo arquivo que vai para o YouTube).
-  preview.show(YttDocument.parse(ytt), name, download, { keepTime, raw: () => YttDocument.parse(ytt, { raw: true }) });
+  lastPreview = { ytt, name, download };
+  // O preview lê o .ytt gerado (o mesmo arquivo que vai para o YouTube). Com a simulação do editor ligada, lê o
+  // .ytt sem as definições do <head> que o editor perde; o arquivo baixado continua o mesmo.
+  const loss = { positions: cleanPositions.checked, windowStyles: cleanWindow.checked, styles: cleanStyles.checked };
+  const shown = simulateYouTubeEditor(ytt, loss);
+  preview.show(YttDocument.parse(shown), name, download, { keepTime, raw: () => YttDocument.parse(shown, { raw: true }) });
 }
+
+// Simulação do editor de legendas do YouTube: só muda o preview, então refaz o preview no mesmo ponto, sem converter.
+function refreshEditorSimulation() {
+  if (lastPreview && !preview.root.hidden) showPreview(lastPreview.ytt, lastPreview.name, lastPreview.download, true);
+}
+for (const el of [cleanPositions, cleanWindow, cleanStyles]) el.addEventListener('change', refreshEditorSimulation);
+// "Remover todos" = perder o <head> inteiro (estilos, janelas e posições); clicar de novo devolve tudo.
+cleanAll.addEventListener('click', () => {
+  const all = [cleanPositions, cleanWindow, cleanStyles];
+  const value = !all.every((el) => el.checked);
+  for (const el of all) el.checked = value;
+  refreshEditorSimulation();
+});
 
 /**
  * Botão "Tentar recuperar tags originais (heurística)": só para .ytt/.srv3/.json3. Gera o .ass com as tags

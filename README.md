@@ -151,8 +151,9 @@ animation frames, ~1250 bits/s; adding no fast color animation, ~650 bits/s. The
 the mobile limitations the original README documents: the background is always a black rectangle (background color
 and transparency are ignored); on Android text transparency is ignored, the font size is always the same and dark
 text shows its bright copy; on iOS dark text stays black on black; ruby becomes text in parentheses; sub/superscript
-and vertical text are PC only. The rate calculator also shows a TV line against 256 bits/s, an undocumented estimate
-from tests (YouTube documents no number for TV or mobile).
+and vertical text are PC only. The rate calculator also shows a TV line: in tests (2026-11-29) a 310 bits/s subtitle showed on TV and the limit
+seems to be below 500 bits/s, so it is green up to 310, untested up to 500 and red above (YouTube documents no number
+for TV or mobile).
 
 **Simulate YouTube's current player** (checkbox under the preview, experimental): the preview reads the `.ytt` as
 written (padding included, `YttDocument.parse(text, { raw: true })`) and lays it out with the current captions.js

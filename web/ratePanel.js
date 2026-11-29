@@ -54,6 +54,7 @@ export class RatePanel {
     }
     if (this.measured?.source === source) {
       this.render();
+      this.measureBaseline();
       return;
     }
     if (this.pending === source) return;
@@ -67,7 +68,7 @@ export class RatePanel {
         const compressed = await gzipSize(stats.json3Text);
         stats.json3Text = null;
         if (this.preview.source !== source) return;
-        this.measured = { source, stats, compressed, error: null };
+        this.measured = { source, stats, compressed, error: null, baseline: null, baselineFor: null };
       } catch (err) {
         console.error(err);
         this.measured = { source, stats: null, compressed: 0, error: err };
@@ -75,7 +76,32 @@ export class RatePanel {
         if (this.pending === source) this.pending = null;
       }
       this.render();
+      this.measureBaseline();
     }, 30);
+  }
+
+  /**
+   * Opções experimentais de taxa ligadas: mede também o .ytt sem elas (preview.baseline gera), para o antes/depois.
+   * Feito depois da medição principal, porque converter de novo um arquivo grande leva um tempo.
+   */
+  async measureBaseline() {
+    const m = this.measured;
+    const make = this.preview.baseline;
+    if (!m || m.error || !make || m.baselineFor === make) return;
+    m.baselineFor = make;
+    m.baseline = { pending: true };
+    this.render();
+    try {
+      await new Promise((r) => setTimeout(r, 30));
+      const text = await make();
+      const stats = measureSubtitleRate(text);
+      const compressed = await gzipSize(stats.json3Text);
+      m.baseline = { compressed, lastEnd: stats.lastEnd };
+    } catch (err) {
+      console.error(err);
+      m.baseline = null;
+    }
+    if (this.measured === m) this.render();
   }
 
   /** Duração usada na conta e de onde ela veio. */
@@ -114,6 +140,19 @@ export class RatePanel {
     })), ' ', t(v.status === 'over' ? 'rateOver' : v.status === 'near' ? 'rateNear' : 'rateOk'));
     out.push(verdict);
     out.push(el('p', null, t('rateFits', { min: formatTime(v.minDurationMs), max: size(v.maxCompressedBytes) })));
+    const base = this.preview.baseline && this.measured.baselineFor === this.preview.baseline ? this.measured.baseline : null;
+    if (base?.pending) out.push(el('p', 'hint', t('rateBaselineComputing')));
+    else if (base) {
+      // Mesma duração para os dois: o antes/depois compara só o tamanho
+      const before = rateVerdict(base.compressed, ms);
+      const line = el('p', 'rate-baseline');
+      line.append(el('strong', null, t('rateBaseline', {
+        gz: size(base.compressed), bps: num(before.bitsPerSecond), pct: num(before.ratio * 100),
+        gzNow: size(compressed), bpsNow: num(v.bitsPerSecond), pctNow: num(v.ratio * 100),
+        saved: num(base.compressed > 0 ? (1 - compressed / base.compressed) * 100 : 0),
+      })));
+      out.push(line);
+    }
 
     const seconds = ms / 1000;
     const activity = el('p');

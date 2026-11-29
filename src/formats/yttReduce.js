@@ -1,0 +1,302 @@
+// Opções experimentais para baixar a "taxa" do .ytt (json3 compactado por segundo de vídeo, ver src/rate.js).
+//
+// Não existem no YTSubConverter original. O que mais pesa numa legenda com efeitos:
+// - Multicamada simultânea: o mesmo texto repetido no mesmo instante, um <p> por camada. O .ytt só tem um tipo de
+//   sombra por pen, então cada tipo de sombra vira uma cópia inteira da linha (4 tipos = 4 cópias de cada quadro);
+//   o \ytchroma e as linhas duplicadas também empilham cópias quase no mesmo lugar. limitSimultaneousLayers deixa
+//   no máximo N cópias (perde as outras camadas, como a correção de duplicação massiva).
+// - Onda de \alpha: o texto aparece (ou some) letra a letra / palavra a palavra com opacidade intermediária, um <p>
+//   por quadro. removeAlphaWaves troca cada quadro de transição pelo estado estável mais próximo (corte seco no
+//   meio do fade) e junta os quadros que ficam iguais.
+
+import { ShadowType } from '../enums.js';
+import { changeAlpha } from '../util/color.js';
+
+/** Um estado que dura pelo menos isso (ms) não é transição: é o que a transição atravessa. */
+const STABLE_MS = 250;
+/** Folga (ms) entre o fim de um quadro e o começo do próximo para serem o mesmo texto continuando. */
+const CHAIN_GAP_MS = 2;
+/** Cópias simultâneas do mesmo texto até esta distância (em % da tela, no .ytt) são camadas da mesma fala. */
+const LAYER_DISTANCE = 5;
+
+/** Ordem de preferência de uma cópia/sombra para ficar quando sobra só parte delas: o contorno ajuda mais a ler. */
+const SHADOW_PREFERENCE = [ShadowType.Glow, ShadowType.SoftShadow, ShadowType.HardShadow, ShadowType.Bevel];
+
+/** Os tipos de sombra de uma seção que ficam com no máximo `max` camadas. */
+export function preferredShadowTypes(types, max) {
+  return SHADOW_PREFERENCE.filter((t) => types.includes(t)).slice(0, max);
+}
+
+/**
+ * Deixa no máximo `maxLayers` linhas para cada grupo de cópias simultâneas (mesmo início, fim, texto e alinhamento).
+ * - Cópias no mesmo lugar (as que o .ytt cria, uma por tipo de sombra) viram uma linha só: cada letra fica com a cor
+ *   da cópia mais opaca e com as sombras de todas. Depois expandLineForMultiShadows só recria `maxLayers` cópias
+ *   (contorno primeiro, ver preferredShadowTypes).
+ * - Cópias perto umas das outras (até LAYER_DISTANCE% da tela: \ytchroma, linhas repetidas): ficam as mais opacas.
+ * @param {import('../model.js').Line[]} lines
+ * @param {{maxLayers: number, windowPosition: (line) => {anchorPoint: string, x: number, y: number}, alignmentKey: (line) => string}} opts
+ * @returns {import('../model.js').Line[]}
+ */
+export function limitSimultaneousLayers(lines, { maxLayers, windowPosition, alignmentKey }) {
+  const groups = new Map();
+  lines.forEach((line, index) => {
+    const key = `${line.start}|${line.end}|${alignmentKey(line)}|${line.text}`;
+    let list = groups.get(key);
+    if (!list) groups.set(key, (list = []));
+    list.push({ line, index, pos: windowPosition(line) });
+  });
+
+  const removed = new Set();
+  const replaced = new Map();
+  for (const list of groups.values()) {
+    if (list.length <= maxLayers) continue;
+    // Mesmo lugar: junta
+    const samePlace = new Map();
+    for (const item of list) {
+      const k = `${item.pos.anchorPoint}|${item.pos.x}|${item.pos.y}`;
+      const same = samePlace.get(k);
+      if (same) same.push(item);
+      else samePlace.set(k, [item]);
+    }
+    const items = [];
+    for (const same of samePlace.values()) {
+      if (same.length > 1) {
+        const merged = mergeCopies(same.map((i) => i.line));
+        replaced.set(same[0].line, merged);
+        for (const i of same.slice(1)) removed.add(i.line);
+        items.push({ ...same[0], line: merged, original: same[0].line });
+      } else {
+        items.push({ ...same[0], original: same[0].line });
+      }
+    }
+    if (items.length <= maxLayers) continue;
+    // Perto: agrupa por proximidade (a primeira cópia de cada grupo é a referência) e fica com as mais opacas
+    const clusters = [];
+    for (const item of items) {
+      const c = clusters.find((cl) => {
+        const ref = cl[0].pos;
+        return ref.anchorPoint === item.pos.anchorPoint && Math.abs(ref.x - item.pos.x) <= LAYER_DISTANCE && Math.abs(ref.y - item.pos.y) <= LAYER_DISTANCE;
+      });
+      if (c) c.push(item);
+      else clusters.push([item]);
+    }
+    for (const cluster of clusters) {
+      if (cluster.length <= maxLayers) continue;
+      const ranked = [...cluster].sort((x, y) => opacity(y.line) - opacity(x.line) || layerRank(x.line) - layerRank(y.line) || x.index - y.index);
+      for (const item of ranked.slice(maxLayers)) removed.add(item.original);
+    }
+  }
+  if (!removed.size && !replaced.size) return lines;
+  const out = [];
+  for (const line of lines) {
+    if (removed.has(line)) continue;
+    out.push(replaced.get(line) ?? line);
+  }
+  return out;
+}
+
+/** Uma linha com o mesmo texto das cópias: letra a letra, a cor da cópia mais opaca e as sombras de todas. */
+function mergeCopies(copies) {
+  const perCopy = copies.map((line) => {
+    const chars = [];
+    for (const s of line.sections) for (const ch of s.text) chars.push({ ch, s });
+    return chars;
+  });
+  const n = perCopy[0].length;
+  if (perCopy.some((c) => c.length !== n)) return copies[0];
+  const line = copies[0].clone();
+  line.sections = [];
+  let cur = null;
+  for (let c = 0; c < n; c++) {
+    let best = perCopy[0][c].s;
+    for (const chars of perCopy) if (chars[c].s.foreColor.a > best.foreColor.a) best = chars[c].s;
+    const shadows = new Map();
+    for (const chars of perCopy) for (const [t, color] of chars[c].s.shadowColors) if (!shadows.has(t)) shadows.set(t, color);
+    const key = perCopy.map((chars) => chars[c].s);
+    if (cur && cur.best === best && sameSources(cur.key, key)) {
+      cur.section.text += perCopy[0][c].ch;
+      continue;
+    }
+    const section = line.createSection(best);
+    section.text = perCopy[0][c].ch;
+    section.shadowColors = shadows;
+    cur = { best, key, section };
+    line.sections.push(section);
+  }
+  return line;
+}
+
+function sameSources(a, b) {
+  return a.length === b.length && a.every((s, i) => s === b[i]);
+}
+
+function layerRank(line) {
+  let best = SHADOW_PREFERENCE.length;
+  for (const s of line.sections) for (const t of s.shadowColors.keys()) best = Math.min(best, SHADOW_PREFERENCE.indexOf(t));
+  return best;
+}
+
+function opacity(line) {
+  return line.sections.reduce((n, s) => n + s.foreColor.a * [...s.text].length, 0);
+}
+
+/**
+ * Tira a onda de \alpha: em cada sequência de quadros do mesmo texto no mesmo lugar (um quadro termina quando o
+ * próximo começa), cada letra que passa por opacidades intermediárias (estado que dura menos de STABLE_MS, abaixo da
+ * opacidade máxima da letra e diferente da opacidade dos estados estáveis em volta) fica com o estado estável de
+ * opacidade mais próxima: o fade vira um corte seco no meio dele.
+ * Antes do primeiro quadro e depois do último a letra conta como invisível. Os quadros que ficam iguais viram um só.
+ * @param {import('../model.js').Line[]} lines em ordem de início
+ * @param {{positionKey: (line) => string, alignmentKey: (line) => string, sectionKey: (section) => string}} opts
+ * @returns {import('../model.js').Line[]}
+ */
+export function removeAlphaWaves(lines, { positionKey, alignmentKey, sectionKey }) {
+  const chains = buildChains(lines, (l) => `${positionKey(l)}|${alignmentKey(l)}|${l.layer ?? 0}|${l.text}`);
+  const replaced = new Map();
+  for (const chain of chains) {
+    if (chain.length < 2) continue;
+    const result = flattenChain(chain, sectionKey);
+    if (result) replaced.set(chain[0], result);
+  }
+  if (!replaced.size) return lines;
+
+  const inChain = new Set();
+  for (const chain of chains) if (chain.length >= 2 && replaced.has(chain[0])) for (const l of chain) inChain.add(l);
+  const out = [];
+  for (const line of lines) {
+    if (replaced.has(line)) out.push(...replaced.get(line));
+    else if (!inChain.has(line)) out.push(line);
+  }
+  // Os quadros juntados começam na hora do primeiro: a ordem por início continua valendo (sort estável).
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * Liga cada linha à linha anterior de mesma chave que termina quando ela começa. Com várias cópias (uma por tipo
+ * de sombra) a preferência é a cópia com os mesmos tipos de sombra.
+ */
+function buildChains(lines, keyOf) {
+  const open = new Map(); // chave -> cadeias abertas
+  const chains = [];
+  for (const line of lines) {
+    const key = keyOf(line);
+    let list = open.get(key);
+    if (!list) open.set(key, (list = []));
+    const shadows = shadowSignature(line);
+    let best = null;
+    for (const chain of list) {
+      const tail = chain[chain.length - 1];
+      if (tail.start >= line.start || Math.abs(tail.end - line.start) > CHAIN_GAP_MS) continue;
+      if (!best || (shadowSignature(tail) === shadows && shadowSignature(best[best.length - 1]) !== shadows)) best = chain;
+    }
+    if (best) {
+      best.push(line);
+    } else {
+      const chain = [line];
+      chains.push(chain);
+      list.push(chain);
+    }
+    // Cadeias que já ficaram para trás não recebem mais ninguém
+    if (list.length > 8) open.set(key, list.filter((c) => c[c.length - 1].end >= line.start - CHAIN_GAP_MS));
+  }
+  return chains;
+}
+
+function shadowSignature(line) {
+  return line.sections.map((s) => [...s.shadowColors.keys()].sort().join('+')).join(',');
+}
+
+/** Devolve as linhas que substituem a cadeia, ou null se nada muda. */
+function flattenChain(chain, sectionKey) {
+  // Estado de cada letra em cada quadro: a seção dela
+  const frames = chain.map((line) => {
+    const chars = [];
+    for (const s of line.sections) for (const ch of s.text) chars.push(s);
+    return chars;
+  });
+  const n = frames[0].length;
+  if (frames.some((f) => f.length !== n)) return null;
+  const keys = frames.map((f) => f.map((s) => sectionKey(s)));
+
+  let changed = false;
+  const result = frames.map((f) => f.slice());
+  const invisible = new Map();
+  const hidden = (section) => {
+    let h = invisible.get(section);
+    if (!h) {
+      h = section.clone();
+      h.foreColor = changeAlpha(section.foreColor, 0);
+      h.backColor = changeAlpha(section.backColor, 0);
+      h.shadowColors.clear();
+      invisible.set(section, h);
+    }
+    return h;
+  };
+
+  for (let c = 0; c < n; c++) {
+    // Sequências do mesmo estado
+    const runs = [];
+    for (let i = 0; i < chain.length; i++) {
+      const last = runs[runs.length - 1];
+      if (last && keys[last.from][c] === keys[i][c]) last.to = i;
+      else runs.push({ from: i, to: i });
+    }
+    // Âncoras: estados estáveis e os de opacidade máxima da letra (uma letra que só pisca na opacidade cheia não
+    // tem estado estável, mas não está em transição)
+    const maxAlpha = Math.max(...runs.map((r) => frames[r.from][c].foreColor.a));
+    for (const r of runs) {
+      r.alpha = frames[r.from][c].foreColor.a;
+      r.anchor = r.alpha === maxAlpha || chain[r.to].end - chain[r.from].start >= STABLE_MS;
+    }
+    for (let k = 0; k < runs.length; k++) {
+      const r = runs[k];
+      if (r.anchor) continue;
+      let prev = null;
+      for (let p = k - 1; p >= 0; p--) if (runs[p].anchor) { prev = runs[p]; break; }
+      let next = null;
+      for (let q = k + 1; q < runs.length; q++) if (runs[q].anchor) { next = runs[q]; break; }
+      // Antes do primeiro quadro e depois do último a letra não existe (opacidade 0)
+      const prevAlpha = prev ? prev.alpha : 0;
+      const nextAlpha = next ? next.alpha : 0;
+      // Mesma opacidade de um dos lados: muda só a cor (karaokê, \t de cor), não é onda de alpha
+      if (r.alpha === prevAlpha || r.alpha === nextAlpha) continue;
+      const usePrev = Math.abs(r.alpha - prevAlpha) <= Math.abs(r.alpha - nextAlpha);
+      const target = usePrev ? prev : next;
+      const state = target ? frames[target.from][c] : hidden(frames[r.from][c]);
+      for (let i = r.from; i <= r.to; i++) result[i][c] = state;
+      changed = true;
+    }
+  }
+  if (!changed) return null;
+
+  // Junta os quadros iguais e remonta as seções
+  const out = [];
+  let prevKey = null;
+  for (let i = 0; i < chain.length; i++) {
+    const key = result[i].map((s) => sectionKey(s)).join('\u0000');
+    const last = out[out.length - 1];
+    if (last && key === prevKey && last.end >= chain[i].start - CHAIN_GAP_MS) {
+      last.end = chain[i].end;
+      continue;
+    }
+    prevKey = key;
+    const line = chain[i].clone();
+    line.sections = [];
+    const texts = [];
+    for (const s of chain[i].sections) for (const ch of s.text) texts.push(ch);
+    let cur = null;
+    result[i].forEach((state, c) => {
+      if (cur && cur.state === state) {
+        cur.section.text += texts[c];
+        return;
+      }
+      const section = line.createSection(state);
+      section.text = texts[c];
+      cur = { state, section };
+      line.sections.push(section);
+    });
+    out.push(line);
+  }
+  // Quadros que ficaram totalmente invisíveis não desenham nada
+  return out.filter((l) => l.sections.some((s) => s.foreColor.a > 0 || s.backColor.a > 0));
+}

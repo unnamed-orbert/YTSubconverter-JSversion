@@ -31,6 +31,8 @@ const fadeCutoff = document.getElementById('fadeCutoff');
 const tagHierarchy = document.getElementById('tagHierarchy');
 const noWrapPadding = document.getElementById('noWrapPadding');
 const fitEdges = document.getElementById('fitEdges');
+const maxLayers = document.getElementById('maxLayers');
+const noAlphaWave = document.getElementById('noAlphaWave');
 const captureRadius = document.getElementById('captureRadius');
 const fixDuplication = document.getElementById('fixDuplication');
 const cleanPositions = document.getElementById('cleanPositions');
@@ -54,7 +56,8 @@ function baseName(name) {
  * Converte um arquivo. Devolve o arquivo para baixar e o .ytt usado no preview.
  * O formato de entrada é reconhecido pelo conteúdo (a extensão só é usada se o conteúdo não for reconhecido).
  * O preview sempre existe: se o destino não é .ytt, gera um .ytt só para mostrar.
- * @returns {Promise<{download: {name: string, blob: Blob}, ytt: string | Uint8Array}>}
+ * Com as opções experimentais de taxa, `baseline` gera o mesmo .ytt sem elas (o "antes" da calculadora).
+ * @returns {Promise<{download: {name: string, blob: Blob}, ytt: string | Uint8Array, baseline: (() => Promise<string>) | null}>}
  */
 async function convertFile(file, targetExt) {
   const cutoff = Number(fadeCutoff.value);
@@ -64,7 +67,11 @@ async function convertFile(file, targetExt) {
     tagHierarchy: tagHierarchy.checked,
     noWrapPadding: noWrapPadding.checked,
     fitEdges: fitEdges.checked,
+    // Experimentais, para baixar a taxa (src/formats/yttReduce.js)
+    maxLayers: maxLayers.value ? Number(maxLayers.value) : null,
+    noAlphaWave: noAlphaWave.checked,
   };
+  const reducing = options.maxLayers != null || options.noAlphaWave;
   const content = new Uint8Array(await file.arrayBuffer());
   const format = getInputFormat(file.name, content);
   if (!format) throw new PageError('errUnknownFormat');
@@ -77,8 +84,8 @@ async function convertFile(file, targetExt) {
 
   // Um .ytt com destino .ytt não precisa de conversão: o arquivo baixado é o próprio (a não ser que a opção do fade
   // esteja ligada, que muda as sombras).
-  if (isYtt && YTT_EXTENSIONS.includes(targetExt) && options.fadeShadowCutoff == null) {
-    return { download: { name, blob: file }, ytt: content };
+  if (isYtt && YTT_EXTENSIONS.includes(targetExt) && options.fadeShadowCutoff == null && !reducing) {
+    return { download: { name, blob: file }, ytt: content, baseline: null };
   }
 
   const doc = await load(file.name, content, dedup, true);
@@ -102,7 +109,10 @@ async function convertFile(file, targetExt) {
   // save() altera o documento, então o .ytt do preview sai de uma leitura nova.
   // Com a correção, o preview mostra as frases já juntas, mas com as cores e posições.
   else ytt = convertDocument(await load(file.name, content, dedup, false), '.ytt', options).save();
-  return { download, ytt };
+  const baseline = reducing
+    ? async () => convertDocument(await load(file.name, content, dedup, false), '.ytt', { ...options, maxLayers: null, noAlphaWave: false }).save()
+    : null;
+  return { download, ytt, baseline };
 }
 
 /** Lê o arquivo e, se pedido e a entrada for .ytt/.json3 ou um .srt com duplicação massiva, junta as cópias quadro a quadro. */
@@ -170,13 +180,13 @@ async function processEntry(entry, { open = false, refresh = false } = {}) {
   const oldUrls = entry.urls;
   entry.urls = [];
   try {
-    const { download, ytt } = await convertFile(file, format.value);
+    const { download, ytt, baseline } = await convertFile(file, format.value);
     if (stale()) return;
     const dl = { name: download.name, url: objectUrl(entry, download.blob) };
     const show = (keepTime = false) => {
       previewEntry = entry;
       preview.captureRadius = Number(captureRadius.value);
-      showPreview(ytt, file.name, dl, keepTime);
+      showPreview(ytt, file.name, dl, keepTime, baseline);
     };
 
     const btn = document.createElement('button');
@@ -238,7 +248,7 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }
@@ -246,8 +256,8 @@ for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, 
 /** O que mostrar no preview: o .ytt gerado, ou como ele fica depois de passar pelo editor do YouTube. */
 let lastPreview = null;
 
-function showPreview(ytt, name, download, keepTime) {
-  lastPreview = { ytt, name, download };
+function showPreview(ytt, name, download, keepTime, baseline = null) {
+  lastPreview = { ytt, name, download, baseline };
   // O preview lê o .ytt gerado (o mesmo arquivo que vai para o YouTube). Com a simulação do editor ligada, lê o
   // .ytt sem as definições do <head> que o editor perde; o arquivo baixado continua o mesmo.
   const loss = { positions: cleanPositions.checked, windowStyles: cleanWindow.checked, styles: cleanStyles.checked };
@@ -256,12 +266,13 @@ function showPreview(ytt, name, download, keepTime) {
     keepTime, raw: () => YttDocument.parse(shown, { raw: true }),
     // A calculadora de taxa mede o arquivo que vai para o YouTube, não o que sobra depois do editor.
     source: ytt,
+    baseline,
   });
 }
 
 // Simulação do editor de legendas do YouTube: só muda o preview, então refaz o preview no mesmo ponto, sem converter.
 function refreshEditorSimulation() {
-  if (lastPreview && !preview.root.hidden) showPreview(lastPreview.ytt, lastPreview.name, lastPreview.download, true);
+  if (lastPreview && !preview.root.hidden) showPreview(lastPreview.ytt, lastPreview.name, lastPreview.download, true, lastPreview.baseline);
 }
 for (const el of [cleanPositions, cleanWindow, cleanStyles]) el.addEventListener('change', refreshEditorSimulation);
 // "Remover todos" = perder o <head> inteiro (estilos, janelas e posições); clicar de novo devolve tudo.

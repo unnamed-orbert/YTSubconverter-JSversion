@@ -114,6 +114,23 @@ width, so it wraps at every break point and grows upward. With this option, when
 the `wp` anchor moves to the edge side and `ah` is shifted so the text stays where it was; the window justification
 (`ws`) keeps the original anchor, so multi-line text stays centered.
 
+**Lighter file for subtitles with effects** (experimental, off by default): YouTube's browser player drops a `.ytt`
+whose compressed json3, in bits, divided by the video length in seconds goes over 10240 (see the rate calculator in
+the debug area). What weighs most is the same text repeated at the same instant and the frame-by-frame fades.
+- *Simultaneous layers* (`--camadas=N` in the CLI, a select on the page): at most N copies of the same text at the
+  same time. Copies at the same place (one per shadow type, since a `.ytt` pen has a single edge type) are merged and
+  only N shadow types are written (outline first, then soft shadow, hard shadow, bevel); copies close to each other
+  (`\ytchroma`, repeated lines) keep the most opaque ones. The bright copy for dark text on Android is dropped too.
+- *No `\alpha` wave* (`--sem-onda-alpha`, a checkbox): in a run of frames with the same text at the same place, each
+  letter going through an intermediate opacity (for less than 250 ms) jumps to the nearest stable state, so a fade
+  becomes a hard cut in its middle and letter-by-letter/word-by-word reveals still happen at the same moments;
+  identical frames are then merged. Color animation, karaoke and movement are kept.
+
+With either option on, the rate calculator also shows the rate without them. On a real 3:07 song with effects
+(4 shadow types, `\ytchroma`, word-by-word `\alpha` reveal) the compressed json3 went from 184 KB (8023 bits/s) to
+106 KB with 2 layers, 65 KB with 1 layer, 124 KB without the `\alpha` wave and 46 KB with 1 layer and no wave
+(1992 bits/s). The code is in `src/formats/yttReduce.js`.
+
 **Simulate YouTube's current player** (checkbox under the preview, experimental): the preview reads the `.ytt` as
 written (padding included, `YttDocument.parse(text, { raw: true })`) and lays it out with the current captions.js
 rules: 16 px font per 360 px of height, 1.375 line height, every `<s>` as an `inline-block` with `pre-wrap` (so the

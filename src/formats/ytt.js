@@ -8,6 +8,7 @@ import { f32, roundHalfEven, tryParseInt } from '../util/numbers.js';
 import { roundTimeToFrameCenter, TIME_BASE } from '../util/time.js';
 import { parseXml, XmlNodeType } from '../util/xml.js';
 import { SubtitleDocument } from './subtitleDocument.js';
+import { limitSimultaneousLayers, preferredShadowTypes, removeAlphaWaves } from './yttReduce.js';
 
 const ZERO_WIDTH_SPACE = '​';
 // Surrounded with zwsp's so it can be recognized and removed during reverse conversion
@@ -35,9 +36,19 @@ export class YttDocument extends SubtitleDocument {
    *   estar transparente (fade, \\t de alpha, karaokê \\ytkt(Fade)), a cor do "ec" vai até a cor do texto e, abaixo
    *   do corte (fadeShadowCutoff ou 40%), a sombra sai (ver letShadowsFollowText e shadowFade). E as cópias que o
    *   .ytt cria para cada tipo de sombra deixam de somar a opacidade do texto (cada uma fica com a fração certa).
+   *   maxLayers / noAlphaWave: opções experimentais para baixar a taxa do arquivo (ver yttReduce.js). maxLayers deixa
+   *   no máximo N cópias simultâneas do mesmo texto (camadas de sombra, \\ytchroma, linhas repetidas, cópia clara do
+   *   Android); noAlphaWave troca os quadros de opacidade intermediária pelo estado estável mais próximo.
    */
-  constructor(doc, { fadeShadowCutoff = null, tagHierarchy = false, shadowFade = 'cor', noWrapPadding = false, fitEdges = false } = {}) {
+  constructor(doc, {
+    fadeShadowCutoff = null, tagHierarchy = false, shadowFade = 'cor', noWrapPadding = false, fitEdges = false,
+    maxLayers = null, noAlphaWave = false,
+  } = {}) {
     super(doc);
+    /** Máximo de camadas simultâneas (null = todas). Extensão do port, experimental. */
+    this.maxLayers = maxLayers != null && maxLayers >= 1 ? Math.floor(maxLayers) : null;
+    /** Sem onda de \\alpha. Extensão do port, experimental. */
+    this.noAlphaWave = noAlphaWave;
     /** Âncora trocada para o lado perto da borda (ver getWindowPosition). Extensão do port, desligada por padrão. */
     this.fitEdges = fitEdges;
     /** Preenchimento sem pontos de quebra (ver NOWRAP_PADDING_SPACE). Extensão do port, desligada por padrão. */
@@ -139,6 +150,7 @@ export class YttDocument extends SubtitleDocument {
     this.closeGaps();
     this.mergeSimultaneousLines();
     this.orderByLayer();
+    this.reduceRate();
     this.mergeIdenticallyFormattedSections();
     this.applyEnhancements();
     this.mergeIdenticallyFormattedSections();
@@ -166,6 +178,24 @@ export class YttDocument extends SubtitleDocument {
   orderByLayer() {
     if (!this.lines.some((l) => (l.layer ?? 0) !== 0)) return;
     this.lines = [...this.lines].sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0) || a.start - b.start);
+  }
+
+  /** Opções experimentais maxLayers e noAlphaWave (ver yttReduce.js). */
+  reduceRate() {
+    if (this.maxLayers != null) {
+      this.lines = limitSimultaneousLayers(this.lines, {
+        maxLayers: this.maxLayers, windowPosition: (l) => this.getYouTubePositionWithAnchor(l), alignmentKey: lineAlignmentKey,
+      });
+    }
+    if (this.noAlphaWave) {
+      this.lines = removeAlphaWaves(this.lines, {
+        positionKey: (l) => this.linePositionKey(l), alignmentKey: lineAlignmentKey, sectionKey: normalizedSectionKey,
+      });
+    }
+  }
+
+  getYouTubePositionWithAnchor(line) {
+    return { anchorPoint: line.anchorPoint, ...this.getYouTubePosition(line) };
   }
 
   // ---------------------------------------------------------------- enhancements
@@ -318,11 +348,23 @@ export class YttDocument extends SubtitleDocument {
   /** Multiple shadow types on one subtitle are supported by duplicating it. */
   expandLineForMultiShadows(lineIndex) {
     const line = this.lines[lineIndex];
-    const maxNumShadows = Math.max(...line.sections.map((s) => s.shadowColors.size));
+    let maxNumShadows = Math.max(...line.sections.map((s) => s.shadowColors.size));
     if (maxNumShadows <= 1) return 1;
 
     const ordered = [ShadowType.SoftShadow, ShadowType.HardShadow, ShadowType.Bevel, ShadowType.Glow];
-    const layerTypes = line.sections.map((s) => ordered.filter((t) => s.shadowColors.has(t)));
+    let layerTypes = line.sections.map((s) => ordered.filter((t) => s.shadowColors.has(t)));
+    if (this.maxLayers != null) {
+      // Opção experimental: só as camadas preferidas (contorno primeiro), na ordem de desenho de sempre
+      layerTypes = layerTypes.map((types) => {
+        const keep = preferredShadowTypes(types, this.maxLayers);
+        return types.filter((t) => keep.includes(t));
+      });
+      line.sections.forEach((s, i) => {
+        for (const t of [...s.shadowColors.keys()]) if (!layerTypes[i].includes(t)) s.shadowColors.delete(t);
+      });
+      maxNumShadows = Math.max(...layerTypes.map((t) => t.length));
+      if (maxNumShadows <= 1) return 1;
+    }
 
     this.lines.splice(lineIndex, 1);
     for (let layerIdx = 0; layerIdx < maxNumShadows; layerIdx++) {
@@ -348,7 +390,8 @@ export class YttDocument extends SubtitleDocument {
    */
   expandLineForDarkText(lineIdx) {
     const line = this.lines[lineIdx];
-    if (!line.androidDarkTextHackAllowed || !line.sections.some((s) => s.foreColor.a > 0 && isDark(s.foreColor))) return 1;
+    // Com maxLayers (experimental) a cópia clara do Android também é uma camada a menos
+    if (this.maxLayers != null || !line.androidDarkTextHackAllowed || !line.sections.some((s) => s.foreColor.a > 0 && isDark(s.foreColor))) return 1;
 
     const brightLine = line.clone();
     for (const section of brightLine.sections) {

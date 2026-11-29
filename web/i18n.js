@@ -15,7 +15,7 @@ const STRINGS = {
     heading: 'Conversor de legendas para o YouTube',
     intro:
       'Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b> ou <b>.json3</b> (o formato que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube, ' +
-      'ou solte um <b>.ytt</b> para ver como ele fica. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. ' +
+      'ou solte um <b>.ytt</b> para ver como ele fica. Solte também um vídeo (junto com a legenda ou depois) para ver a legenda por cima dele. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. ' +
       'Tudo acontece no seu navegador: o arquivo não é enviado para lugar nenhum.',
     language: 'Idioma',
     theme: 'Tema',
@@ -132,7 +132,10 @@ const STRINGS = {
     fullscreen: 'Tela cheia',
     exitFullscreen: 'Sair da tela cheia',
     fullscreenTitle: 'Tela cheia (F)',
-    videoPick: 'Ver sobre um vídeo do seu computador:',
+    videoPick: 'Ver sobre um vídeo do seu computador',
+    videoDrop: 'Solte um vídeo aqui ou clique para escolher',
+    videoLoaded: 'Vídeo: {name}',
+    videoNoSubs: 'Solte uma legenda para ver por cima do vídeo.',
     previewNote: 'Aproximação de como o player do YouTube mostra a legenda. Confira no YouTube antes de publicar.',
     debugToggle: "Mostrar tabela de debug",
     ytLayoutToggle: "Simular o player atual do YouTube (experimental)",
@@ -248,7 +251,7 @@ const STRINGS = {
     heading: 'Subtitle converter for YouTube',
     intro:
       'Drop a <b>.srt</b>, <b>.sbv</b>, <b>.ass</b> or <b>.json3</b> subtitle (the format YouTube serves) and download a <b>.ytt</b> ready to upload to YouTube, ' +
-      'or drop a <b>.ytt</b> to see how it looks. The format is detected from the content, so the file can have no extension or the wrong one. ' +
+      'or drop a <b>.ytt</b> to see how it looks. Drop a video too (with the subtitle or later) to watch the subtitle over it. The format is detected from the content, so the file can have no extension or the wrong one. ' +
       'Everything happens in your browser: the file is never uploaded anywhere.',
     language: 'Language',
     theme: 'Theme',
@@ -365,7 +368,10 @@ const STRINGS = {
     fullscreen: 'Full screen',
     exitFullscreen: 'Exit full screen',
     fullscreenTitle: 'Full screen (F)',
-    videoPick: 'Watch over a video from your computer:',
+    videoPick: 'Watch over a video from your computer',
+    videoDrop: 'Drop a video here or click to choose',
+    videoLoaded: 'Video: {name}',
+    videoNoSubs: 'Drop a subtitle to see it over the video.',
     previewNote: 'An approximation of how the YouTube player shows the subtitle. Check on YouTube before publishing.',
     debugToggle: "Show debug table",
     ytLayoutToggle: "Simulate YouTube's current player (experimental)",
@@ -481,7 +487,7 @@ const STRINGS = {
     heading: 'Conversor de subtítulos para YouTube',
     intro:
       'Arrastra un subtítulo <b>.srt</b>, <b>.sbv</b>, <b>.ass</b> o <b>.json3</b> (el formato que sirve YouTube) y descarga el <b>.ytt</b> listo para subir a YouTube, ' +
-      'o suelta un <b>.ytt</b> para ver cómo queda. El formato se reconoce por el contenido, así que el archivo puede venir sin extensión o con la extensión equivocada. ' +
+      'o suelta un <b>.ytt</b> para ver cómo queda. Suelta también un video (junto con el subtítulo o después) para ver el subtítulo encima. El formato se reconoce por el contenido, así que el archivo puede venir sin extensión o con la extensión equivocada. ' +
       'Todo ocurre en tu navegador: el archivo no se envía a ningún sitio.',
     language: 'Idioma',
     theme: 'Tema',
@@ -598,7 +604,10 @@ const STRINGS = {
     fullscreen: 'Pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',
     fullscreenTitle: 'Pantalla completa (F)',
-    videoPick: 'Ver sobre un video de tu computadora:',
+    videoPick: 'Ver sobre un video de tu computadora',
+    videoDrop: 'Suelta un video aquí o haz clic para elegir',
+    videoLoaded: 'Video: {name}',
+    videoNoSubs: 'Suelta un subtítulo para verlo encima del video.',
     previewNote: 'Aproximación de cómo el reproductor de YouTube muestra el subtítulo. Compruébalo en YouTube antes de publicar.',
     debugToggle: "Mostrar tabla de depuración",
     ytLayoutToggle: "Simular el reproductor actual de YouTube (experimental)",
@@ -714,7 +723,7 @@ const STRINGS = {
     heading: 'Convertisseur de sous-titres pour YouTube',
     intro:
       'Glissez un sous-titre <b>.srt</b>, <b>.sbv</b>, <b>.ass</b> ou <b>.json3</b> (le format servi par YouTube) et téléchargez le <b>.ytt</b> prêt à être envoyé sur YouTube, ' +
-      "ou déposez un <b>.ytt</b> pour voir son rendu. Le format est reconnu d'après le contenu : le fichier peut être sans extension ou avec une mauvaise extension. " +
+      "ou déposez un <b>.ytt</b> pour voir son rendu. Déposez aussi une vidéo (avec le sous-titre ou après) pour voir le sous-titre par-dessus. Le format est reconnu d'après le contenu : le fichier peut être sans extension ou avec une mauvaise extension. " +
       "Tout se passe dans votre navigateur : le fichier n'est envoyé nulle part.",
     language: 'Langue',
     theme: 'Thème',
@@ -831,7 +840,10 @@ const STRINGS = {
     fullscreen: 'Plein écran',
     exitFullscreen: 'Quitter le plein écran',
     fullscreenTitle: 'Plein écran (F)',
-    videoPick: 'Voir sur une vidéo de votre ordinateur :',
+    videoPick: 'Voir sur une vidéo de votre ordinateur',
+    videoDrop: 'Déposez une vidéo ici ou cliquez pour choisir',
+    videoLoaded: 'Vidéo : {name}',
+    videoNoSubs: 'Déposez un sous-titre pour le voir sur la vidéo.',
     previewNote: "Approximation de l'affichage du sous-titre dans le lecteur YouTube. Vérifiez sur YouTube avant de publier.",
     debugToggle: "Afficher le tableau de débogage",
     ytLayoutToggle: "Simuler le lecteur YouTube actuel (expérimental)",

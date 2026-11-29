@@ -325,9 +325,17 @@ export class YttPreview {
 
     this.playBtn.addEventListener('click', () => this.toggle());
     this.seek.addEventListener('input', () => this.setTime(Number(this.seek.value)));
-    root.querySelector('.video-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
+    this.videoInput = root.querySelector('.video-input');
+    this.videoName = root.querySelector('.video-name');
+    this.noSubs = root.querySelector('.no-subs');
+    this.videoInput.addEventListener('change', () => {
+      const file = this.videoInput.files[0];
       if (file) this.setVideo(file);
+      this.videoInput.value = '';
+    });
+    const pick = this.videoInput.closest('label');
+    pick?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.videoInput.click(); }
     });
     this.video.addEventListener('loadedmetadata', () => this.updateDuration());
     this.video.addEventListener('play', () => this.setPlaying(true));
@@ -432,6 +440,7 @@ export class YttPreview {
     }
     this.lastKey = null;
     this.debug?.reset();
+    if (this.noSubs) this.noSubs.hidden = true;
     this.root.hidden = false;
     this.updateDuration();
     if (keepTime) {
@@ -445,7 +454,31 @@ export class YttPreview {
     this.root.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  /**
+   * Abre o preview só com o vídeo (soltou o vídeo antes da legenda). Se já tem legenda no preview, não muda nada.
+   * @param {string} name nome do vídeo, no título até chegar uma legenda
+   */
+  openForVideo(name) {
+    if (!this.root.hidden) return;
+    this.source = null;
+    this.baseline = null;
+    this.lines = [];
+    this.rawSource = null;
+    this.rawLines = null;
+    this.phoneCache = null;
+    this.title.textContent = name;
+    this.downloadLink.hidden = true;
+    this.lastKey = null;
+    this.debug?.reset();
+    if (this.noSubs) this.noSubs.hidden = false;
+    this.root.hidden = false;
+    this.updateDuration();
+    this.setTime(0);
+    this.root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   setVideo(file) {
+    if (this.videoName) setText(this.videoName, 'videoLoaded', { name: file.name });
     if (this.video.src) URL.revokeObjectURL(this.video.src);
     this.setPlaying(false);
     this.video.src = URL.createObjectURL(file);

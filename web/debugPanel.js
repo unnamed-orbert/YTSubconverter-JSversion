@@ -8,6 +8,7 @@ import {
   anNumber, buildTracks, describeEffects, groupLayers, groupShadows, guessAssTags, hexColor, opacityPercent,
 } from './debugInfo.js';
 import { recoverTags } from '../src/recover/recoverTags.js';
+import { RatePanel } from './ratePanel.js';
 
 const STORAGE_KEY = 'ytsub-debug';
 /** Grupos mostrados no máximo (arquivos com muitas camadas podem ter dezenas de linhas ao mesmo tempo). */
@@ -66,6 +67,8 @@ export class DebugPanel {
     this.summary = root.querySelector('.debug-summary');
     this.table = root.querySelector('.debug-table');
     this.copyBtn = root.querySelector('.debug-copy');
+    const rateRoot = root.querySelector('.debug-rate');
+    this.rate = rateRoot ? new RatePanel(rateRoot, preview) : null;
     this.tracks = null;
     /** @type {Map<number, object> | null} linha -> evento recuperado (src/recover/recoverTags.js) */
     this.recovered = null;
@@ -85,11 +88,16 @@ export class DebugPanel {
       } catch {
         // armazenamento bloqueado
       }
-      if (toggle.checked) this.refresh();
-      else this.preview.setHighlight(null);
+      if (toggle.checked) {
+        this.refresh();
+        this.rate?.update();
+      } else this.preview.setHighlight(null);
     });
     this.copyBtn.addEventListener('click', () => this.copy());
-    onLanguageChange(() => this.refresh());
+    onLanguageChange(() => {
+      this.refresh();
+      if (this.enabled) this.rate?.update();
+    });
   }
 
   get enabled() {
@@ -100,6 +108,11 @@ export class DebugPanel {
   reset() {
     this.tracks = null;
     this.recovered = null;
+  }
+
+  /** O preview mudou de arquivo ou de duração (vídeo carregado): refaz a calculadora de taxa. */
+  durationChanged() {
+    if (this.enabled) this.rate?.update();
   }
 
   /** Tags recuperadas pela mesma heurística do botão "Tentar recuperar tags originais" (por linha). */
@@ -261,7 +274,9 @@ export class DebugPanel {
 
   async copy() {
     // Texto separado por tabulação: cola direto numa planilha ou numa conversa.
-    const rows = [this.summary.textContent];
+    const rows = [];
+    if (this.rate) rows.push(t('rateHeading'), this.rate.text, '');
+    rows.push(this.summary.textContent);
     for (const tr of this.table.querySelectorAll('tr')) {
       rows.push([...tr.cells].map((c) => c.innerText.replace(/\s*\n\s*/g, ' ').trim()).join('\t'));
     }

@@ -11,6 +11,7 @@ import { initTheme } from './theme.js';
 import { recoverTags } from '../src/recover/recoverTags.js';
 import { remakeYtt } from '../src/compare/remake.js';
 import { ComparePanel } from './comparePanel.js';
+import { checkCompatibility } from '../src/compat.js';
 
 initI18n(document.getElementById('lang'));
 initTheme(document.getElementById('theme'));
@@ -141,7 +142,7 @@ async function load(fileName, content, dedup, plainText, extra = {}) {
  * Arquivos carregados. Cada um guarda a linha da lista e o que está aberto dele, para ser convertido de novo quando
  * uma opção que muda a saída muda (ou no botão "Atualizar arquivos"), sem precisar soltar o arquivo outra vez.
  * @typedef {{file: File, li: HTMLLIElement, status: HTMLElement, actions: HTMLElement, urls: string[],
- *   recovered: boolean, run: number}} Entry
+ *   recovered: boolean, run: number, compat?: HTMLElement}} Entry
  * @type {Entry[]}
  */
 const entries = [];
@@ -216,6 +217,9 @@ async function processEntry(entry, { open = false, refresh = false } = {}) {
     swap();
     status.className = 'ok';
     setText(status, 'done');
+    // Só para saída .ytt/.srv3: é o arquivo que vai para o YouTube com os efeitos.
+    if (YTT_EXTENSIONS.includes(download.name.slice(download.name.lastIndexOf('.')).toLowerCase())) showCompat(entry, ytt, stale);
+    else entry.compat?.remove();
 
     if (open) show();
     else if (refresh && previewEntry === entry && !preview.root.hidden) show(true);
@@ -223,6 +227,8 @@ async function processEntry(entry, { open = false, refresh = false } = {}) {
     if (stale()) return;
     console.error(err);
     status.className = 'err';
+    entry.compat?.remove();
+    entry.compat = null;
     // Erros da própria página são traduzidos; os da conversão aparecem como vieram.
     setText(status, 'error', { message: err.i18nKey ? { key: err.i18nKey } : err.message });
     swap();
@@ -233,6 +239,56 @@ async function processEntry(entry, { open = false, refresh = false } = {}) {
   } finally {
     // Os links antigos só são liberados depois que os novos estão na página.
     if (!stale()) for (const url of oldUrls) URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * Texto de compatibilidade por aparelho (PC, celular, TV) embaixo da linha do arquivo (src/compat.js).
+ * @param {Entry} entry
+ * @param {string | Uint8Array} ytt
+ * @param {() => boolean} stale
+ */
+async function showCompat(entry, ytt, stale) {
+  const box = document.createElement('div');
+  box.className = 'compat';
+  setText(box, 'compatChecking');
+  if (entry.compat) entry.compat.replaceWith(box);
+  else entry.li.append(box);
+  entry.compat = box;
+  try {
+    const text = typeof ytt === 'string' ? ytt : new TextDecoder().decode(ytt);
+    const result = await checkCompatibility(text);
+    if (stale()) return;
+    const title = document.createElement('p');
+    title.className = 'compat-title';
+    setText(title, 'compatTitle', { bps: Math.round(result.bitsPerSecond) });
+    const rows = [['pc', 'compatPc'], ['phone', 'compatPhone'], ['tv', 'compatTv']].map(([id, label]) => {
+      const device = result.devices[id];
+      const row = document.createElement('div');
+      row.className = `compat-device ${device.level}`;
+      const name = document.createElement('strong');
+      setText(name, label);
+      const verdict = document.createElement('span');
+      verdict.className = 'compat-verdict';
+      setText(verdict, { ok: 'compatOk', warn: 'compatWarn', bad: 'compatBad' }[device.level]);
+      row.append(name, verdict);
+      if (device.notes.length) {
+        const ul = document.createElement('ul');
+        for (const note of device.notes) {
+          const li = document.createElement('li');
+          li.className = note.level;
+          setText(li, note.key, note.params);
+          ul.append(li);
+        }
+        row.append(ul);
+      }
+      return row;
+    });
+    box.removeAttribute('data-i18n');
+    box.replaceChildren(title, ...rows);
+  } catch (err) {
+    console.error(err);
+    if (!stale()) box.remove();
   }
 }
 

@@ -39,10 +39,12 @@ export class YttDocument extends SubtitleDocument {
    *   maxLayers / noAlphaWave: opções experimentais para baixar a taxa do arquivo (ver yttReduce.js). maxLayers deixa
    *   no máximo N cópias simultâneas do mesmo texto (camadas de sombra, \\ytchroma, linhas repetidas, cópia clara do
    *   Android); noAlphaWave troca os quadros de opacidade intermediária pelo estado estável mais próximo.
+   *   samiTags: opção experimental para negrito/sublinhado no app de celular (ver addSamiTags).
    */
   constructor(doc, {
     fadeShadowCutoff = null, tagHierarchy = false, shadowFade = 'cor', noWrapPadding = false, fitEdges = false,
     maxLayers = null, noAlphaWave = false, noFontSizeAnimation = false, noShake = false, noColorAnimation = false, framePercent = 100, staticLines = false, noChroma = false,
+    samiTags = false,
   } = {}) {
     super(doc);
     /** Máximo de camadas simultâneas (null = todas). Extensão do port, experimental. */
@@ -61,6 +63,8 @@ export class YttDocument extends SubtitleDocument {
     this.staticLines = staticLines;
     /** Sem as cópias coloridas do \\ytchroma. Extensão do port, experimental. */
     this.noChroma = noChroma;
+    /** Tags SAMI escondidas no ruby para o celular mostrar negrito/sublinhado. Extensão do port, experimental. */
+    this.samiTags = samiTags;
     /** Âncora trocada para o lado perto da borda (ver getWindowPosition). Extensão do port, desligada por padrão. */
     this.fitEdges = fitEdges;
     /** Preenchimento sem pontos de quebra (ver NOWRAP_PADDING_SPACE). Extensão do port, desligada por padrão. */
@@ -237,6 +241,7 @@ export class YttDocument extends SubtitleDocument {
       i += this.expandLineForMultiShadows(i) - 1;
       i += this.expandLineForDarkText(i) - 1;
     }
+    if (this.samiTags) for (const line of this.lines) addSamiTags(line);
     this.applyManualLinePadding();
   }
 
@@ -683,8 +688,90 @@ function readLine(elem, positions, windowStyles, pens, raw = false) {
     if (node.nodeType === XmlNodeType.Text) line.sections.push(readTextSection(node, linePen, raw));
     else if (node.nodeType === XmlNodeType.Element) line.sections.push(readElementSection(node, pens, linePen, raw));
   }
-  if (!raw) undoWorkarounds(line);
+  if (!raw) {
+    removeSamiTags(line);
+    undoWorkarounds(line);
+  }
   return line;
+}
+
+// ---------------------------------------------------------------- truque SAMI (experimental)
+//
+// Extensão do port, de https://github.com/arcusmaximus/YTSubConverter/issues/101 (recusada no original por ser
+// gambiarra). O app de celular não mostra o negrito/sublinhado do pen (b="1"/u="1"), mas interpreta as tags SAMI
+// que vêm escritas no texto (&lt;b&gt;), como faz com o .srt enviado. No navegador elas também viram tags e o
+// YouTube põe quebras de linha em volta; um <s> vazio no começo da linha faz o navegador ignorá-las. Para não
+// aparecerem como texto no navegador, ficam no parêntese de um ruby (rp, escondido no PC): base = ZWJ, parêntese =
+// as tags, texto do ruby vazio, parêntese vazio. O celular não tem ruby e mostra tudo em sequência, então lê as tags.
+// No PC o negrito continua vindo do pen. Riscos (o motivo da recusa): na TV/console o comportamento não é conhecido
+// (as tags podem aparecer como texto) e o YouTube pode corrigir isso e quebrar legendas já publicadas.
+
+const ZERO_WIDTH_JOINER = '\u200d';
+/** Tags na ordem em que abrem. Itálico já funciona no celular pelo pen, então fica de fora. */
+const SAMI_TAGS = [['b', (s) => s.bold], ['u', (s) => s.underline]];
+const SAMI_GROUP_TEXT = /^(?:<\/?[biu]>)+$/;
+
+/** Grupo ruby (4 trechos) que leva as tags no parêntese, com o formato de `template`. */
+function samiGroup(template, tags) {
+  const make = (text, rubyPart) => {
+    const s = template.clone();
+    s.text = text;
+    s.rubyPart = rubyPart;
+    s.underline = false;
+    return s;
+  };
+  return [make(ZERO_WIDTH_JOINER, RubyPart.Base), make(tags, RubyPart.Parenthesis), make('', RubyPart.TextBefore), make('', RubyPart.Parenthesis)];
+}
+
+/**
+ * Põe as tags SAMI de negrito/sublinhado em volta dos trechos que têm b/u no pen. Um ruby que já existe conta como
+ * uma unidade (base + 3), com o formato da base.
+ */
+export function addSamiTags(line) {
+  if (line.verticalTextType === VerticalTextType.Positioned) return;
+  if (!line.sections.some((s) => SAMI_TAGS.some(([, has]) => has(s)))) return;
+
+  const result = [];
+  /** @type {string[]} */
+  const open = [];
+  const change = (template, wanted) => {
+    let keep = 0;
+    while (keep < open.length && wanted.includes(open[keep])) keep++;
+    let tags = '';
+    while (open.length > keep) tags += `</${open.pop()}>`;
+    for (const t of wanted) if (!open.includes(t)) { tags += `<${t}>`; open.push(t); }
+    if (tags) result.push(...samiGroup(template, tags));
+  };
+  let i = 0;
+  let last = line.sections[0];
+  while (i < line.sections.length) {
+    const section = line.sections[i];
+    const size = section.rubyPart === RubyPart.Base ? 4 : 1;
+    change(section, SAMI_TAGS.filter(([, has]) => has(section)).map(([t]) => t));
+    result.push(...line.sections.slice(i, i + size));
+    last = section;
+    i += size;
+  }
+  change(last, []);
+  line.sections = result;
+  line.samiTags = true;
+}
+
+/** Leitura: tira os grupos do truque SAMI (o negrito/sublinhado continua no pen) e marca a linha. */
+function removeSamiTags(line) {
+  const ss = line.sections;
+  for (let i = 0; i + 3 < ss.length; i++) {
+    if (
+      ss[i].rubyPart === RubyPart.Base && ss[i].text === ZERO_WIDTH_JOINER &&
+      ss[i + 1].rubyPart === RubyPart.Parenthesis && SAMI_GROUP_TEXT.test(ss[i + 1].text) &&
+      ss[i + 2].text === '' && ss[i + 3].rubyPart === RubyPart.Parenthesis && ss[i + 3].text === ''
+    ) {
+      ss.splice(i, 4);
+      line.samiTags = true;
+      i--;
+    }
+  }
+  if (line.samiTags && ss.length > 1 && ss[0].text === '') ss.shift();
 }
 
 /** Reverts the padding sections and karaoke tweaks added by the writer. */
@@ -908,12 +995,18 @@ function writeLine(w, line, positions, windowStyles, pens, workaroundChar = ZERO
     // The server removes the pen of the first section unless the line has text outside any section.
     // A zero-width space after the first section avoids visual impact.
     const workaroundIdx = line.sections[0].rubyPart === RubyPart.None ? 0 : 3;
+    // Truque SAMI (samiTags): um <s> vazio no começo faz o navegador ignorar as tags SAMI do texto
+    if (line.samiTags) {
+      w.start('s');
+      w.attr('p', pens.idOf(line.sections[0]));
+      w.end({ full: true });
+    }
     line.sections.forEach((section, i) => {
       w.start('s');
       w.attr('p', pens.idOf(section));
       if (section.startOffset > 0) w.attr('t', Math.trunc(section.startOffset));
       w.text(section.text);
-      w.end();
+      w.end({ full: line.samiTags });
       if (i === workaroundIdx) w.text(workaroundChar);
     });
   }
@@ -1137,9 +1230,10 @@ class XmlWriter {
     this.out.push(escapeText(value));
   }
 
-  end() {
+  /** @param {{full?: boolean}} [options] full: escreve <s></s> em vez de <s />, mesmo sem conteúdo */
+  end({ full = false } = {}) {
     const elem = this.stack.pop();
-    if (this.openTag && !elem.hasContent) {
+    if (this.openTag && !elem.hasContent && !full) {
       this.out.push(' />');
       this.openTag = false;
     } else {

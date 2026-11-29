@@ -41,6 +41,7 @@ const noColorAnim = document.getElementById('noColorAnim');
 const framePercent = document.getElementById('framePercent');
 const noChroma = document.getElementById('noChroma');
 const staticLines = document.getElementById('staticLines');
+const samiTags = document.getElementById('samiTags');
 const captureRadius = document.getElementById('captureRadius');
 const fixDuplication = document.getElementById('fixDuplication');
 const cleanPositions = document.getElementById('cleanPositions');
@@ -83,6 +84,8 @@ async function convertFile(file, targetExt) {
     noColorAnimation: noColorAnim.checked,
     noChroma: noChroma.checked,
     staticLines: staticLines.checked,
+    // Experimental: negrito/sublinhado no celular pelas tags SAMI (ver addSamiTags em src/formats/ytt.js)
+    samiTags: samiTags.checked,
     framePercent: Math.min(Math.max(Number(framePercent.value) || 100, 10), 100),
   };
   const reducing = options.maxLayers != null || options.noAlphaWave || options.noFontSizeAnimation || options.noShake || options.noColorAnimation || options.framePercent < 100 || options.noChroma || options.staticLines;
@@ -98,7 +101,7 @@ async function convertFile(file, targetExt) {
 
   // Um .ytt com destino .ytt não precisa de conversão: o arquivo baixado é o próprio (a não ser que a opção do fade
   // esteja ligada, que muda as sombras).
-  if (isYtt && YTT_EXTENSIONS.includes(targetExt) && options.fadeShadowCutoff == null && !reducing) {
+  if (isYtt && YTT_EXTENSIONS.includes(targetExt) && options.fadeShadowCutoff == null && !reducing && !options.samiTags) {
     return { download: { name, blob: file }, ytt: content, baseline: null };
   }
 
@@ -332,7 +335,7 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSize, noShake, noColorAnim, framePercent, noChroma, staticLines, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSize, noShake, noColorAnim, framePercent, noChroma, staticLines, samiTags, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }

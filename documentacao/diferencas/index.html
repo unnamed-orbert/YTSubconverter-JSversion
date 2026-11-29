@@ -97,6 +97,10 @@
     <li><b>Atualizar arquivos:</b> ao mudar uma opção, os arquivos carregados são convertidos de novo sozinhos.</li>
     <li><b>True fade:</b> opção que tira a sombra/contorno quando a opacidade do texto fica abaixo de uma porcentagem.</li>
     <li><b>Regras novas do player do YouTube</b> (experimentais, porque o YouTube mudou o player depois do original): "Simular o player atual do YouTube" no preview, "Preenchimento sem quebra de linha" (<code>--sem-quebra</code>) e "Âncora no lado da borda" (<code>--bordas</code>), para legendas perto das bordas que o player passou a espremer. Veja <a href="../../documentacao/#pt-player">como o player do YouTube desenha</a>.</li>
+    <li><b>Simulações do YouTube no preview:</b> o editor de legendas perdendo o <code>&lt;head&gt;</code> (posições, janelas, estilos), com as falas sem posição empilhando, e o envio de um .srt/.sbv (tags do .ass ficam como texto).</li>
+    <li><b>Interpretar tags dentro do .srt/.sbv</b> (<code>--interpretar-tags</code>): tags do .ass/.ytt escritas no texto de um .srt viram efeitos de verdade.</li>
+    <li><b>Calculadora de taxa e opções para baixar a taxa</b> (experimentais): mostra o json3 compactado em bits/s contra o limite de 10240 do navegador e a estimativa da TV, e oito opções que deixam o .ytt mais leve (<code>--camadas</code>, <code>--sem-onda-alpha</code>, <code>--estatica</code>…). Veja <a href="../../documentacao/#pt-taxa">deixar o arquivo mais leve</a>.</li>
+    <li><b>Testar como smartphone e compatibilidade por aparelho</b> (experimentais): o preview desenha como o app de Android ou iPhone, e a lista de arquivos diz se o .ytt funciona no PC, no celular e na TV.</li>
   </ul>
 
   <h2 id="pt-identico">Saída idêntica ao original</h2>
@@ -182,6 +186,10 @@
     <li><b>Update files:</b> when an option changes, the loaded files are converted again on their own.</li>
     <li><b>True fade:</b> an option that removes the shadow/outline once the text opacity drops below a percentage.</li>
     <li><b>YouTube's new player rules</b> (experimental, because YouTube changed its player after the original): "Simulate YouTube's current player" in the preview, "Padding without line breaks" (<code>--sem-quebra</code>) and "Anchor on the edge side" (<code>--bordas</code>), for subtitles near the edges that the player now squeezes. See <a href="../../documentacao/#en-player">how the YouTube player draws</a>.</li>
+    <li><b>YouTube simulations in the preview:</b> the subtitle editor losing the <code>&lt;head&gt;</code> (positions, windows, styles), with lines without a position stacking up, and uploading a .srt/.sbv (.ass tags stay as text).</li>
+    <li><b>Interpret tags inside the .srt/.sbv</b> (<code>--interpretar-tags</code>): .ass/.ytt tags written in a .srt's text become real effects.</li>
+    <li><b>Rate calculator and options to lower the rate</b> (experimental): shows the compressed json3 in bits/s against the 10240 browser limit and the TV estimate, and eight options that make the .ytt lighter (<code>--camadas</code>, <code>--sem-onda-alpha</code>, <code>--estatica</code>…). See <a href="../../documentacao/#en-rate">making the file lighter</a>.</li>
+    <li><b>Test as a smartphone and per-device compatibility</b> (experimental): the preview draws like the Android or iPhone app, and the file list says whether the .ytt works on PC, phone and TV.</li>
   </ul>
 
   <h2 id="en-identical">Output identical to the original</h2>
@@ -267,6 +275,10 @@
     <li><b>Actualizar archivos:</b> al cambiar una opción, los archivos cargados se vuelven a convertir solos.</li>
     <li><b>True fade:</b> opción que quita la sombra/contorno cuando la opacidad del texto baja de un porcentaje.</li>
     <li><b>Reglas nuevas del reproductor de YouTube</b> (experimentales, porque YouTube cambió el reproductor después del original): "Simular el reproductor actual de YouTube" en la vista previa, "Relleno sin salto de línea" (<code>--sem-quebra</code>) y "Ancla del lado del borde" (<code>--bordas</code>), para subtítulos cerca de los bordes que el reproductor ahora estrecha. Mira <a href="../../documentacao/#es-player">cómo dibuja el reproductor de YouTube</a>.</li>
+    <li><b>Simulaciones de YouTube en la vista previa:</b> el editor de subtítulos perdiendo el <code>&lt;head&gt;</code> (posiciones, ventanas, estilos), con las líneas sin posición apilándose, y el envío de un .srt/.sbv (las etiquetas del .ass quedan como texto).</li>
+    <li><b>Interpretar etiquetas dentro del .srt/.sbv</b> (<code>--interpretar-tags</code>): las etiquetas del .ass/.ytt escritas en el texto de un .srt se vuelven efectos de verdad.</li>
+    <li><b>Calculadora de tasa y opciones para bajar la tasa</b> (experimentales): muestra el json3 comprimido en bits/s frente al límite de 10240 del navegador y la estimación de la TV, y ocho opciones que aligeran el .ytt (<code>--camadas</code>, <code>--sem-onda-alpha</code>, <code>--estatica</code>…). Mira <a href="../../documentacao/#es-tasa">aligerar el archivo</a>.</li>
+    <li><b>Probar como smartphone y compatibilidad por aparato</b> (experimentales): la vista previa dibuja como la app de Android o iPhone, y la lista de archivos dice si el .ytt funciona en PC, móvil y TV.</li>
   </ul>
 
   <h2 id="es-identica">Salida idéntica al original</h2>
@@ -352,6 +364,10 @@
     <li><b>Mettre à jour les fichiers :</b> quand une option change, les fichiers chargés sont reconvertis tout seuls.</li>
     <li><b>True fade :</b> option qui retire l'ombre/le contour quand l'opacité du texte passe sous un pourcentage.</li>
     <li><b>Nouvelles règles du lecteur YouTube</b> (expérimental, car YouTube a changé son lecteur après l'original) : « Simuler le lecteur YouTube actuel » dans l'aperçu, « Remplissage sans retour à la ligne » (<code>--sem-quebra</code>) et « Ancre du côté du bord » (<code>--bordas</code>), pour les sous-titres près des bords que le lecteur comprime désormais. Voir <a href="../../documentacao/#fr-player">comment le lecteur YouTube dessine</a>.</li>
+    <li><b>Simulations de YouTube dans l’aperçu :</b> l’éditeur de sous-titres qui perd le <code>&lt;head&gt;</code> (positions, fenêtres, styles), avec les lignes sans position qui s’empilent, et l’envoi d’un .srt/.sbv (les balises .ass restent du texte).</li>
+    <li><b>Interpréter les balises dans le .srt/.sbv</b> (<code>--interpretar-tags</code>) : les balises .ass/.ytt écrites dans le texte d’un .srt deviennent de vrais effets.</li>
+    <li><b>Calculatrice de débit et options pour baisser le débit</b> (expérimentales) : affiche le json3 compressé en bits/s face à la limite de 10240 du navigateur et à l’estimation TV, et huit options qui allègent le .ytt (<code>--camadas</code>, <code>--sem-onda-alpha</code>, <code>--estatica</code>…). Voir <a href="../../documentacao/#fr-taux">alléger le fichier</a>.</li>
+    <li><b>Tester comme smartphone et compatibilité par appareil</b> (expérimentales) : l’aperçu dessine comme l’application Android ou iPhone, et la liste des fichiers indique si le .ytt fonctionne sur PC, mobile et TV.</li>
   </ul>
 
   <h2 id="fr-identique">Sortie identique à l'original</h2>

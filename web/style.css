@@ -34,6 +34,7 @@ h1 { font-size: 1.6rem; margin: 0 0 8px; }
   padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .srt-clean legend { padding: 0 6px; font-weight: 600; }
 .srt-clean .check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.srt-clean .upload-sim { flex-basis: 100%; }
 .srt-clean .warn { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .9rem; }
 select { font: inherit; padding: 4px 8px; margin-left: 6px; border-radius: 6px;
   border: 1px solid var(--line); background: var(--card); color: var(--fg); }
@@ -63,6 +64,10 @@ button:hover { border-color: var(--accent); }
 .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .cues { position: absolute; inset: 0; pointer-events: none; }
 .cue { position: absolute; white-space: pre; max-width: 96%; }
+/* Falas sem posição (<wp>) na janela padrão: o YouTube as empilha, embaixo no centro. */
+.cue-stack { position: absolute; left: 50%; top: 98%; transform: translate(-50%, -100%); max-width: 96%;
+  display: flex; flex-direction: column; align-items: center; }
+.cue-stack > .cue { max-width: none; }
 .stage.yt-layout .cue { white-space: normal; line-height: normal; }
 .stage.yt-layout .captions-text { display: block; word-wrap: normal; }
 .stage.yt-layout .caption-visual-line { display: block; }

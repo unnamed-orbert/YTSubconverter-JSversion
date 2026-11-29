@@ -86,6 +86,36 @@ function makeSpan(section, visible, withBackground = true) {
   return span;
 }
 
+/**
+ * Desenha as linhas ativas. As que têm posição (<wp>) ficam cada uma no seu lugar e podem se sobrepor. As que não
+ * têm (por exemplo depois que o editor de legendas do YouTube perde o <head>) vão todas para a janela padrão,
+ * embaixo no centro, e o player do YouTube as empilha ("colisão"): cada fala numa linha, a mais antiga em cima.
+ * @param {import('../src/model.js').Line[]} lines
+ * @param {number[]} active índices das linhas na tela
+ */
+export function renderStacked(lines, active, time) {
+  const boxes = [];
+  const stacked = [];
+  for (const i of active) {
+    const box = renderLine(lines[i], time, i);
+    if (lines[i].position) boxes.push(box);
+    else stacked.push({ box, i });
+  }
+  if (stacked.length > 1) {
+    stacked.sort((a, b) => lines[a.i].start - lines[b.i].start || a.i - b.i);
+    const stack = document.createElement('div');
+    stack.className = 'cue-stack';
+    for (const { box } of stacked) {
+      Object.assign(box.style, { position: 'relative', left: '', top: '', transform: '' });
+      stack.append(box);
+    }
+    boxes.push(stack);
+  } else if (stacked.length === 1) {
+    boxes.push(stacked[0].box);
+  }
+  return boxes;
+}
+
 export function renderLine(line, time, index) {
   const box = document.createElement('div');
   box.className = 'cue';
@@ -480,7 +510,7 @@ export class YttPreview {
       this.layer.replaceChildren(...boxes);
       boxes.forEach((box, k) => layoutYouTubeCue(box, shownRaw[k]));
     } else {
-      this.layer.replaceChildren(...active.map((i) => renderLine(this.lines[i], t, i)));
+      this.layer.replaceChildren(...renderStacked(this.lines, active, t));
     }
     this.applyHighlight();
     this.debug?.schedule();

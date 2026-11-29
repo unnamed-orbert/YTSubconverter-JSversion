@@ -60,12 +60,13 @@ test('automático: o maior fps que fica até o alvo; nenhum cabe -> original', a
   const fakeGzip = async (t) => { const fps = Number(String(t).match(/fps(\d+)/)?.[1]); return ((rates[fps] ?? 750) * 10) / 8; };
   // measureSubtitleRate precisa de um .ytt de verdade: simula com um .ytt mínimo que carrega o fps no texto.
   const ytt = (fps) => `<?xml version="1.0" encoding="utf-8"?><timedtext format="3"><body><p t="0" d="10000">fps${fps}</p></body></timedtext>`;
-  const r = await pickAnimationFps(async (fps) => ytt(fps), { durationMs: 10000, limit: 2500, target: 0.8, gzip: fakeGzip });
+  const candidates = [20, 24, 30, 40, 50, 60];
+  const r = await pickAnimationFps(async (fps) => ytt(fps), { durationMs: 10000, limit: 2500, target: 0.8, gzip: fakeGzip, candidates });
   assert.equal(r.fps, 40); // 40 -> 2000 = 80% de 2500
   assert.deepEqual(r.tries.map((x) => x.fps), [20, 24, 30, 40, 50, 60]);
-  const none = await pickAnimationFps(async (fps) => ytt(fps), { durationMs: 10000, limit: 1000, target: 0.8, gzip: fakeGzip });
+  const none = await pickAnimationFps(async (fps) => ytt(fps), { durationMs: 10000, limit: 1000, target: 0.8, gzip: fakeGzip, candidates });
   assert.equal(none.fps, null);
-  const all = await pickAnimationFps(async (fps) => ytt(fps), { durationMs: 10000, limit: 10000, target: 0.8, gzip: fakeGzip });
+  const all = await pickAnimationFps(async (fps) => ytt(fps), { durationMs: 10000, limit: 10000, target: 0.8, gzip: fakeGzip, candidates });
   assert.equal(all.fps, 60);
   assert.equal(all.tries.length, 1); // o maior coube: não precisa testar os outros
 });
@@ -77,5 +78,20 @@ test('.ytt de entrada: as tags são recuperadas e o .ytt refeito com mais quadro
   assert.ok(times(r.ytt).length > times(ytt15).length * 1.5, `${times(ytt15).length} -> ${times(r.ytt).length}`);
   const fromAss = await convertWithAnimationFps('x.ass', ASS, 'auto', { gzip, durationMs: 60000 });
   assert.equal(fromAss.recovered, false);
-  assert.equal(fromAss.fps, 60);
+  assert.equal(fromAss.fps, 30); // o automático fica na grade do pseudo-vídeo (até 30)
+});
+
+test('até 30 os quadros ficam na grade do pseudo-vídeo de 29,97 fps do original', async () => {
+  const { frameToStartTime, startTimeToFrame } = await import('../src/util/time.js');
+  for (const fps of [20, 24, 30]) {
+    const starts = times(await yttAt(fps)).map(([s]) => s);
+    for (const s of starts) assert.equal(frameToStartTime(startTimeToFrame(s)), s, `${fps} fps: ${s}`);
+  }
+  // 30 = todo quadro do pseudo-vídeo (passos de 1 quadro), 20 = passos de 1 e 2 quadros alternados
+  const frames30 = times(await yttAt(30)).map(([s]) => startTimeToFrame(s));
+  const steps30 = new Set(frames30.slice(1, -1).map((f, i) => f - frames30[i]));
+  assert.deepEqual([...steps30], [1]);
+  const frames20 = times(await yttAt(20)).map(([s]) => startTimeToFrame(s));
+  const steps20 = new Set(frames20.slice(1, -1).map((f, i) => f - frames20[i]));
+  assert.deepEqual([...steps20].sort(), [1, 2]);
 });

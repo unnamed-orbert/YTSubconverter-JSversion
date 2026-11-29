@@ -66,7 +66,8 @@ const recover = args.includes(RECOVER_FLAG);
 const radiusArg = args.find((a) => a.startsWith('--raio-captura='));
 const captureRadius = radiusArg ? Number(radiusArg.split('=')[1]) : undefined;
 // Experimental, para AUMENTAR a fluidez (src/animationFps.js): --fps=N quadros por segundo nas animações (o original
-// usa ~15); --fps=auto escolhe o maior que deixa a taxa até --fps-alvo=80 (% do limite do navegador, 10240 bits/s),
+// usa ~15: um quadro a cada 2 do pseudo-vídeo fixo de 29,97 fps; até 30 fica nessa grade, 60 sai dela e não foi
+// testado); --fps=auto escolhe o maior (até 30) que deixa a taxa até --fps-alvo=80 (% do limite do navegador, 10240 bits/s),
 // usando a duração --duracao=m:ss (sem ela, o fim da última legenda). Num .ytt/.json3 passa pela recuperação das tags.
 const fpsArg = args.find((a) => a.startsWith('--fps='));
 const fpsValue = fpsArg ? fpsArg.split('=')[1].trim().toLowerCase() : null;

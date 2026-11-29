@@ -8,6 +8,11 @@ import { endTimeToFrame, frameToEndTime, frameToStartTime, roundTimeToFrameCente
 import { MoveAnimation } from './animations.js';
 
 const FRAME_STEP_SIZE = 2;
+/**
+ * O original não usa o vídeo de verdade: os tempos são de um pseudo-vídeo fixo (começa em 1/1/2000, 29,97 fps,
+ * ver util/time.js) e cada animação gera um quadro a cada FRAME_STEP_SIZE quadros dele (~15 por segundo).
+ */
+const PSEUDO_VIDEO_FPS = 30000 / 1001;
 
 /**
  * @param {import('../formats/subtitleDocument.js').SubtitleDocument} document
@@ -145,7 +150,9 @@ function createPostAnimationClusterLine(originalLine, lastLine, start, end, anim
 function* createFrameLines(document, originalLine, timeRange, animations) {
   const fps = document?.animationFps;
   if (fps) {
-    yield* createFrameLinesAtFps(document, originalLine, timeRange, animations, fps);
+    yield* (fps <= PSEUDO_VIDEO_FPS + 0.5
+      ? createFrameLinesOnGrid(document, originalLine, timeRange, animations, fps)
+      : createFrameLinesAtFps(document, originalLine, timeRange, animations, fps));
     return;
   }
   const rangeStartFrame = startTimeToFrame(timeRange.start);
@@ -191,10 +198,52 @@ function resetText(frameLine, originalLine) {
 }
 
 /**
- * Extensão do port (opção experimental animationFps): o C# gera um quadro a cada 2 quadros de 29,97 fps (~15 por
- * segundo). Aqui o passo é 1000/fps ms, contado em tempo e não em quadros do vídeo, para valer também 20, 24, 60...
- * A mesma lógica do original: cada quadro mostra o estado do meio do seu intervalo, o último vai até o fim do grupo e
- * a animação que acabou de terminar é aplicada no fim (t = 1) no quadro seguinte.
+ * Extensão do port (opção experimental animationFps), até 30: a mesma grade do pseudo-vídeo de 29,97 fps do original,
+ * só que com passo menor que 2 quadros (30 = todo quadro; 20 e 24 alternam passos de 1 e 2 quadros no mesmo ritmo).
+ * Mesma conta do original: cada quadro mostra o estado do meio do seu intervalo (em quadros do pseudo-vídeo), o último
+ * vai até o fim do grupo e a animação que acabou de terminar é aplicada no fim (t = 1) no quadro seguinte.
+ */
+function* createFrameLinesOnGrid(document, originalLine, timeRange, animations, fps) {
+  const framesPerStep = PSEUDO_VIDEO_FPS / Math.min(fps, PSEUDO_VIDEO_FPS);
+  const rangeStartFrame = startTimeToFrame(timeRange.start);
+  const rangeEndFrame = endTimeToFrame(timeRange.end);
+  const boundary = (i) => rangeStartFrame + Math.round(i * framesPerStep);
+  const needTextReset = animations.some((a) => a.animation.affectsText);
+
+  let frameLine = originalLine;
+  let basePosition = originalLine.position ?? document.getDefaultPosition(originalLine.anchorPoint);
+
+  // Como no original, só entram passos inteiros (o pedaço que sobra no fim fica com o último quadro).
+  for (let i = 0; boundary(i + 1) - 1 <= rangeEndFrame; i++) {
+    const frame = boundary(i);
+    const next = boundary(i + 1);
+    const isLast = boundary(i + 2) - 1 > rangeEndFrame;
+    frameLine = frameLine.clone();
+    frameLine.start = frameToStartTime(frame);
+    frameLine.end = isLast ? timeRange.end : frameToEndTime(next - 1);
+    frameLine.position = basePosition;
+    if (needTextReset) resetText(frameLine, originalLine);
+
+    const step = next - frame;
+    const interpFrame = f32(frame + (step - 1) / 2);
+    for (const animWithSection of animations) {
+      const animStartFrame = startTimeToFrame(animWithSection.animation.startTime);
+      const animEndFrame = endTimeToFrame(animWithSection.animation.endTime);
+      if (interpFrame >= animStartFrame && interpFrame < animEndFrame) {
+        applyAnimation(frameLine, animWithSection, f32(f32(interpFrame - animStartFrame) / (animEndFrame - animStartFrame)));
+      } else if (interpFrame >= animEndFrame && interpFrame < animEndFrame + step) {
+        applyAnimation(frameLine, animWithSection, 1);
+        if (animWithSection.animation instanceof MoveAnimation) basePosition = frameLine.position;
+      }
+    }
+
+    yield frameLine;
+  }
+}
+
+/**
+ * Acima de 30 (ex.: 60) não há quadro do pseudo-vídeo para usar: o passo é 1000/fps ms, contado em tempo, fora da
+ * grade do original. Não testado no YouTube: não se sabe se o player redesenha a legenda mais de 30 vezes por segundo.
  */
 function* createFrameLinesAtFps(document, originalLine, timeRange, animations, fps) {
   const step = 1000 / fps;

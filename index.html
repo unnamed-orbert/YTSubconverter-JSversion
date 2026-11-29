@@ -33,91 +33,93 @@
   </label>
 
   <div class="options">
-    <label><span data-i18n="convertTo">Converter para</span>
-      <select id="format">
-        <option value=".ytt" selected data-i18n="optYtt">.ytt (YouTube, com estilos)</option>
-        <option value=".ass" data-i18n="optAss">.ass (Aegisub, com estilos)</option>
-        <option value=".srt" data-i18n="optSrt">.srt (texto simples)</option>
-      </select>
-    </label>
-    
-        <label class="check" data-i18n-title="dedupTitle">
-      <input type="checkbox" id="fixDuplication" checked> <span data-i18n="dedupLabel">Corrigir duplicação massiva (.json3/.ytt para .srt; .srt para todos)</span>
-    </label>
+    <div class="opt-format">
+      <label><span data-i18n="convertTo">Converter para</span>
+        <select id="format">
+          <option value=".ytt" selected data-i18n="optYtt">.ytt (YouTube, com estilos)</option>
+          <option value=".ass" data-i18n="optAss">.ass (Aegisub, com estilos)</option>
+          <option value=".srt" data-i18n="optSrt">.srt (texto simples)</option>
+        </select>
+      </label>
+    </div>
 
-    
-    <label class="check" data-i18n-title="srtTagsTitle">
-      <input type="checkbox" id="interpretTags"> <span data-i18n="srtTagsLabel">Interpretar tags do .ass/.ytt dentro do .srt/.sbv ({\an8}, &lt;wp&gt;…)</span>
-    </label>
+    <details class="opt-group" data-group="cleanup" open>
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupCleanup">Limpeza</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="dedupTitle">
+        <input type="checkbox" id="fixDuplication" checked> <span data-i18n="dedupLabel">Corrigir duplicação massiva (.json3/.ytt para .srt; .srt para todos)</span>
+      </label>
+      <label class="check" data-i18n-title="srtTagsTitle">
+        <input type="checkbox" id="interpretTags"> <span data-i18n="srtTagsLabel">Interpretar tags do .ass/.ytt dentro do .srt/.sbv ({\an8}, &lt;wp&gt;…)</span>
+      </label>
+    </details>
 
-    <label class="check" data-i18n-title="fadeTitle">
-      <input type="checkbox" id="fadeShadows"> <span data-i18n="fadeBefore">No fade, tirar sombra/contorno abaixo de</span>
-      <input type="number" id="fadeCutoff" value="40" min="1" max="100" step="1"><span data-i18n="fadeAfter">% de opacidade</span>
-    </label>
-    
-    <label class="check" data-i18n-title="hierarchyTitle">
-      <input type="checkbox" id="tagHierarchy" checked> <span data-i18n="hierarchyLabel">Hierarquia de tags (fade + karaokê + chroma, contorno vai para a cor do texto no fade) (experimental)</span>
-    </label>
+    <details class="opt-group" data-group="effects" open>
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupEffects">Efeitos e hierarquia de tags</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="fadeTitle">
+        <input type="checkbox" id="fadeShadows"> <span data-i18n="fadeBefore">No fade, tirar sombra/contorno abaixo de</span>
+        <input type="number" id="fadeCutoff" value="40" min="1" max="100" step="1"><span data-i18n="fadeAfter">% de opacidade</span>
+      </label>
+      <label class="check" data-i18n-title="hierarchyTitle">
+        <input type="checkbox" id="tagHierarchy" checked> <span data-i18n="hierarchyLabel">Hierarquia de tags (fade + karaokê + chroma, contorno vai para a cor do texto no fade) (experimental)</span>
+      </label>
+      <label class="check" data-i18n-title="noWrapTitle">
+        <input type="checkbox" id="noWrapPadding"> <span data-i18n="noWrapLabel">Preenchimento sem quebra de linha (legendas perto das bordas) (experimental)</span>
+      </label>
+      <label class="check" data-i18n-title="fitEdgesTitle">
+        <input type="checkbox" id="fitEdges"> <span data-i18n="fitEdgesLabel">Âncora no lado da borda (legendas coladas na borda esquerda/direita) (experimental)</span>
+      </label>
+    </details>
 
-    <label class="check" data-i18n-title="noWrapTitle">
-      <input type="checkbox" id="noWrapPadding"> <span data-i18n="noWrapLabel">Preenchimento sem quebra de linha (legendas perto das bordas) (experimental)</span>
-    </label>
+    <details class="opt-group experimental" data-group="rate">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupRate">Reduzir taxa (experimental)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="maxLayersTitle">
+        <span data-i18n="maxLayersLabel">Camadas simultâneas do mesmo texto (sombras, \ytchroma; menos = arquivo mais leve):</span>
+        <select id="maxLayers">
+          <option value="" data-i18n="maxLayersAll">todas</option>
+          <option value="2">2</option>
+          <option value="1">1</option>
+        </select>
+      </label>
+      <label class="check" data-i18n-title="noFontSizeTitle">
+        <input type="checkbox" id="noFontSize"> <span data-i18n="noFontSizeLabel">Sem animação de \fs (cada letra fica com um tamanho só; arquivo mais leve)</span>
+      </label>
+      <label class="check" data-i18n-title="noShakeTitle">
+        <input type="checkbox" id="noShake"> <span data-i18n="noShakeLabel">Sem tremor (\shake: posição que vai e volta fica parada)</span>
+      </label>
+      <label class="check" data-i18n-title="noColorAnimTitle">
+        <input type="checkbox" id="noColorAnim"> <span data-i18n="noColorAnimLabel">Sem animação rápida de cor (arco-íris, cores do \ytchroma, \t de cor; o karaokê troca direto)</span>
+      </label>
+      <label class="check" data-i18n-title="noChromaTitle">
+        <input type="checkbox" id="noChroma"> <span data-i18n="noChromaLabel">Sem \ytchroma (tira as cópias coloridas do efeito)</span>
+      </label>
+      <label class="check" data-i18n-title="staticLinesTitle">
+        <input type="checkbox" id="staticLines"> <span data-i18n="staticLinesLabel">Legenda estática (cada fala num quadro só, no estado final; sem karaokê nem animação)</span>
+      </label>
+      <label class="check" data-i18n-title="framePercentTitle">
+        <span data-i18n="framePercentLabel">Quadros das animações mantidos:</span>
+        <input type="number" id="framePercent" value="100" min="10" max="100" step="5"><span>%</span>
+      </label>
+      <label class="check" data-i18n-title="noAlphaWaveTitle">
+        <input type="checkbox" id="noAlphaWave"> <span data-i18n="noAlphaWaveLabel">Sem onda de \alpha (letras aparecem/somem direto, sem os quadros de fade; arquivo mais leve)</span>
+      </label>
+    </details>
 
-    <label class="check" data-i18n-title="fitEdgesTitle">
-      <input type="checkbox" id="fitEdges"> <span data-i18n="fitEdgesLabel">Âncora no lado da borda (legendas coladas na borda esquerda/direita) (experimental)</span>
-    </label>
+    <details class="opt-group experimental" data-group="phone">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupPhone">Celular (experimental)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="samiTagsTitle">
+        <input type="checkbox" id="samiTags"> <span data-i18n="samiTagsLabel">Negrito/sublinhado no celular (truque SAMI; gambiarra: o YouTube pode corrigir e na TV não foi testado)</span>
+      </label>
+    </details>
 
-    <label class="check" data-i18n-title="maxLayersTitle">
-      <span data-i18n="maxLayersLabel">Camadas simultâneas do mesmo texto (sombras, \ytchroma; menos = arquivo mais leve) (experimental):</span>
-      <select id="maxLayers">
-        <option value="" data-i18n="maxLayersAll">todas</option>
-        <option value="2">2</option>
-        <option value="1">1</option>
-      </select>
-    </label>
+    <details class="opt-group" data-group="recover">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupRecover">Recuperar tags (.ytt → .ass)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="captureTitle">
+        <span data-i18n="captureLabel">Raio de captura do \ytchroma (recuperar tags)</span>
+        <input type="number" id="captureRadius" value="40" min="5" max="400" step="5"><span>px</span>
+      </label>
+    </details>
 
-    <label class="check" data-i18n-title="noFontSizeTitle">
-      <input type="checkbox" id="noFontSize"> <span data-i18n="noFontSizeLabel">Sem animação de \fs (cada letra fica com um tamanho só; arquivo mais leve) (experimental)</span>
-    </label>
-
-    <label class="check" data-i18n-title="noShakeTitle">
-      <input type="checkbox" id="noShake"> <span data-i18n="noShakeLabel">Sem tremor (\shake: posição que vai e volta fica parada) (experimental)</span>
-    </label>
-
-    <label class="check" data-i18n-title="noColorAnimTitle">
-      <input type="checkbox" id="noColorAnim"> <span data-i18n="noColorAnimLabel">Sem animação rápida de cor (arco-íris, cores do \ytchroma, \t de cor; o karaokê troca direto) (experimental)</span>
-    </label>
-
-    <label class="check" data-i18n-title="noChromaTitle">
-      <input type="checkbox" id="noChroma"> <span data-i18n="noChromaLabel">Sem \ytchroma (tira as cópias coloridas do efeito) (experimental)</span>
-    </label>
-
-    <label class="check" data-i18n-title="staticLinesTitle">
-      <input type="checkbox" id="staticLines"> <span data-i18n="staticLinesLabel">Legenda estática (cada fala num quadro só, no estado final; sem karaokê nem animação) (experimental)</span>
-    </label>
-
-    <label class="check" data-i18n-title="samiTagsTitle">
-      <input type="checkbox" id="samiTags"> <span data-i18n="samiTagsLabel">Negrito/sublinhado no celular (truque SAMI; gambiarra: o YouTube pode corrigir e na TV não foi testado) (experimental)</span>
-    </label>
-
-    <label class="check" data-i18n-title="framePercentTitle">
-      <span data-i18n="framePercentLabel">Quadros das animações mantidos (experimental):</span>
-      <input type="number" id="framePercent" value="100" min="10" max="100" step="5"><span>%</span>
-    </label>
-
-    <label class="check" data-i18n-title="noAlphaWaveTitle">
-      <input type="checkbox" id="noAlphaWave"> <span data-i18n="noAlphaWaveLabel">Sem onda de \alpha (letras aparecem/somem direto, sem os quadros de fade; arquivo mais leve) (experimental)</span>
-    </label>
-    
-    <label class="check" data-i18n-title="captureTitle">
-      <span data-i18n="captureLabel">Raio de captura do \ytchroma (recuperar tags)</span>
-      <input type="number" id="captureRadius" value="40" min="5" max="400" step="5"><span>px</span>
-    </label>
-    
-
-    
     <button type="button" id="refresh" hidden data-i18n="refreshBtn" data-i18n-title="refreshTitle">Atualizar arquivos</button>
-    
   </div>
 
   <ul id="results"></ul>

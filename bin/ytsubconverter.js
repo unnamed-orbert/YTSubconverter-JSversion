@@ -47,6 +47,9 @@ const NOCHROMA_FLAG = '--sem-chroma';
 const noChroma = args.includes(NOCHROMA_FLAG);
 const STATIC_FLAG = '--estatica';
 const staticLines = args.includes(STATIC_FLAG);
+// --sami: negrito/sublinhado no celular pelas tags SAMI escondidas no ruby (experimental, ver addSamiTags em ytt.js)
+const SAMI_FLAG = '--sami';
+const samiTags = args.includes(SAMI_FLAG);
 // Corrigir duplicação massiva (src/dedup.js): de .ytt/.json3 para .srt, e de .srt/.sbv com duplicação massiva para qualquer saída, é automático, como na ferramenta YTT → SRT.
 // --manter-duplicacao desliga; --corrigir-duplicacao aplica também na saída .ytt/.ass.
 const DEDUP_FLAG = '--corrigir-duplicacao';
@@ -62,9 +65,9 @@ const recover = args.includes(RECOVER_FLAG);
 // --raio-captura=40: raio (px) em que as cópias do \ytchroma são capturadas e ligadas à linha principal
 const radiusArg = args.find((a) => a.startsWith('--raio-captura='));
 const captureRadius = radiusArg ? Number(radiusArg.split('=')[1]) : undefined;
-const [input, outputArg] = args.filter((a) => a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== layersArg && a !== NOWAVE_FLAG && a !== NOFS_FLAG && a !== NOSHAKE_FLAG && a !== NOCOLOR_FLAG && a !== framesArg && a !== NOCHROMA_FLAG && a !== STATIC_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== TAGS_FLAG);
+const [input, outputArg] = args.filter((a) => a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== layersArg && a !== NOWAVE_FLAG && a !== NOFS_FLAG && a !== NOSHAKE_FLAG && a !== NOCOLOR_FLAG && a !== framesArg && a !== NOCHROMA_FLAG && a !== STATIC_FLAG && a !== SAMI_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== TAGS_FLAG);
 if (!input || input === '-h' || input === '--help') {
-  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--sem-chroma] [--estatica] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
+  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--sem-chroma] [--estatica] [--sami] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
   process.exit(input ? 0 : 1);
 }
 
@@ -126,7 +129,7 @@ try {
     console.log(`${input} -> ${output}`);
     process.exit(0);
   }
-  const result = convertDocument(doc, outputExt, { fadeShadowCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSizeAnimation, noShake, noColorAnimation, framePercent, noChroma, staticLines });
+  const result = convertDocument(doc, outputExt, { fadeShadowCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSizeAnimation, noShake, noColorAnimation, framePercent, noChroma, staticLines, samiTags });
   writeFileSync(output, result.save({ bom: true }), 'utf8');
   console.log(`${input} -> ${output}`);
 } catch (err) {

@@ -7,6 +7,8 @@
 // README original: fundo sempre preto opaco; o Android ignora a transparência (e mostra a cópia clara do texto
 // escuro, quando ela existe); o iOS respeita a transparência e não mostra a cópia clara, então texto escuro fica
 // preto no preto. Ruby, sub/sobrescrito e texto vertical só funcionam no PC.
+// Negrito/sublinhado do pen não aparecem no celular (YTSubConverter issue #101); o truque SAMI experimental (ver
+// addSamiTags em ytt.js) resolve isso, mas não foi testado na TV/console.
 
 import { OffsetType, RubyPart, VerticalTextType } from './enums.js';
 import { YttDocument } from './formats/ytt.js';
@@ -54,7 +56,7 @@ const brightOutline = (s) => [...s.shadowColors.values()].some((c) => c.a > 0 &&
  * @param {import('./model.js').Line[]} lines linhas lidas do .ytt (YttDocument.parse)
  */
 export function phoneIssues(lines) {
-  const sets = { darkAndroid: new Set(), darkIos: new Set(), outlined: new Set(), opacity: new Set(), hidden: new Set(), background: new Set(), pcOnly: new Set() };
+  const sets = { darkAndroid: new Set(), darkIos: new Set(), outlined: new Set(), opacity: new Set(), hidden: new Set(), background: new Set(), pcOnly: new Set(), boldLost: new Set(), sami: new Set() };
   for (const line of lines) {
     const text = line.text.trim();
     const sections = line.sections.filter(hasText);
@@ -81,6 +83,8 @@ export function phoneIssues(lines) {
       if (s.rubyPart !== RubyPart.None || s.offset !== OffsetType.Regular) sets.pcOnly.add(text);
     }
     if (line.verticalTextType !== VerticalTextType.None) sets.pcOnly.add(text);
+    if (line.samiTags) sets.sami.add(text);
+    else if (sections.some((s) => s.bold || s.underline)) sets.boldLost.add(text);
   }
   return Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, v.size]));
 }
@@ -122,6 +126,8 @@ export async function checkCompatibility(ytt, { durationMs } = {}) {
   add(issues.opacity, 'compatOpacity', 'warn');
   add(issues.background, 'compatBackground', 'warn');
   add(issues.pcOnly, 'compatPcOnly', 'warn');
+  add(issues.boldLost, 'compatBoldPhone', 'warn');
+  add(issues.sami, 'compatSamiPhone', 'warn');
 
   const tvBps = bps(tv);
   const tvNote = tv.bitsPerSecond <= TV_TESTED_OK_BITS_PER_SECOND
@@ -130,6 +136,7 @@ export async function checkCompatibility(ytt, { durationMs } = {}) {
       ? { key: 'compatTvOver', level: 'bad', params: { bps: tvBps, limit: TV_ESTIMATE_BITS_PER_SECOND } }
       : { key: 'compatTvUntested', level: 'warn', params: { bps: tvBps, ok: TV_TESTED_OK_BITS_PER_SECOND, limit: TV_ESTIMATE_BITS_PER_SECOND } };
   const tvDevice = { notes: tvNote ? [tvNote] : [] };
+  if (issues.sami > 0) tvDevice.notes.push({ key: 'compatSamiTv', level: 'warn', params: { n: issues.sami } });
 
   for (const d of [pc, phone, tvDevice]) d.level = worst(d.notes.map((n) => n.level));
   return { bitsPerSecond: browser.bitsPerSecond, durationMs: ms, issues, devices: { pc, phone, tv: tvDevice } };

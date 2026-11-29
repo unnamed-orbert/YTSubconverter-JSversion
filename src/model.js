@@ -75,6 +75,8 @@ export class Line {
     this.horizontalTextDirection = HorizontalTextDirection.LeftToRight;
     this.verticalTextType = VerticalTextType.None;
     this.androidDarkTextHackAllowed = true;
+    /** Extensão do port: a linha leva as tags SAMI para o celular (opção samiTags do .ytt, ver ytt.js). */
+    this.samiTags = false;
 
     if (typeof content === 'string') this.sections.push(new Section(content));
     else if (Array.isArray(content)) this.sections.push(...content);
@@ -102,6 +104,7 @@ export class Line {
     this.horizontalTextDirection = line.horizontalTextDirection;
     this.verticalTextType = line.verticalTextType;
     this.androidDarkTextHackAllowed = line.androidDarkTextHackAllowed;
+    this.samiTags = line.samiTags ?? false;
     if (assignSections) this.sections = line.sections.map((s) => this.createSection(s));
   }
 

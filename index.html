@@ -56,11 +56,11 @@
     <details class="opt-group" data-group="effects" open>
       <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupEffects">Efeitos e hierarquia de tags</span> <span class="group-count"></span></summary>
       <label class="check" data-i18n-title="fadeTitle">
-        <input type="checkbox" id="fadeShadows"> <span data-i18n="fadeBefore">No fade, tirar sombra/contorno abaixo de</span>
+        <input type="checkbox" id="fadeShadows" checked> <span data-i18n="fadeBefore">No fade, tirar sombra/contorno abaixo de</span>
         <input type="number" id="fadeCutoff" value="40" min="1" max="100" step="1"><span data-i18n="fadeAfter">% de opacidade</span>
       </label>
       <label class="check" data-i18n-title="hierarchyTitle">
-        <input type="checkbox" id="tagHierarchy" checked> <span data-i18n="hierarchyLabel">Hierarquia de tags (fade + karaokê + chroma, contorno vai para a cor do texto no fade) (experimental)</span>
+        <input type="checkbox" id="tagHierarchy"> <span data-i18n="hierarchyLabel">Hierarquia de tags (fade + karaokê + chroma, contorno vai para a cor do texto no fade) (experimental)</span>
       </label>
       <label class="check" data-i18n-title="noWrapTitle">
         <input type="checkbox" id="noWrapPadding"> <span data-i18n="noWrapLabel">Preenchimento sem quebra de linha (legendas perto das bordas) (experimental)</span>
@@ -249,7 +249,7 @@
   <p id="filewarn" class="err" hidden data-i18n="fileWarn">Abra esta página por um servidor (por exemplo o GitHub Pages);
     abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.</p>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.8.6, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.9.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
 <script type="module" src="web/app.js"></script>

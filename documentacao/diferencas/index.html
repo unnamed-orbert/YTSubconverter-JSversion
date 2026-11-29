@@ -66,7 +66,7 @@
 
   <h2 id="pt-hierarquia">Hierarquia de tags</h2>
   <p>No original, as tags que mexem na opacidade não têm ordem entre si: cada uma escreve a cor/opacidade do trecho e a última ganha. No fim, a escrita do .ytt deixa toda sombra opaca, então no <code>\fad</code>/<code>\fade</code> e no <code>\ytkt(Fade)</code> o texto some (ou aparece) e o contorno fica inteiro, como um rastro.
-    Aqui as tags <b>se compõem</b>. A hierarquia vem ligada (caixa "Hierarquia de tags" na página; na linha de comando, <code>--modo-original</code> desliga).</p>
+    Aqui as tags <b>se compõem</b>. Na página, ligue a caixa "Hierarquia de tags" (ela vem desligada); na linha de comando a hierarquia vem ligada e <code>--modo-original</code> desliga.</p>
   <ul>
     <li><b>A opacidade multiplica.</b> Uma sílaba entrando no <code>\ytkt(Fade)</code> (30%) no fim de um <code>\fad</code> (50%) fica com 15%.</li>
     <li><b>Contorno no fade.</b> Enquanto o texto está acima do corte (<b>40%</b> por padrão), a cor do contorno vai da cor dele até a cor do texto, e chega nela exatamente no corte. Abaixo do corte o contorno sai e o texto some sozinho, como no libass. No <code>\ytkt(Fade)</code> é o inverso: a sílaba entra só com o texto e ganha o contorno a partir de 40%.</li>
@@ -155,7 +155,7 @@
 
   <h2 id="en-hierarchy">Tag hierarchy</h2>
   <p>In the original, the tags that change opacity have no order among themselves: each one writes the segment's color/opacity and the last one wins. At the end, the .ytt writer makes every shadow opaque, so with <code>\fad</code>/<code>\fade</code> and <code>\ytkt(Fade)</code> the text fades out (or in) while the outline stays whole, like a trail.
-    Here the tags <b>compose</b>. The hierarchy is on by default (the "Tag hierarchy" box on the page; on the command line, <code>--modo-original</code> turns it off).</p>
+    Here the tags <b>compose</b>. On the page, check the "Tag hierarchy" box (it starts unchecked); on the command line the hierarchy is on by default and <code>--modo-original</code> turns it off.</p>
   <ul>
     <li><b>Opacity multiplies.</b> A syllable coming in with <code>\ytkt(Fade)</code> (30%) at the end of a <code>\fad</code> (50%) ends up at 15%.</li>
     <li><b>Outline during fades.</b> While the text is above the cutoff (<b>40%</b> by default), the outline color moves from its own color to the text color, reaching it exactly at the cutoff. Below the cutoff the outline is removed and the text fades alone, like in libass. With <code>\ytkt(Fade)</code> it's the reverse: the syllable comes in with just the text and gets its outline from 40% on.</li>
@@ -244,7 +244,7 @@
 
   <h2 id="es-jerarquia">Jerarquía de etiquetas</h2>
   <p>En el original, las etiquetas que cambian la opacidad no tienen orden entre sí: cada una escribe el color/opacidad del fragmento y la última gana. Al final, la escritura del .ytt deja toda sombra opaca, así que con <code>\fad</code>/<code>\fade</code> y <code>\ytkt(Fade)</code> el texto desaparece (o aparece) y el contorno queda entero, como un rastro.
-    Aquí las etiquetas <b>se combinan</b>. La jerarquía viene activada (casilla "Jerarquía de etiquetas" en la página; en la línea de comandos, <code>--modo-original</code> la desactiva).</p>
+    Aquí las etiquetas <b>se combinan</b>. En la página, marca la casilla "Jerarquía de etiquetas" (viene desmarcada); en la línea de comandos la jerarquía viene activada y <code>--modo-original</code> la desactiva.</p>
   <ul>
     <li><b>La opacidad se multiplica.</b> Una sílaba entrando con <code>\ytkt(Fade)</code> (30%) al final de un <code>\fad</code> (50%) queda con 15%.</li>
     <li><b>Contorno en el fundido.</b> Mientras el texto está por encima del corte (<b>40%</b> por defecto), el color del contorno va de su color al color del texto, y lo alcanza justo en el corte. Por debajo del corte el contorno se quita y el texto desaparece solo, como en libass. Con <code>\ytkt(Fade)</code> es al revés: la sílaba entra solo con el texto y gana el contorno a partir del 40%.</li>
@@ -333,7 +333,7 @@
 
   <h2 id="fr-hierarchie">Hiérarchie des balises</h2>
   <p>Dans l'original, les balises qui changent l'opacité n'ont pas d'ordre entre elles : chacune écrit la couleur/l'opacité du segment et la dernière gagne. À la fin, l'écriture du .ytt rend toute ombre opaque, donc avec <code>\fad</code>/<code>\fade</code> et <code>\ytkt(Fade)</code> le texte disparaît (ou apparaît) et le contour reste entier, comme une traînée.
-    Ici les balises <b>se composent</b>. La hiérarchie est activée par défaut (case « Hiérarchie des balises » sur la page ; en ligne de commande, <code>--modo-original</code> la désactive).</p>
+    Ici les balises <b>se composent</b>. Sur la page, cochez la case « Hiérarchie des balises » (elle est décochée par défaut) ; en ligne de commande la hiérarchie est activée par défaut et <code>--modo-original</code> la désactive.</p>
   <ul>
     <li><b>L'opacité se multiplie.</b> Une syllabe qui entre avec <code>\ytkt(Fade)</code> (30 %) à la fin d'un <code>\fad</code> (50 %) est à 15 %.</li>
     <li><b>Contour pendant les fondus.</b> Tant que le texte est au-dessus du seuil (<b>40 %</b> par défaut), la couleur du contour va de sa couleur à celle du texte, et l'atteint exactement au seuil. Sous le seuil, le contour est retiré et le texte disparaît seul, comme dans libass. Avec <code>\ytkt(Fade)</code> c'est l'inverse : la syllabe entre avec le texte seul et prend son contour à partir de 40 %.</li>
@@ -381,7 +381,7 @@
   <p class="tip">Hors du portage : le .ttml (ni lu ni écrit), le mode « visuel » de la sortie .ass (<code>VisualizingAssDocument</code>) et la fenêtre des options de style. Ils sont peu utilisés ; le type d'ombre vient du nom du style (<code>YTGlow</code>, <code>YTSoftShadow</code>…) et un <code>StyleOptions.xml</code> de l'original fonctionne toujours.</p>
   </article>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.8.6, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.9.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script type="module" src="../../documentacao/docs.js"></script>
 </body>

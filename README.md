@@ -192,6 +192,16 @@ counted up to the end of the last subtitle (on a longer video the rate is lower)
 rules as the smartphone test: text with contrast below 3:1 on the black box (e.g. pure blue, or black text, which iPhone
 shows black on black) is flagged as unreadable; dark text only readable through a bright outline, transparency that
 Android ignores (fades, `\alpha`, invisible text that shows up), colored boxes and PC-only features are warnings.
+Bold/underline without the SAMI trick is a phone warning; with it, phone and TV warn that the trick is experimental.
+
+**Bold/underline on phones — SAMI trick** (`--sami`, a checkbox, experimental, off by default; `addSamiTags` in
+`src/formats/ytt.js`): the phone apps ignore the pen's `b`/`u`, but parse SAMI tags written in the text
+(`&lt;b&gt;`). The converter writes them inside the parenthesis of a ruby group (base = ZWJ, parenthesis = tags, empty
+ruby text, empty parenthesis), which browsers hide, and starts the line with an empty `<s></s>` so browsers ignore
+the tags (otherwise they become line breaks). Phones have no ruby, so they read the tags. Italic already works on
+phones and is left out. From [issue #101](https://github.com/arcusmaximus/YTSubConverter/issues/101) of the original,
+declined there as a hack: YouTube may fix the behavior and break published subtitles, and TVs/consoles are untested
+(the tags may show up as text). Reading the `.ytt` back removes the groups; the smartphone test reads the tags.
 
 **Simulate YouTube's current player** (checkbox under the preview, experimental): the preview reads the `.ytt` as
 written (padding included, `YttDocument.parse(text, { raw: true })`) and lays it out with the current captions.js

@@ -8,6 +8,7 @@ import { TtmlDocument } from './formats/ttml.js';
 import { VttDocument } from './formats/vtt.js';
 import { detectFormat, InputFormat } from './detect.js';
 import { srtTagsToAss } from './srtTags.js';
+import { MessageError } from './messages.js';
 
 const EXTENSION_FORMATS = {
   '.srt': InputFormat.Srt,
@@ -69,7 +70,7 @@ export async function loadDocument(fileName, content, options = {}) {
       return loadAssDocument(content, options);
     }
     default:
-      throw new Error('Formato de legenda não reconhecido. Use .srt, .sbv, .ass, .ytt/.srv3, json3, .ttml ou .vtt.');
+      throw new MessageError('errUnknownSubtitleFormat');
   }
 }
 
@@ -98,6 +99,6 @@ export function convertDocument(doc, newExtension, options = {}) {
     case '.webvtt':
       return new VttDocument(doc);
     default:
-      throw new Error(`Formato de destino não suportado: ${newExtension}`);
+      throw new MessageError('errUnsupportedTarget', { ext: newExtension });
   }
 }

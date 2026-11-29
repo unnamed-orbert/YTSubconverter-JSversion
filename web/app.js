@@ -6,7 +6,7 @@ import { YttPreview } from './preview.js';
 import { canFixMassiveDuplication, fixMassiveDuplication, looksMassivelyDuplicated } from '../src/dedup.js';
 import { simulateYouTubeEditor } from '../src/youtubeEditor.js';
 import { srtTagsToAss } from '../src/srtTags.js';
-import { initI18n, setText, t } from './i18n.js';
+import { errorParam, initI18n, setText, t } from './i18n.js';
 import { initTheme } from './theme.js';
 import { recoverTags } from '../src/recover/recoverTags.js';
 import { remakeYtt } from '../src/compare/remake.js';
@@ -289,7 +289,7 @@ async function processEntry(entry, { open = false, refresh = false } = {}) {
     entry.compat?.remove();
     entry.compat = null;
     // Erros da própria página são traduzidos; os da conversão aparecem como vieram.
-    setText(status, 'error', { message: err.i18nKey ? { key: err.i18nKey } : err.message });
+    setText(status, 'error', { message: errorParam(err) });
     swap();
     // O preview pode estar mostrando a conversão anterior: os links dela continuam valendo.
     entry.urls.push(...oldUrls.splice(0));
@@ -468,7 +468,7 @@ async function addRecoverButton(entry, actions) {
       const result = recoverTags({ lines: doc.lines, videoDimensions: doc.videoDimensions }, { captureRadius: Number(captureRadius.value) });
       if (run !== entry.run) return;
       entry.recovered = true;
-      const name = baseName(file.name) + '.recuperado.ass';
+      const name = `${baseName(file.name)}.${t('fileRecovered')}.ass`;
       const a = document.createElement('a');
       a.className = 'btn';
       a.href = objectUrl(entry, new Blob(['﻿' + result.ass], { type: 'text/plain;charset=utf-8' }));
@@ -494,7 +494,7 @@ async function addRecoverButton(entry, actions) {
     } catch (err) {
       console.error(err);
       btn.disabled = false;
-      setText(info, 'error', { message: err.message });
+      setText(info, 'error', { message: errorParam(err) });
     }
   };
   btn.addEventListener('click', () => recover());
@@ -524,7 +524,7 @@ function compareButton(entry, content, recovered) {
         // Leitura nova do original: a recuperação pode ter mexido nas linhas da primeira.
         const original = await loadDocument(file.name, content);
         const { ytt, doc } = await remakeYtt(recovered);
-        const name = baseName(file.name) + '.refeito.ytt';
+        const name = `${baseName(file.name)}.${t('fileRemade')}.ytt`;
         const url = objectUrl(entry, new Blob(['﻿' + ytt], { type: 'text/plain;charset=utf-8' }));
         ready = { original: original.lines, remade: doc.lines, download: { name, url } };
       }
@@ -532,7 +532,7 @@ function compareButton(entry, content, recovered) {
       compare.show(ready.original, ready.remade, file.name, ready.download, { keepTime });
     } catch (err) {
       console.error(err);
-      setText(btn, 'error', { message: err.message });
+      setText(btn, 'error', { message: errorParam(err) });
       btn.disabled = false;
       return;
     }

@@ -3,6 +3,8 @@
 // elements, attributes, text, whitespace, CDATA, comments and processing instructions.
 // Malformed documents throw, as XmlDocument.Load does.
 
+import { MessageError, msg } from '../messages.js';
+
 export const XmlNodeType = Object.freeze({
   Element: 'Element',
   Text: 'Text',
@@ -84,7 +86,7 @@ class Parser {
     const before = this.s.substring(0, this.pos);
     const line = before.split('\n').length;
     const col = this.pos - before.lastIndexOf('\n');
-    return new Error(`XML inválido (linha ${line}, coluna ${col}): ${message}`);
+    return new MessageError('xmlError', { line, col, detail: message });
   }
 
   startsWith(str) {
@@ -92,7 +94,7 @@ class Parser {
   }
 
   expect(str) {
-    if (!this.startsWith(str)) throw this.error(`esperado "${str}"`);
+    if (!this.startsWith(str)) throw this.error(msg('xmlExpected', { str }));
     this.pos += str.length;
   }
 
@@ -104,7 +106,7 @@ class Parser {
 
   readName() {
     const start = this.pos;
-    if (this.pos >= this.s.length || !NAME_START.test(this.s[this.pos])) throw this.error('nome esperado');
+    if (this.pos >= this.s.length || !NAME_START.test(this.s[this.pos])) throw this.error(msg('xmlNameExpected'));
     this.pos++;
     while (this.pos < this.s.length && NAME_CHAR.test(this.s[this.pos])) this.pos++;
     return this.s.substring(start, this.pos);
@@ -112,7 +114,7 @@ class Parser {
 
   readUntil(terminator, what) {
     const end = this.s.indexOf(terminator, this.pos);
-    if (end < 0) throw this.error(`${what} não terminado`);
+    if (end < 0) throw this.error(msg('xmlUnterminated', { what: msg(what) }));
     const value = this.s.substring(this.pos, end);
     this.pos = end + terminator.length;
     return value;
@@ -121,7 +123,7 @@ class Parser {
   parseDocument() {
     if (this.startsWith('<?xml') && /[\s?]/.test(this.s[this.pos + 5] ?? '')) {
       this.pos += 5;
-      this.readUntil('?>', 'declaração XML');
+      this.readUntil('?>', 'xmlWhatDeclaration');
     }
 
     let root = null;
@@ -131,14 +133,14 @@ class Parser {
       if (this.startsWith('<!--')) this.parseComment();
       else if (this.startsWith('<?')) this.parseProcessingInstruction();
       else if (this.startsWith('<!DOCTYPE')) {
-        if (root) throw this.error('DOCTYPE depois do elemento raiz');
+        if (root) throw this.error(msg('xmlDoctypeAfterRoot'));
         this.skipDoctype();
       } else if (this.startsWith('<')) {
-        if (root) throw this.error('mais de um elemento raiz');
+        if (root) throw this.error(msg('xmlMultipleRoots'));
         root = this.parseElement(new Map([['xml', 'http://www.w3.org/XML/1998/namespace'], ['', '']]), false);
-      } else throw this.error('texto fora do elemento raiz');
+      } else throw this.error(msg('xmlTextOutsideRoot'));
     }
-    if (!root) throw this.error('elemento raiz ausente');
+    if (!root) throw this.error(msg('xmlNoRoot'));
     return root;
   }
 
@@ -147,26 +149,26 @@ class Parser {
     let depth = 0;
     while (this.pos < this.s.length) {
       const c = this.s[this.pos++];
-      if (c === '"' || c === "'") this.readUntil(c, 'literal');
+      if (c === '"' || c === "'") this.readUntil(c, 'xmlWhatLiteral');
       else if (c === '[') depth++;
       else if (c === ']') depth--;
       else if (c === '>' && depth === 0) return;
     }
-    throw this.error('DOCTYPE não terminado');
+    throw this.error(msg('xmlDoctypeUnterminated'));
   }
 
   parseComment() {
     this.pos += 4;
-    const value = this.readUntil('-->', 'comentário');
-    if (value.includes('--') || value.endsWith('-')) throw this.error('"--" dentro de comentário');
+    const value = this.readUntil('-->', 'xmlWhatComment');
+    if (value.includes('--') || value.endsWith('-')) throw this.error(msg('xmlDoubleDashInComment'));
     return new XmlCharacterNode(XmlNodeType.Comment, value);
   }
 
   parseProcessingInstruction() {
     this.pos += 2;
     const target = this.readName();
-    if (target.toLowerCase() === 'xml') throw this.error('declaração XML fora do início');
-    const value = this.readUntil('?>', 'instrução de processamento');
+    if (target.toLowerCase() === 'xml') throw this.error(msg('xmlDeclarationNotAtStart'));
+    const value = this.readUntil('?>', 'xmlWhatPi');
     return new XmlCharacterNode(XmlNodeType.ProcessingInstruction, value.replace(/^[ \t\n]+/, ''));
   }
 
@@ -174,39 +176,39 @@ class Parser {
   readReference() {
     this.pos++;
     const end = this.s.indexOf(';', this.pos);
-    if (end < 0) throw this.error('referência não terminada');
+    if (end < 0) throw this.error(msg('xmlRefUnterminated'));
     const ref = this.s.substring(this.pos, end);
     this.pos = end + 1;
 
     if (ref.startsWith('#')) {
       const code = /^#x[0-9a-fA-F]+$/.test(ref) ? parseInt(ref.substring(2), 16) : /^#[0-9]+$/.test(ref) ? parseInt(ref.substring(1), 10) : NaN;
-      if (!(code >= 0 && code <= 0x10ffff) || (code >= 0xd800 && code <= 0xdfff)) throw this.error(`referência de caractere inválida &${ref};`);
+      if (!(code >= 0 && code <= 0x10ffff) || (code >= 0xd800 && code <= 0xdfff)) throw this.error(msg('xmlBadCharRef', { ref }));
       const ch = String.fromCodePoint(code);
-      if (INVALID_CHAR.test(ch)) throw this.error(`caractere inválido &${ref};`);
+      if (INVALID_CHAR.test(ch)) throw this.error(msg('xmlInvalidCharRef', { ref }));
       return ch;
     }
-    if (!(ref in PREDEFINED_ENTITIES)) throw this.error(`entidade não declarada &${ref};`);
+    if (!(ref in PREDEFINED_ENTITIES)) throw this.error(msg('xmlUndeclaredEntity', { ref }));
     return PREDEFINED_ENTITIES[ref];
   }
 
   readAttributeValue() {
     const quote = this.s[this.pos];
-    if (quote !== '"' && quote !== "'") throw this.error('valor de atributo esperado');
+    if (quote !== '"' && quote !== "'") throw this.error(msg('xmlAttrValueExpected'));
     this.pos++;
     let value = '';
     while (true) {
-      if (this.pos >= this.s.length) throw this.error('valor de atributo não terminado');
+      if (this.pos >= this.s.length) throw this.error(msg('xmlAttrValueUnterminated'));
       const c = this.s[this.pos];
       if (c === quote) {
         this.pos++;
         return value;
       }
-      if (c === '<') throw this.error('"<" em valor de atributo');
+      if (c === '<') throw this.error(msg('xmlLtInAttr'));
       if (c === '&') {
         value += this.readReference();
         continue;
       }
-      if (INVALID_CHAR.test(c)) throw this.error('caractere inválido');
+      if (INVALID_CHAR.test(c)) throw this.error(msg('xmlInvalidChar'));
       // Attribute-value normalization: literal whitespace characters become spaces
       value += c === '\t' || c === '\n' ? ' ' : c;
       this.pos++;
@@ -220,13 +222,13 @@ class Parser {
     while (true) {
       const hadSpace = this.skipWhitespace();
       if (this.startsWith('/>') || this.startsWith('>')) break;
-      if (!hadSpace) throw this.error('espaço esperado entre atributos');
+      if (!hadSpace) throw this.error(msg('xmlSpaceBetweenAttrs'));
       const attrName = this.readName();
       this.skipWhitespace();
       this.expect('=');
       this.skipWhitespace();
       const value = this.readAttributeValue();
-      if (rawAttributes.some((a) => a.name === attrName)) throw this.error(`atributo duplicado "${attrName}"`);
+      if (rawAttributes.some((a) => a.name === attrName)) throw this.error(msg('xmlDuplicateAttr', { name: attrName }));
       rawAttributes.push({ name: attrName, value });
     }
 
@@ -242,7 +244,7 @@ class Parser {
 
     const colon = name.indexOf(':');
     const prefix = colon >= 0 ? name.substring(0, colon) : '';
-    if (!namespaces.has(prefix)) throw this.error(`prefixo de namespace não declarado "${prefix}"`);
+    if (!namespaces.has(prefix)) throw this.error(msg('xmlUndeclaredPrefix', { prefix }));
     const element = new XmlElement(name, namespaces.get(prefix));
     for (const { name: attrName, value } of rawAttributes) element.attributes.set(attrName, value);
 
@@ -261,14 +263,14 @@ class Parser {
     };
 
     while (true) {
-      if (this.pos >= this.s.length) throw this.error(`elemento "${name}" não fechado`);
+      if (this.pos >= this.s.length) throw this.error(msg('xmlElementNotClosed', { name }));
       const c = this.s[this.pos];
       if (c === '<') {
         if (this.startsWith('</')) {
           flushText();
           this.pos += 2;
           const closing = this.readName();
-          if (closing !== name) throw this.error(`esperado </${name}>, encontrado </${closing}>`);
+          if (closing !== name) throw this.error(msg('xmlMismatchedClose', { name, closing }));
           this.skipWhitespace();
           this.expect('>');
           return element;
@@ -277,14 +279,14 @@ class Parser {
         if (this.startsWith('<!--')) element.childNodes.push(this.parseComment());
         else if (this.startsWith('<![CDATA[')) {
           this.pos += 9;
-          element.childNodes.push(new XmlCharacterNode(XmlNodeType.CDATA, this.readUntil(']]>', 'CDATA')));
+          element.childNodes.push(new XmlCharacterNode(XmlNodeType.CDATA, this.readUntil(']]>', 'xmlWhatCdata')));
         } else if (this.startsWith('<?')) element.childNodes.push(this.parseProcessingInstruction());
         else element.childNodes.push(this.parseElement(namespaces, preserveSpace));
       } else if (c === '&') {
         text += this.readReference();
       } else {
-        if (INVALID_CHAR.test(c)) throw this.error('caractere inválido');
-        if (c === ']' && this.startsWith(']]>')) throw this.error('"]]>" em texto');
+        if (INVALID_CHAR.test(c)) throw this.error(msg('xmlInvalidChar'));
+        if (c === ']' && this.startsWith(']]>')) throw this.error(msg('xmlCdataEndInText'));
         text += c;
         this.pos++;
       }

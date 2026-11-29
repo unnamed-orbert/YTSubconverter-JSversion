@@ -11,6 +11,7 @@
 import { decodeText } from '../util/misc.js';
 import { parseXml, XmlNodeType } from '../util/xml.js';
 import { YttDocument } from './ytt.js';
+import { MessageError, errorDetail } from '../messages.js';
 
 // Nome do campo no json3 -> atributo no srv3
 const PEN_FIELDS = {
@@ -64,11 +65,11 @@ export function json3ToSrv3(json) {
     try {
       data = JSON.parse(json);
     } catch (err) {
-      throw new Error(`json3 inválido: ${err.message}`);
+      throw new MessageError('errJson3Invalid', { detail: errorDetail(err) });
     }
   }
   if (data == null || typeof data !== 'object' || !Array.isArray(data.events))
-    throw new Error('json3 inválido: falta a lista "events".');
+    throw new MessageError('errJson3NoEvents');
 
   const out = ['<?xml version="1.0" encoding="utf-8"?><timedtext format="3"><head>'];
   (data.pens ?? []).forEach((pen, id) => out.push(element('pen', id, pen, PEN_FIELDS)));

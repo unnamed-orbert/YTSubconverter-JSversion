@@ -3,7 +3,7 @@ import { loadDocument, convertDocument, getInputFormat } from '../src/convert.js
 import { InputFormat } from '../src/detect.js';
 import { YttDocument } from '../src/formats/ytt.js';
 import { YttPreview } from './preview.js';
-import { canFixMassiveDuplication, fixMassiveDuplication } from '../src/dedup.js';
+import { canFixMassiveDuplication, fixMassiveDuplication, looksMassivelyDuplicated } from '../src/dedup.js';
 import { simulateYouTubeEditor } from '../src/youtubeEditor.js';
 import { srtTagsToAss } from '../src/srtTags.js';
 import { initI18n, setText, t } from './i18n.js';
@@ -407,7 +407,12 @@ function showPreview(ytt, name, download, keepTime, baseline = null, fpsInfo = n
   // .ytt sem as definições do <head> que o editor perde; o arquivo baixado continua o mesmo.
   const loss = { positions: cleanPositions.checked, windowStyles: cleanWindow.checked, styles: cleanStyles.checked };
   const shown = simulateYouTubeEditor(ytt, loss);
-  preview.show(YttDocument.parse(shown), name, download, {
+  const doc = YttDocument.parse(shown);
+  // Sem as posições, as cópias de cada quadro (uma por camada de sombra, por exemplo) caem todas na janela padrão e o
+  // player as empilha. Com "Corrigir duplicação massiva" marcada, o preview junta essas cópias como a correção faz
+  // com o .srt que sai do editor: cada fala aparece uma vez, e falas simultâneas continuam juntas.
+  if (loss.positions && fixDuplication.checked && looksMassivelyDuplicated(doc)) fixMassiveDuplication(doc, { stacked: true });
+  preview.show(doc, name, download, {
     keepTime, raw: () => YttDocument.parse(shown, { raw: true }),
     // A calculadora de taxa mede o arquivo que vai para o YouTube, não o que sobra depois do editor.
     source: ytt,

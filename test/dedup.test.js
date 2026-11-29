@@ -127,3 +127,14 @@ test('dedup: ah="0" conta como centro, igual à ferramenta ("ahHorPos || 50")', 
   fixMassiveDuplication(doc);
   assert.equal(doc.lines.length, 0);
 });
+
+test('dedup empilhado: sem posições (editor do YouTube), falas simultâneas continuam e as cópias somem', async () => {
+  const { simulateYouTubeEditor } = await import('../src/youtubeEditor.js');
+  const { looksMassivelyDuplicated } = await import('../src/dedup.js');
+  // Título em cima o tempo todo e a letra embaixo, com 4 cópias por quadro (camadas de sombra).
+  const text = ytt([...frames(0, 4000, 'Título', 1), ...frames(1000, 3000, 'Da lâmina serrada', 0)]);
+  const doc = YttDocument.parse(simulateYouTubeEditor(text, { positions: true }));
+  assert.equal(looksMassivelyDuplicated(doc), true);
+  fixMassiveDuplication(doc, { stacked: true });
+  assert.deepEqual(lines(doc), [[0, 4000, 'Título'], [1000, 3000, 'Da lâmina serrada']]);
+});

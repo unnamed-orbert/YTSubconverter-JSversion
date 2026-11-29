@@ -28,7 +28,7 @@
   <article data-lang="pt" lang="pt-BR">
   <h1>Documentação</h1>
   <p class="sub">Tudo o que o conversor faz: formatos, conversões, tags e estilos, as opções da página, a linha de comando e as limitações.
-    É um port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que gera o mesmo .ytt que o programa original e roda inteiro no navegador. Versão atual: YTSubConverter JS 1.10.1, baseado no YTSubConverter 1.6.6 (também no rodapé).</p>
+    É um port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que gera o mesmo .ytt que o programa original e roda inteiro no navegador. Versão atual: YTSubConverter JS 1.11.0, baseado no YTSubConverter 1.6.6 (também no rodapé).</p>
 
   <nav class="toc"><ol>
     <li><a href="#pt-formatos">Formatos e detecção</a></li>
@@ -55,9 +55,10 @@
     <tr><td><code>.sbv</code></td><td>sim</td><td>não</td><td>O que o editor do YouTube baixa. O original também não escreve.</td></tr>
     <tr><td><code>.json3</code></td><td>sim</td><td>não</td><td>O que o player do YouTube baixa (<code>/api/timedtext?…&amp;fmt=json3</code>). Extra, não existe no original.</td></tr>
     <tr><td><code>.ttml</code> / <code>.dfxp</code></td><td>sim</td><td>sim</td><td>O que o YouTube serve em <code>/api/timedtext?…&amp;fmt=ttml</code>, e o formato de vários serviços de streaming. Extra, não existe no original. É uma gambiarra em cima do .ytt: o YouTube joga fora posição, sombras, contorno, karaokê e tamanho, e cada camada de sombra vira uma cópia igual da linha. Na leitura ficam cores, fundo, negrito/itálico/sublinhado, fonte, tamanho, contorno, região (vira posição) e o <code>begin</code> de um <code>&lt;span&gt;</code> (vira karaokê); as cópias iguais são descartadas e o preto opaco do fundo vira a caixa padrão. Num TTML que o YouTube gerou de um .ytt do YTSubConverter (perfil sdp-us e o preenchimento entre zwsp), o texto preto puro e o zwsp #A0AAB4 voltam a ser invisíveis (eram o texto escondido, com opacidade 0, que o TTML perde) e o fundo fica sem caixa (o YouTube escreve sempre "black"). Mesmo assim, fades, posição, tamanho e sombras não estão no TTML: use o .json3 ou o .ytt do mesmo vídeo quando puder. Na escrita saem cores com transparência, estilos, uma região por posição e o karaokê; as sombras que não são contorno saem como <code>tts:textShadow</code> (TTML 2).</td></tr>
+    <tr><td><code>.vtt</code></td><td>sim</td><td>sim</td><td>O que o YouTube serve em <code>/api/timedtext?…&amp;fmt=vtt</code>, e o formato de legenda dos navegadores. Extra, não existe no original. Como o TTML, é uma gambiarra em cima do .ytt: ficam as cores, negrito/itálico/sublinhado e uma posição aproximada (em cima ou embaixo, e a coluna); o YouTube joga fora opacidade, sombras, contorno, tamanho e fonte. Na leitura valem os blocos <code>STYLE</code> com <code>::cue</code> (cor e fundo com transparência, fonte, tamanho, <code>text-shadow</code> vira contorno/sombra), as classes de cor padrão e as <code>colorRRGGBB</code> do YouTube, <code>&lt;c&gt; &lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;v&gt; &lt;ruby&gt;</code>, os tempos <code>&lt;00:01.500&gt;</code> dentro da fala (karaokê) e <code>line</code>/<code>position</code>/<code>align</code>/<code>region</code> (viram posição). Num VTT do YouTube feito de um .ytt do YTSubConverter (preenchimento entre zwsp), o zwsp #A0AAB4 e o texto preto voltam a ser invisíveis e fica sem caixa. Na escrita sai um bloco <code>STYLE</code> com uma classe por estilo, a posição em <code>line</code>/<code>position</code>/<code>align</code>, ruby e karaokê.</td></tr>
   </table></div>
   <p>O formato é reconhecido <b>pelo conteúdo</b>, não pela extensão. Um json3 baixado como <code>timedtext</code> sem extensão, ou um .ytt salvo como <code>.txt</code>, funcionam igual.
-    A ordem de teste é: JSON com <code>events</code> (json3), XML com <code>&lt;timedtext&gt;</code> (ytt), XML com raiz <code>&lt;tt&gt;</code> (ttml), seções do .ass com linhas <code>Dialogue:</code> (ass), tempos com <code>--&gt;</code> (srt) e tempos separados por vírgula (sbv).
+    A ordem de teste é: JSON com <code>events</code> (json3), XML com <code>&lt;timedtext&gt;</code> (ytt), XML com raiz <code>&lt;tt&gt;</code> (ttml), começo <code>WEBVTT</code> (vtt), seções do .ass com linhas <code>Dialogue:</code> (ass), tempos com <code>--&gt;</code> (srt) e tempos separados por vírgula (sbv).
     A extensão só é usada quando o conteúdo não é reconhecido.</p>
 
   <h2 id="pt-conversoes">Conversões</h2>
@@ -68,8 +69,8 @@
     <tr><td>.ytt, .json3</td><td>.srt</td><td>Texto limpo, uma linha por frase quando a correção de duplicação está ligada.</td></tr>
     <tr><td>.ytt, .json3</td><td>.ass</td><td>Cada quadro de animação vira uma linha. Para reconstruir as tags, use <a href="#pt-recuperar">Recuperar tags</a>.</td></tr>
     <tr><td>.json3</td><td>.ytt</td><td>Reescreve o json3 como .ytt.</td></tr>
-    <tr><td>.ttml</td><td>.srt</td><td>A correção de duplicação trata as falas ao mesmo tempo como empilhadas (o TTML não tem posição), como num .srt.</td></tr>
-    <tr><td>qualquer</td><td>.ttml</td><td>O preview mostra o que o TTML gerado guarda.</td></tr>
+    <tr><td>.ttml, .vtt</td><td>.srt</td><td>A correção de duplicação trata as falas ao mesmo tempo como empilhadas (o TTML não tem posição e o VTT do YouTube só tem em cima/embaixo), como num .srt.</td></tr>
+    <tr><td>qualquer</td><td>.ttml, .vtt</td><td>O preview mostra o que o arquivo gerado guarda.</td></tr>
     <tr><td>.ytt</td><td>.ytt</td><td>O arquivo sai como entrou (a não ser que a opção de fade esteja ligada). Serve para ver o preview.</td></tr>
   </table></div>
   <p>O nome do arquivo baixado é o da entrada com a nova extensão (<code>legenda.json3.txt</code> vira <code>legenda.srt</code>). Os arquivos de texto saem em UTF-8 com BOM.</p>
@@ -267,7 +268,7 @@ node bin/ytsubconverter.js legenda.ytt                # gera legenda.srt
 node bin/ytsubconverter.js legenda.srt saida.ass      # .ass com os estilos YT*
 node bin/ytsubconverter.js legenda.json3 saida.srt    # .srt limpo, uma linha por frase
 node bin/ytsubconverter.js legenda.ytt --recuperar-tags</code></pre>
-  <p>Sem saída, .ytt/.srv3/.json3/.ttml viram .srt e o resto vira .ytt, com o nome da entrada. A entrada nunca é sobrescrita: se os nomes coincidirem, a saída fica <code>nome.convertido.ext</code>. O formato da saída vem da extensão dela (.ytt, .srv3, .srt, .ass ou .ttml).</p>
+  <p>Sem saída, .ytt/.srv3/.json3/.ttml/.vtt viram .srt e o resto vira .ytt, com o nome da entrada. A entrada nunca é sobrescrita: se os nomes coincidirem, a saída fica <code>nome.convertido.ext</code>. O formato da saída vem da extensão dela (.ytt, .srv3, .srt, .ass ou .ttml).</p>
   <div class="table"><table>
     <tr><th>Opção</th><th>O que faz</th></tr>
     <tr><td><code>--fade-sombras[=40]</code></td><td>No fade, tira sombra/contorno quando a opacidade do texto fica abaixo da porcentagem (padrão 40).</td></tr>
@@ -318,7 +319,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   </ul>
   <h3>Deste port</h3>
   <ul>
-    <li>.sbv e .json3 só são lidos. O .ttml do YouTube não tem posição nem sombras: o .ytt refeito a partir dele fica mais simples que o original.</li>
+    <li>.sbv e .json3 só são lidos. O .ttml e o .vtt do YouTube não têm sombras nem a posição exata: o .ytt refeito a partir dele fica mais simples que o original.</li>
     <li>O preview é uma aproximação do player do YouTube.</li>
     <li>A recuperação de tags é heurística: tempos, raios e posições saem aproximados, e efeitos misturados podem ser lidos como outra tag. Use o comparador para ver onde ficou diferente.</li>
     <li>Na página, num .json3/.ytt a correção de duplicação só vale para a saída .srt (na linha de comando, <code>--corrigir-duplicacao</code> aplica nas outras). Num .srt/.sbv com duplicação massiva ela vale para todas as saídas.</li>
@@ -332,7 +333,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <article data-lang="en" lang="en" hidden>
   <h1>Documentation</h1>
   <p class="sub">Everything the converter does: formats, conversions, tags and styles, the page's options, the command line and the limitations.
-    It is a JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> that produces the same .ytt as the original program and runs entirely in the browser. Current version: YTSubConverter JS 1.10.1, based on YTSubConverter 1.6.6 (also in the footer).</p>
+    It is a JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> that produces the same .ytt as the original program and runs entirely in the browser. Current version: YTSubConverter JS 1.11.0, based on YTSubConverter 1.6.6 (also in the footer).</p>
 
   <nav class="toc"><ol>
     <li><a href="#en-formats">Formats and detection</a></li>
@@ -359,9 +360,10 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td><code>.sbv</code></td><td>yes</td><td>no</td><td>What YouTube's editor downloads. The original doesn't write it either.</td></tr>
     <tr><td><code>.json3</code></td><td>yes</td><td>no</td><td>What the YouTube player downloads (<code>/api/timedtext?…&amp;fmt=json3</code>). An extra, not in the original.</td></tr>
     <tr><td><code>.ttml</code> / <code>.dfxp</code></td><td>yes</td><td>yes</td><td>What YouTube serves at <code>/api/timedtext?…&amp;fmt=ttml</code>, and the format of many streaming services. An extra, not in the original. It is a hack on top of .ytt: YouTube drops position, shadows, outline, karaoke and size, and each shadow layer becomes an identical copy of the line. On reading, colors, background, bold/italic/underline, font, size, outline, region (becomes the position) and a <code>&lt;span&gt;</code>'s <code>begin</code> (becomes karaoke) are kept; identical copies are dropped and an opaque black background becomes the default box. In a TTML that YouTube made from a YTSubConverter .ytt (sdp-us profile and the zwsp padding), pure black text and the #A0AAB4 zwsp become invisible again (they were hidden text with opacity 0, which TTML loses) and there is no box (YouTube always writes "black"). Fades, position, size and shadows are still missing from the TTML: use the .json3 or .ytt of the same video when you can. On writing, colors with transparency, styles, one region per position and karaoke are written; shadows other than the outline go to <code>tts:textShadow</code> (TTML 2).</td></tr>
+    <tr><td><code>.vtt</code></td><td>yes</td><td>yes</td><td>What YouTube serves at <code>/api/timedtext?…&amp;fmt=vtt</code>, and the browsers' subtitle format. An extra, not in the original. Like TTML, it is a hack on top of .ytt: colors, bold/italic/underline and a rough position (top or bottom, and the column) are kept; YouTube drops opacity, shadows, outline, size and font. Reading supports <code>STYLE</code> blocks with <code>::cue</code> (color and background with transparency, font, size, <code>text-shadow</code> becomes outline/shadow), the default color classes and YouTube's <code>colorRRGGBB</code> ones, <code>&lt;c&gt; &lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;v&gt; &lt;ruby&gt;</code>, <code>&lt;00:01.500&gt;</code> times inside the cue (karaoke) and <code>line</code>/<code>position</code>/<code>align</code>/<code>region</code> (become positions). In a YouTube VTT made from a YTSubConverter .ytt (zwsp padding), the #A0AAB4 zwsp and black text become invisible again and there is no box. Writing produces a <code>STYLE</code> block with one class per style, the position in <code>line</code>/<code>position</code>/<code>align</code>, ruby and karaoke.</td></tr>
   </table></div>
   <p>The format is detected <b>from the content</b>, not the extension. A json3 downloaded as <code>timedtext</code> with no extension, or a .ytt saved as <code>.txt</code>, works the same way.
-    The checks run in this order: JSON with <code>events</code> (json3), XML with <code>&lt;timedtext&gt;</code> (ytt), XML with a <code>&lt;tt&gt;</code> root (ttml), .ass sections with <code>Dialogue:</code> lines (ass), times with <code>--&gt;</code> (srt) and comma-separated times (sbv).
+    The checks run in this order: JSON with <code>events</code> (json3), XML with <code>&lt;timedtext&gt;</code> (ytt), XML with a <code>&lt;tt&gt;</code> root (ttml), a <code>WEBVTT</code> start (vtt), .ass sections with <code>Dialogue:</code> lines (ass), times with <code>--&gt;</code> (srt) and comma-separated times (sbv).
     The extension is only used when the content isn't recognized.</p>
 
   <h2 id="en-conversions">Conversions</h2>
@@ -372,8 +374,8 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td>.ytt, .json3</td><td>.srt</td><td>Clean text, one line per sentence when the duplication fix is on.</td></tr>
     <tr><td>.ytt, .json3</td><td>.ass</td><td>Each animation frame becomes a line. To rebuild the tags, use <a href="#en-recover">Recover tags</a>.</td></tr>
     <tr><td>.json3</td><td>.ytt</td><td>Rewrites the json3 as .ytt.</td></tr>
-    <tr><td>.ttml</td><td>.srt</td><td>The duplication fix treats simultaneous lines as stacked (TTML has no position), as in a .srt.</td></tr>
-    <tr><td>any</td><td>.ttml</td><td>The preview shows what the generated TTML holds.</td></tr>
+    <tr><td>.ttml, .vtt</td><td>.srt</td><td>The duplication fix treats simultaneous lines as stacked (TTML has no position and YouTube's VTT only has top/bottom), as in a .srt.</td></tr>
+    <tr><td>any</td><td>.ttml, .vtt</td><td>The preview shows what the generated file holds.</td></tr>
     <tr><td>.ytt</td><td>.ytt</td><td>The file comes out as it went in (unless the fade option is on). Useful for the preview.</td></tr>
   </table></div>
   <p>The downloaded file is named after the input with the new extension (<code>subtitle.json3.txt</code> becomes <code>subtitle.srt</code>). Text files are written as UTF-8 with a BOM.</p>
@@ -571,7 +573,7 @@ node bin/ytsubconverter.js subtitle.ytt               # writes subtitle.srt
 node bin/ytsubconverter.js subtitle.srt output.ass    # .ass with the YT* styles
 node bin/ytsubconverter.js subtitle.json3 output.srt  # clean .srt, one line per sentence
 node bin/ytsubconverter.js subtitle.ytt --recuperar-tags</code></pre>
-  <p>With no output, .ytt/.srv3/.json3/.ttml become .srt and everything else becomes .ytt, named after the input. The input is never overwritten: if the names collide, the output is <code>name.convertido.ext</code>. The output format comes from its extension (.ytt, .srv3, .srt, .ass or .ttml).</p>
+  <p>With no output, .ytt/.srv3/.json3/.ttml/.vtt become .srt and everything else becomes .ytt, named after the input. The input is never overwritten: if the names collide, the output is <code>name.convertido.ext</code>. The output format comes from its extension (.ytt, .srv3, .srt, .ass or .ttml).</p>
   <div class="table"><table>
     <tr><th>Option</th><th>What it does</th></tr>
     <tr><td><code>--fade-sombras[=40]</code></td><td>In fades, removes shadow/outline once the text opacity falls below the percentage (default 40).</td></tr>
@@ -622,7 +624,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
   </ul>
   <h3>This port's</h3>
   <ul>
-    <li>.sbv and .json3 are read only. YouTube's .ttml has no position or shadows: a .ytt rebuilt from it is simpler than the original.</li>
+    <li>.sbv and .json3 are read only. YouTube's .ttml and .vtt have no shadows or exact position: a .ytt rebuilt from it is simpler than the original.</li>
     <li>The preview is an approximation of the YouTube player.</li>
     <li>Tag recovery is heuristic: timings, radii and positions are approximate, and mixed effects may be read as another tag. Use the comparison to see where it differs.</li>
     <li>On the page, for a .json3/.ytt the duplication fix only applies to .srt output (on the command line, <code>--corrigir-duplicacao</code> applies it to the others). For a .srt/.sbv with massive duplication it applies to every output.</li>
@@ -636,7 +638,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
   <article data-lang="es" lang="es" hidden>
   <h1>Documentación</h1>
   <p class="sub">Todo lo que hace el conversor: formatos, conversiones, etiquetas y estilos, las opciones de la página, la línea de comandos y las limitaciones.
-    Es un port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que genera el mismo .ytt que el programa original y funciona entero en el navegador. Versión actual: YTSubConverter JS 1.10.1, basado en YTSubConverter 1.6.6 (también en el pie de página).</p>
+    Es un port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que genera el mismo .ytt que el programa original y funciona entero en el navegador. Versión actual: YTSubConverter JS 1.11.0, basado en YTSubConverter 1.6.6 (también en el pie de página).</p>
 
   <nav class="toc"><ol>
     <li><a href="#es-formatos">Formatos y detección</a></li>
@@ -663,9 +665,10 @@ const doc = YttDocument.parse(yttText);</code></pre>
     <tr><td><code>.sbv</code></td><td>sí</td><td>no</td><td>Lo que descarga el editor de YouTube. El original tampoco lo escribe.</td></tr>
     <tr><td><code>.json3</code></td><td>sí</td><td>no</td><td>Lo que descarga el reproductor de YouTube (<code>/api/timedtext?…&amp;fmt=json3</code>). Extra, no está en el original.</td></tr>
     <tr><td><code>.ttml</code> / <code>.dfxp</code></td><td>sí</td><td>sí</td><td>Lo que sirve YouTube en <code>/api/timedtext?…&amp;fmt=ttml</code>, y el formato de varios servicios de streaming. Extra, no está en el original. Es un apaño sobre el .ytt: YouTube descarta posición, sombras, contorno, karaoke y tamaño, y cada capa de sombra se vuelve una copia igual de la línea. Al leer se mantienen colores, fondo, negrita/cursiva/subrayado, fuente, tamaño, contorno, región (pasa a ser la posición) y el <code>begin</code> de un <code>&lt;span&gt;</code> (pasa a ser karaoke); las copias iguales se descartan y el fondo negro opaco se vuelve la caja por defecto. En un TTML que YouTube generó de un .ytt de YTSubConverter (perfil sdp-us y el relleno entre zwsp), el texto negro puro y el zwsp #A0AAB4 vuelven a ser invisibles (eran texto oculto con opacidad 0, que el TTML pierde) y no hay caja (YouTube siempre escribe "black"). Aun así, fundidos, posición, tamaño y sombras no están en el TTML: usa el .json3 o el .ytt del mismo video cuando puedas. Al escribir salen colores con transparencia, estilos, una región por posición y el karaoke; las sombras que no son contorno salen como <code>tts:textShadow</code> (TTML 2).</td></tr>
+    <tr><td><code>.vtt</code></td><td>sí</td><td>sí</td><td>Lo que sirve YouTube en <code>/api/timedtext?…&amp;fmt=vtt</code>, y el formato de subtítulos de los navegadores. Extra, no está en el original. Como el TTML, es un truco sobre el .ytt: quedan los colores, negrita/cursiva/subrayado y una posición aproximada (arriba o abajo, y la columna); YouTube descarta opacidad, sombras, contorno, tamaño y fuente. En la lectura valen los bloques <code>STYLE</code> con <code>::cue</code> (color y fondo con transparencia, fuente, tamaño, <code>text-shadow</code> pasa a contorno/sombra), las clases de color por defecto y las <code>colorRRGGBB</code> de YouTube, <code>&lt;c&gt; &lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;v&gt; &lt;ruby&gt;</code>, los tiempos <code>&lt;00:01.500&gt;</code> dentro de la línea (karaoke) y <code>line</code>/<code>position</code>/<code>align</code>/<code>region</code> (pasan a posición). En un VTT de YouTube hecho de un .ytt de YTSubConverter (relleno entre zwsp), el zwsp #A0AAB4 y el texto negro vuelven a ser invisibles y queda sin caja. En la escritura sale un bloque <code>STYLE</code> con una clase por estilo, la posición en <code>line</code>/<code>position</code>/<code>align</code>, ruby y karaoke.</td></tr>
   </table></div>
   <p>El formato se reconoce <b>por el contenido</b>, no por la extensión. Un json3 descargado como <code>timedtext</code> sin extensión, o un .ytt guardado como <code>.txt</code>, funcionan igual.
-    El orden de prueba es: JSON con <code>events</code> (json3), XML con <code>&lt;timedtext&gt;</code> (ytt), XML con raíz <code>&lt;tt&gt;</code> (ttml), secciones del .ass con líneas <code>Dialogue:</code> (ass), tiempos con <code>--&gt;</code> (srt) y tiempos separados por coma (sbv).
+    El orden de prueba es: JSON con <code>events</code> (json3), XML con <code>&lt;timedtext&gt;</code> (ytt), XML con raíz <code>&lt;tt&gt;</code> (ttml), inicio <code>WEBVTT</code> (vtt), secciones del .ass con líneas <code>Dialogue:</code> (ass), tiempos con <code>--&gt;</code> (srt) y tiempos separados por coma (sbv).
     La extensión solo se usa cuando el contenido no se reconoce.</p>
 
   <h2 id="es-conversiones">Conversiones</h2>
@@ -676,8 +679,8 @@ const doc = YttDocument.parse(yttText);</code></pre>
     <tr><td>.ytt, .json3</td><td>.srt</td><td>Texto limpio, una línea por frase cuando la corrección de duplicación está activada.</td></tr>
     <tr><td>.ytt, .json3</td><td>.ass</td><td>Cada cuadro de animación se convierte en una línea. Para reconstruir las etiquetas, usa <a href="#es-recuperar">Recuperar etiquetas</a>.</td></tr>
     <tr><td>.json3</td><td>.ytt</td><td>Reescribe el json3 como .ytt.</td></tr>
-    <tr><td>.ttml</td><td>.srt</td><td>La corrección de duplicación trata las líneas simultáneas como apiladas (el TTML no tiene posición), como en un .srt.</td></tr>
-    <tr><td>cualquiera</td><td>.ttml</td><td>La vista previa muestra lo que guarda el TTML generado.</td></tr>
+    <tr><td>.ttml, .vtt</td><td>.srt</td><td>La corrección de duplicación trata las líneas simultáneas como apiladas (el TTML no tiene posición y el VTT de YouTube solo tiene arriba/abajo), como en un .srt.</td></tr>
+    <tr><td>cualquiera</td><td>.ttml, .vtt</td><td>La vista previa muestra lo que guarda el archivo generado.</td></tr>
     <tr><td>.ytt</td><td>.ytt</td><td>El archivo sale como entró (salvo que la opción de fundido esté activada). Sirve para ver la vista previa.</td></tr>
   </table></div>
   <p>El archivo descargado se llama como la entrada con la nueva extensión (<code>subtitulo.json3.txt</code> pasa a <code>subtitulo.srt</code>). Los archivos de texto se guardan en UTF-8 con BOM.</p>
@@ -875,7 +878,7 @@ node bin/ytsubconverter.js subtitulo.ytt               # genera subtitulo.srt
 node bin/ytsubconverter.js subtitulo.srt salida.ass    # .ass con los estilos YT*
 node bin/ytsubconverter.js subtitulo.json3 salida.srt  # .srt limpio, una línea por frase
 node bin/ytsubconverter.js subtitulo.ytt --recuperar-tags</code></pre>
-  <p>Sin salida, .ytt/.srv3/.json3/.ttml pasan a .srt y el resto a .ytt, con el nombre de la entrada. La entrada nunca se sobrescribe: si los nombres coinciden, la salida queda <code>nombre.convertido.ext</code>. El formato de salida viene de su extensión (.ytt, .srv3, .srt, .ass o .ttml).</p>
+  <p>Sin salida, .ytt/.srv3/.json3/.ttml/.vtt pasan a .srt y el resto a .ytt, con el nombre de la entrada. La entrada nunca se sobrescribe: si los nombres coinciden, la salida queda <code>nombre.convertido.ext</code>. El formato de salida viene de su extensión (.ytt, .srv3, .srt, .ass o .ttml).</p>
   <div class="table"><table>
     <tr><th>Opción</th><th>Qué hace</th></tr>
     <tr><td><code>--fade-sombras[=40]</code></td><td>En los fundidos, quita sombra/contorno cuando la opacidad del texto baja del porcentaje (predeterminado 40).</td></tr>
@@ -926,7 +929,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   </ul>
   <h3>De este port</h3>
   <ul>
-    <li>.sbv y .json3 solo se leen. El .ttml de YouTube no tiene posición ni sombras: el .ytt rehecho a partir de él es más simple que el original.</li>
+    <li>.sbv y .json3 solo se leen. El .ttml y el .vtt de YouTube no tienen sombras ni la posición exacta: el .ytt rehecho a partir de él es más simple que el original.</li>
     <li>La vista previa es una aproximación del reproductor de YouTube.</li>
     <li>La recuperación de etiquetas es heurística: tiempos, radios y posiciones son aproximados, y efectos mezclados pueden leerse como otra etiqueta. Usa el comparador para ver dónde difiere.</li>
     <li>En la página, en un .json3/.ytt la corrección de duplicación solo vale para la salida .srt (en la línea de comandos, <code>--corrigir-duplicacao</code> la aplica a las demás). En un .srt/.sbv con duplicación masiva vale para todas las salidas.</li>
@@ -940,7 +943,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <article data-lang="fr" lang="fr" hidden>
   <h1>Documentation</h1>
   <p class="sub">Tout ce que fait le convertisseur : formats, conversions, balises et styles, les options de la page, la ligne de commande et les limites.
-    C'est un portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> qui produit le même .ytt que le programme d'origine et fonctionne entièrement dans le navigateur. Version actuelle : YTSubConverter JS 1.10.1, basé sur YTSubConverter 1.6.6 (aussi en pied de page).</p>
+    C'est un portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> qui produit le même .ytt que le programme d'origine et fonctionne entièrement dans le navigateur. Version actuelle : YTSubConverter JS 1.11.0, basé sur YTSubConverter 1.6.6 (aussi en pied de page).</p>
 
   <nav class="toc"><ol>
     <li><a href="#fr-formats">Formats et détection</a></li>
@@ -967,9 +970,10 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td><code>.sbv</code></td><td>oui</td><td>non</td><td>Ce que télécharge l'éditeur de YouTube. L'original ne l'écrit pas non plus.</td></tr>
     <tr><td><code>.json3</code></td><td>oui</td><td>non</td><td>Ce que télécharge le lecteur YouTube (<code>/api/timedtext?…&amp;fmt=json3</code>). En plus, absent de l'original.</td></tr>
     <tr><td><code>.ttml</code> / <code>.dfxp</code></td><td>oui</td><td>oui</td><td>Ce que YouTube sert sur <code>/api/timedtext?…&amp;fmt=ttml</code>, et le format de nombreux services de streaming. En plus, absent de l'original. C'est un bricolage par-dessus le .ytt : YouTube jette la position, les ombres, le contour, le karaoké et la taille, et chaque couche d'ombre devient une copie identique de la ligne. À la lecture on garde couleurs, fond, gras/italique/souligné, police, taille, contour, région (devient la position) et le <code>begin</code> d'un <code>&lt;span&gt;</code> (devient du karaoké) ; les copies identiques sont écartées et un fond noir opaque devient la boîte par défaut. Dans un TTML que YouTube a fait à partir d'un .ytt de YTSubConverter (profil sdp-us et remplissage entre zwsp), le texte noir pur et le zwsp #A0AAB4 redeviennent invisibles (c'était du texte caché à opacité 0, que le TTML perd) et il n'y a pas de boîte (YouTube écrit toujours « black »). Les fondus, la position, la taille et les ombres manquent quand même dans le TTML : utilisez le .json3 ou le .ytt de la même vidéo si possible. À l'écriture sortent les couleurs avec transparence, les styles, une région par position et le karaoké ; les ombres autres que le contour passent en <code>tts:textShadow</code> (TTML 2).</td></tr>
+    <tr><td><code>.vtt</code></td><td>oui</td><td>oui</td><td>Ce que YouTube sert sur <code>/api/timedtext?…&amp;fmt=vtt</code>, et le format de sous-titres des navigateurs. En plus, absent de l'original. Comme le TTML, c'est une bidouille sur le .ytt : restent les couleurs, gras/italique/souligné et une position approximative (en haut ou en bas, et la colonne) ; YouTube perd l'opacité, les ombres, le contour, la taille et la police. À la lecture, les blocs <code>STYLE</code> avec <code>::cue</code> (couleur et fond avec transparence, police, taille, <code>text-shadow</code> devient contour/ombre), les classes de couleur par défaut et les <code>colorRRGGBB</code> de YouTube, <code>&lt;c&gt; &lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;v&gt; &lt;ruby&gt;</code>, les temps <code>&lt;00:01.500&gt;</code> dans la réplique (karaoké) et <code>line</code>/<code>position</code>/<code>align</code>/<code>region</code> (deviennent la position) sont pris en charge. Dans un VTT de YouTube fait à partir d'un .ytt de YTSubConverter (remplissage entre zwsp), le zwsp #A0AAB4 et le texte noir redeviennent invisibles et il n'y a pas de boîte. À l'écriture : un bloc <code>STYLE</code> avec une classe par style, la position en <code>line</code>/<code>position</code>/<code>align</code>, ruby et karaoké.</td></tr>
   </table></div>
   <p>Le format est reconnu <b>par le contenu</b>, pas par l'extension. Un json3 téléchargé comme <code>timedtext</code> sans extension, ou un .ytt enregistré en <code>.txt</code>, fonctionnent pareil.
-    L'ordre des tests : JSON avec <code>events</code> (json3), XML avec <code>&lt;timedtext&gt;</code> (ytt), XML avec une racine <code>&lt;tt&gt;</code> (ttml), sections .ass avec des lignes <code>Dialogue:</code> (ass), temps avec <code>--&gt;</code> (srt) et temps séparés par une virgule (sbv).
+    L'ordre des tests : JSON avec <code>events</code> (json3), XML avec <code>&lt;timedtext&gt;</code> (ytt), XML avec une racine <code>&lt;tt&gt;</code> (ttml), un début <code>WEBVTT</code> (vtt), sections .ass avec des lignes <code>Dialogue:</code> (ass), temps avec <code>--&gt;</code> (srt) et temps séparés par une virgule (sbv).
     L'extension ne sert que si le contenu n'est pas reconnu.</p>
 
   <h2 id="fr-conversions">Conversions</h2>
@@ -980,8 +984,8 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td>.ytt, .json3</td><td>.srt</td><td>Texte propre, une ligne par phrase quand la correction de duplication est activée.</td></tr>
     <tr><td>.ytt, .json3</td><td>.ass</td><td>Chaque image d'animation devient une ligne. Pour reconstruire les balises, utilisez <a href="#fr-recuperer">Récupérer les balises</a>.</td></tr>
     <tr><td>.json3</td><td>.ytt</td><td>Réécrit le json3 en .ytt.</td></tr>
-    <tr><td>.ttml</td><td>.srt</td><td>La correction de duplication traite les lignes simultanées comme empilées (le TTML n'a pas de position), comme dans un .srt.</td></tr>
-    <tr><td>tous</td><td>.ttml</td><td>L'aperçu montre ce que contient le TTML généré.</td></tr>
+    <tr><td>.ttml, .vtt</td><td>.srt</td><td>La correction de duplication traite les lignes simultanées comme empilées (le TTML n'a pas de position et le VTT de YouTube n'a que haut/bas), comme dans un .srt.</td></tr>
+    <tr><td>tous</td><td>.ttml, .vtt</td><td>L'aperçu montre ce que contient le fichier généré.</td></tr>
     <tr><td>.ytt</td><td>.ytt</td><td>Le fichier ressort tel quel (sauf si l'option de fondu est activée). Utile pour l'aperçu.</td></tr>
   </table></div>
   <p>Le fichier téléchargé porte le nom de l'entrée avec la nouvelle extension (<code>soustitre.json3.txt</code> devient <code>soustitre.srt</code>). Les fichiers texte sont écrits en UTF-8 avec BOM.</p>
@@ -1179,7 +1183,7 @@ node bin/ytsubconverter.js soustitre.ytt               # écrit soustitre.srt
 node bin/ytsubconverter.js soustitre.srt sortie.ass    # .ass avec les styles YT*
 node bin/ytsubconverter.js soustitre.json3 sortie.srt  # .srt propre, une ligne par phrase
 node bin/ytsubconverter.js soustitre.ytt --recuperar-tags</code></pre>
-  <p>Sans sortie, .ytt/.srv3/.json3/.ttml deviennent .srt et le reste .ytt, au nom de l'entrée. L'entrée n'est jamais écrasée : si les noms coïncident, la sortie est <code>nom.convertido.ext</code>. Le format de sortie vient de son extension (.ytt, .srv3, .srt, .ass ou .ttml).</p>
+  <p>Sans sortie, .ytt/.srv3/.json3/.ttml/.vtt deviennent .srt et le reste .ytt, au nom de l'entrée. L'entrée n'est jamais écrasée : si les noms coïncident, la sortie est <code>nom.convertido.ext</code>. Le format de sortie vient de son extension (.ytt, .srv3, .srt, .ass ou .ttml).</p>
   <div class="table"><table>
     <tr><th>Option</th><th>Effet</th></tr>
     <tr><td><code>--fade-sombras[=40]</code></td><td>Pendant les fondus, retire l'ombre/le contour dès que l'opacité du texte passe sous le pourcentage (40 par défaut).</td></tr>
@@ -1230,7 +1234,7 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   </ul>
   <h3>De ce portage</h3>
   <ul>
-    <li>Le .sbv et le .json3 sont en lecture seule. Le .ttml de YouTube n'a ni position ni ombres : un .ytt refait à partir de lui est plus simple que l'original.</li>
+    <li>Le .sbv et le .json3 sont en lecture seule. Le .ttml et le .vtt de YouTube n'ont ni ombres ni position exacte : un .ytt refait à partir de lui est plus simple que l'original.</li>
     <li>L'aperçu est une approximation du lecteur YouTube.</li>
     <li>La récupération des balises est heuristique : temps, rayons et positions sont approximatifs, et des effets mélangés peuvent être lus comme une autre balise. Utilisez la comparaison pour voir où cela diffère.</li>
     <li>Sur la page, pour un .json3/.ytt la correction de duplication ne vaut que pour la sortie .srt (en ligne de commande, <code>--corrigir-duplicacao</code> l'applique aux autres). Pour un .srt/.sbv avec duplication massive, elle vaut pour toutes les sorties.</li>
@@ -1241,7 +1245,7 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   <p class="tip">Rarement utilisés et non portés : le mode « visuel » de la sortie .ass de l'original (<code>VisualizingAssDocument</code>) et la fenêtre des options de style. Un <code>StyleOptions.xml</code> de l'original est toujours lu, si vous en avez un.</p>
   </article>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.10.1, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.11.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script type="module" src="../documentacao/docs.js"></script>
 </body>

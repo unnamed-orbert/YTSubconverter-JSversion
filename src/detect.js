@@ -3,6 +3,7 @@
 
 import { looksLikeJson3 } from './formats/json3.js';
 import { looksLikeTtml } from './formats/ttml.js';
+import { looksLikeVtt } from './formats/vtt.js';
 import { decodeText } from './util/misc.js';
 
 /** Formatos de entrada reconhecidos, com a extensão usada internamente para cada um. */
@@ -10,6 +11,7 @@ export const InputFormat = Object.freeze({
   Json3: '.json3',
   Ytt: '.ytt',
   Ttml: '.ttml',
+  Vtt: '.vtt',
   Ass: '.ass',
   Srt: '.srt',
   Sbv: '.sbv',
@@ -37,6 +39,8 @@ export function detectFormat(content) {
   if (/^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*<timedtext[\s>]/.test(text)) return InputFormat.Ytt;
   // TTML/DFXP: XML cuja raiz é <tt> (o YouTube serve em /api/timedtext?fmt=ttml).
   if (looksLikeTtml(text)) return InputFormat.Ttml;
+  // WebVTT: começa com "WEBVTT" (antes do .srt, que tem tempos parecidos; o YouTube serve em fmt=vtt).
+  if (looksLikeVtt(text)) return InputFormat.Vtt;
   if (ASS_SECTION.test(text) && ASS_DIALOGUE.test(text)) return InputFormat.Ass;
   if (SRT_TIMES.test(text)) return InputFormat.Srt;
   if (SBV_TIMES.test(text)) return InputFormat.Sbv;
@@ -50,9 +54,9 @@ function sample(content) {
 }
 
 /**
- * Formatos que guardam os quadros prontos do YouTube (.ytt/.srv3, json3 e TTML): as animações já viraram linhas, a
+ * Formatos que guardam os quadros prontos do YouTube (.ytt/.srv3, json3, TTML e WebVTT): as animações já viraram linhas, a
  * correção de duplicação vale para a saída .srt e a recuperação de tags se aplica.
  */
 export function isFrameFormat(format) {
-  return format === InputFormat.Ytt || format === InputFormat.Json3 || format === InputFormat.Ttml;
+  return format === InputFormat.Ytt || format === InputFormat.Json3 || format === InputFormat.Ttml || format === InputFormat.Vtt;
 }

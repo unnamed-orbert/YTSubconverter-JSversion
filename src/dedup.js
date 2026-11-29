@@ -61,10 +61,14 @@ export function looksMassivelyDuplicated(doc) {
 /**
  * Junta as cópias quadro a quadro das linhas do documento (altera e devolve o próprio documento).
  * @param {import('./formats/subtitleDocument.js').SubtitleDocument} doc
- * @param {{plainText?: boolean}} [options] plainText: cada linha vira só o texto, numa linha (para .srt)
+ * @param {{plainText?: boolean, stacked?: boolean}} [options] plainText: cada linha vira só o texto, numa linha
+ *   (para .srt). stacked: o documento perdeu as posições (um .ytt depois do editor do YouTube, ver
+ *   src/youtubeEditor.js) e o player empilha as falas simultâneas; aí ele é tratado como um .srt (cada fala na sua
+ *   trilha, falas simultâneas continuam juntas na tela), mas cada linha guarda a formatação de um dos quadros.
  */
-export function fixMassiveDuplication(doc, { plainText = false } = {}) {
+export function fixMassiveDuplication(doc, { plainText = false, stacked = false } = {}) {
   if (isPlainDocument(doc)) return fixPlainDuplication(doc);
+  if (stacked) return fixPlainDuplication(doc, { keepFormatting: !plainText });
   const { width, height } = doc.videoDimensions ?? { width: 1280, height: 720 };
 
   // PASSO 1: extrai as frases, com a posição encaixada na grade
@@ -194,7 +198,7 @@ export function fixMassiveDuplication(doc, { plainText = false } = {}) {
  * há menos de 200 ms. As quebras de linha dentro de uma entrada são mantidas, e falas simultâneas continuam
  * como entradas separadas que se sobrepõem (os players mostram as duas).
  */
-function fixPlainDuplication(doc) {
+function fixPlainDuplication(doc, { keepFormatting = false } = {}) {
   const frames = [];
   for (const line of doc.lines) {
     const text = normalizeText(line.text, true);
@@ -220,6 +224,9 @@ function fixPlainDuplication(doc) {
     target.count++;
     if (frame.text.length > target.text.length) {
       target.text = frame.text;
+      target.line = frame.line;
+    } else if (keepFormatting && frame.text === target.text && opacity(frame.line) > opacity(target.line)) {
+      // Num fade o primeiro quadro é quase transparente: guarda a formatação do quadro mais visível.
       target.line = frame.line;
     }
   }
@@ -249,6 +256,11 @@ function fixPlainDuplication(doc) {
     const line = r.line.clone();
     line.start = r.start;
     line.end = r.end;
+    if (keepFormatting) {
+      for (const s of line.sections) s.startOffset = 0;
+      trimLine(line);
+      return line;
+    }
     line.sections = [line.sections[0]];
     line.sections[0].text = r.text.replace(/\n/g, '\r\n');
     return line;

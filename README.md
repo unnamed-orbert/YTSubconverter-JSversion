@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.9.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.9.1**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding

@@ -12,6 +12,7 @@ import { recoverTags } from '../src/recover/recoverTags.js';
 import { remakeYtt } from '../src/compare/remake.js';
 import { ComparePanel } from './comparePanel.js';
 import { checkCompatibility } from '../src/compat.js';
+import { isVideoFile } from './videoFile.js';
 
 initI18n(document.getElementById('lang'));
 initTheme(document.getElementById('theme'));
@@ -292,9 +293,24 @@ async function showCompat(entry, ytt, stale) {
   }
 }
 
+/**
+ * Arquivos soltos ou escolhidos: vídeos (reconhecidos pelo conteúdo) vão para o fundo do preview; o resto é legenda.
+ * @param {File[]} files
+ */
 async function handleFiles(files) {
+  const subtitles = [];
+  let video = null;
   for (const file of files) {
-    await processEntry(addEntry(file), { open: files.length === 1 });
+    if (await isVideoFile(file).catch(() => false)) video = file;
+    else subtitles.push(file);
+  }
+  if (video) {
+    preview.setVideo(video);
+    // Sem legenda ainda: o preview abre só com o vídeo, e a próxima legenda aparece por cima dele.
+    if (!subtitles.length) preview.openForVideo(video.name);
+  }
+  for (const file of subtitles) {
+    await processEntry(addEntry(file), { open: subtitles.length === 1 });
   }
 }
 
@@ -465,16 +481,25 @@ input.addEventListener('change', () => {
 drop.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
 });
-for (const t of ['dragenter', 'dragover']) {
-  drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); });
+// Soltar arquivos em qualquer lugar da página funciona (na área de upload, no preview ou fora deles): vídeos vão
+// para o preview e legendas são convertidas. Também evita que o navegador abra o arquivo no lugar da página.
+// A área sob o mouse (upload ou preview) fica destacada.
+const dropZones = [drop, preview.root];
+function markDropZone(target) {
+  for (const zone of dropZones) zone.classList.toggle('over', Boolean(target) && zone.contains(target));
 }
-for (const t of ['dragleave', 'drop']) {
-  drop.addEventListener(t, () => drop.classList.remove('over'));
-}
-drop.addEventListener('drop', (e) => {
+const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+window.addEventListener('dragover', (e) => {
   e.preventDefault();
-  handleFiles([...e.dataTransfer.files]);
+  if (hasFiles(e)) markDropZone(e.target);
 });
-// Evita que soltar fora da área abra o arquivo no navegador.
-window.addEventListener('dragover', (e) => e.preventDefault());
-window.addEventListener('drop', (e) => e.preventDefault());
+window.addEventListener('dragleave', (e) => {
+  // Saiu da janela (relatedTarget nulo): tira o destaque.
+  if (!e.relatedTarget) markDropZone(null);
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  markDropZone(null);
+  const files = [...(e.dataTransfer?.files ?? [])];
+  if (files.length) handleFiles(files);
+});

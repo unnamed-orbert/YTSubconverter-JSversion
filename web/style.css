@@ -87,8 +87,14 @@ button:hover { border-color: var(--accent); }
 .controls .play { min-width: 84px; }
 .controls .seek { flex: 1; min-width: 0; accent-color: var(--accent); }
 .controls .time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .875rem; white-space: nowrap; }
-.video-pick { display: block; margin-top: 12px; color: var(--muted); font-size: .9rem; }
-.video-pick input { display: block; margin-top: 4px; max-width: 100%; }
+.video-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 12px; padding: 14px 16px;
+  border: 2px dashed var(--line); border-radius: 10px; background: var(--card); cursor: pointer; text-align: center;
+  color: var(--muted); font-size: .9rem; transition: border-color .15s; overflow-wrap: anywhere; }
+.video-pick-big { font-weight: 600; color: var(--fg); }
+.video-pick:hover, .video-pick:focus, .preview.over .video-pick { border-color: var(--accent); outline: none; }
+.preview.over .stage { outline: 3px dashed var(--accent); outline-offset: 2px; }
+.stage .no-subs { position: absolute; left: 0; right: 0; bottom: 8%; margin: 0; text-align: center; color: #fff;
+  text-shadow: 0 0 4px #000; pointer-events: none; }
 .preview .note { color: var(--muted); font-size: .8rem; margin: 12px 0 0; }
 
 /* Tela cheia: a legenda continua por cima do vídeo e escala com a tela (o tamanho do texto segue a altura da área). */

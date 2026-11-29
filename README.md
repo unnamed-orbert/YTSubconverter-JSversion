@@ -128,11 +128,20 @@ the debug area). What weighs most is the same text repeated at the same instant 
 - *No `\fs` animation* (`--sem-animacao-fs`, a checkbox): animated `\fs`/`\fscx`/`\fscy` change the `sz` of every
   frame, and each size is a new pen. In a run of frames with the same text at the same place, each letter keeps the
   size it has for the longest time (in a continuous growth, the final one); identical frames are then merged.
+- *No shake* (`--sem-tremor`, a checkbox): the same text in consecutive frames whose position goes back and forth
+  (at least two direction changes, within 5% of the screen) stays still at the median position. A `\move` doesn't change.
+- *No fast color animation* (`--sem-animacao-cor`, a checkbox): in a run of frames with the same text at the same
+  place, each letter state lasting less than 250 ms becomes the previous stable state (or the next one); a letter that
+  never stops changing keeps the state that lasts longest. Rainbow cycling, `\ytchroma` colors and short color `\t`
+  stop; `\k` karaoke still switches at the same moment.
+- *Animation frames kept* (`--quadros=N`, a number on the page): the same text in consecutive short frames (< 150 ms)
+  keeps about N% of the frames, evenly spread; each removed frame is covered by the previous one. A fine-tuning knob.
 
 With either option on, the rate calculator also shows the rate without them. On a real 3:07 song with effects
 (4 shadow types, `\ytchroma`, word-by-word `\alpha` reveal) the compressed json3 went from 184 KB (8023 bits/s) to
 106 KB with 2 layers, 65 KB with 1 layer, 124 KB without the `\alpha` wave and 46 KB with 1 layer and no wave
-(1992 bits/s); adding no `\fs` animation, 32 KB (1412 bits/s). The code is in `src/formats/yttReduce.js`.
+(1992 bits/s); adding no `\fs` animation, 32 KB (1412 bits/s); adding no shake and 70% of the
+animation frames, ~1250 bits/s; adding no fast color animation, ~650 bits/s. The code is in `src/formats/yttReduce.js`.
 
 **Simulate YouTube's current player** (checkbox under the preview, experimental): the preview reads the `.ytt` as
 written (padding included, `YttDocument.parse(text, { raw: true })`) and lays it out with the current captions.js

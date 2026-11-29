@@ -103,3 +103,45 @@ test('noFontSizeAnimation: sem \\fs animado nada muda', async () => {
   const events = 'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\fad(300,300)}Texto\n';
   assert.equal(await ytt(events, { noFontSizeAnimation: true }), await ytt(events));
 });
+
+/** Quadros de 100 ms de "Texto" a partir de 1 s, com o trecho de tags de cada quadro. */
+function frames(tags) {
+  const ms = (t) => `0:00:0${Math.floor(t / 1000)}.${String(Math.floor((t % 1000) / 10)).padStart(2, '0')}`;
+  return tags.map((tag, i) => `Dialogue: 0,${ms(1000 + i * 100)},${ms(1100 + i * 100)},N,,0,0,0,,{${tag}}Texto`).join('\n') + '\n';
+}
+
+test('noShake: posição que vai e volta fica parada', async () => {
+  const xs = [960, 975, 950, 970, 955, 965, 960, 972];
+  const events = frames(xs.map((x) => `\\pos(${x},1000)`));
+  assert.equal(paragraphs(await ytt(events)).length, xs.length);
+  assert.equal(paragraphs(await ytt(events, { noShake: true })).length, 1);
+});
+
+test('noShake: \\move (sempre para o mesmo lado) não muda', async () => {
+  const events = frames([960, 965, 970, 975, 980, 985].map((x) => `\\pos(${x},1000)`));
+  assert.equal(await ytt(events, { noShake: true }), await ytt(events));
+});
+
+test('noColorAnimation: cor que troca a cada quadro fica numa só', async () => {
+  const colors = ['&H0000FF&', '&H00FF00&', '&HFF0000&'];
+  const events = frames(Array.from({ length: 9 }, (_, i) => `\\c${colors[i % 3]}`));
+  assert.equal(paragraphs(await ytt(events)).length, 9);
+  assert.equal(paragraphs(await ytt(events, { noColorAnimation: true })).length, 1);
+});
+
+test('noColorAnimation: karaokê \\k continua trocando na mesma hora', async () => {
+  const events = 'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\k50}Um {\\k50}dois {\\k50}três\n';
+  assert.equal(await ytt(events, { noColorAnimation: true }), await ytt(events));
+});
+
+test('framePercent: 50% junta metade dos quadros curtos, no mesmo ritmo', async () => {
+  const colors = ['&H0000FF&', '&H00FF00&'];
+  const events = frames(Array.from({ length: 10 }, (_, i) => `\\c${colors[i % 2]}`));
+  const before = paragraphs(await ytt(events));
+  const after = paragraphs(await ytt(events, { framePercent: 50 }));
+  assert.equal(before.length, 10);
+  assert.ok(after.length >= 5 && after.length <= 7, `${after.length} quadros`);
+  // começa e termina na mesma hora
+  assert.equal(after[0].t, before[0].t);
+  assert.equal(after.at(-1).t + after.at(-1).d, before.at(-1).t + before.at(-1).d);
+});

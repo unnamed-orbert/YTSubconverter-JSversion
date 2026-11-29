@@ -88,6 +88,14 @@
       <input type="checkbox" id="noColorAnim"> <span data-i18n="noColorAnimLabel">Sem animação rápida de cor (arco-íris, cores do \ytchroma, \t de cor; o karaokê troca direto) (experimental)</span>
     </label>
 
+    <label class="check" data-i18n-title="noChromaTitle">
+      <input type="checkbox" id="noChroma"> <span data-i18n="noChromaLabel">Sem \ytchroma (tira as cópias coloridas do efeito) (experimental)</span>
+    </label>
+
+    <label class="check" data-i18n-title="staticLinesTitle">
+      <input type="checkbox" id="staticLines"> <span data-i18n="staticLinesLabel">Legenda estática (cada fala num quadro só, no estado final; sem karaokê nem animação) (experimental)</span>
+    </label>
+
     <label class="check" data-i18n-title="framePercentTitle">
       <span data-i18n="framePercentLabel">Quadros das animações mantidos (experimental):</span>
       <input type="number" id="framePercent" value="100" min="10" max="100" step="5"><span>%</span>
@@ -132,6 +140,14 @@
     </label>
     <label class="check yt-layout-toggle" data-i18n-title="ytLayoutTitle">
       <input type="checkbox" class="yt-layout-check"> <span data-i18n="ytLayoutToggle">Simular o player atual do YouTube (experimental)</span>
+    </label>
+    <label class="check phone-toggle" data-i18n-title="phoneTitle">
+      <span data-i18n="phoneLabel">Testar como usuário de smartphone (experimental):</span>
+      <select class="phone-mode">
+        <option value="" data-i18n="phoneOff">desligado</option>
+        <option value="android">Android</option>
+        <option value="ios">iPhone (iOS)</option>
+      </select>
     </label>
     <fieldset class="srt-clean">
       <legend data-i18n="cleanHeading">Simular o editor de legendas do YouTube</legend>

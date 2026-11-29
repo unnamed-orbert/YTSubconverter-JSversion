@@ -373,6 +373,50 @@ export function removeColorAnimation(lines, opts) {
   return rewriteChains(lines, opts, snapColorFlicker);
 }
 
+/**
+ * Sem \\ytchroma: tira as cópias coloridas do efeito, reconhecidas pelo jeito que o conversor as escreve: sem sombra,
+ * semitransparentes (abaixo de 50%) e numa cor primária (vermelho, verde ou azul puros). Se a fala só existe como
+ * essas cópias (um "(Hey!)" que é todo chroma), ela some junto.
+ */
+export function removeChromaCopies(lines) {
+  const isChroma = (line) => {
+    const visible = line.sections.filter((s) => s.text.replace(/[\s\u200b\u2060]/g, '') !== '');
+    return visible.length > 0 && visible.every((s) => {
+      const c = s.foreColor;
+      if (s.shadowColors.size > 0 || c.a === 0 || c.a >= 128) return false;
+      const channels = [c.r, c.g, c.b].sort((a, b) => b - a);
+      return channels[0] >= 200 && channels[1] <= 60;
+    });
+  };
+  const out = lines.filter((l) => !isChroma(l));
+  return out.length === lines.length ? lines : out;
+}
+
+/**
+ * Legenda estática: em cada sequência de quadros do mesmo texto no mesmo lugar, cada letra fica com o último estado
+ * em que aparece (o fim do karaokê, da revelação palavra por palavra, de qualquer animação de cor/tamanho), e a fala
+ * vira um quadro só, do começo ao fim. É o corte mais forte: sobra só a legenda "parada".
+ */
+export function makeStatic(lines, opts) {
+  return rewriteChains(lines, opts, snapToFinalState);
+}
+
+function snapToFinalState({ chain, frames, result, n }) {
+  let changed = false;
+  for (let c = 0; c < n; c++) {
+    let target = frames[chain.length - 1][c];
+    for (let i = chain.length - 1; i >= 0; i--) {
+      if (frames[i][c].foreColor.a > 0) { target = frames[i][c]; break; }
+    }
+    for (let i = 0; i < chain.length; i++) {
+      if (result[i][c] === target) continue;
+      result[i][c] = target;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function snapColorFlicker({ chain, frames, result, n, sectionKey }) {
   const keys = frames.map((f) => f.map((s) => sectionKey(s)));
   let changed = false;

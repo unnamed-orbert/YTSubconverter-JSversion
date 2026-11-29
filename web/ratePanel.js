@@ -2,7 +2,7 @@
 // com o limite do navegador (README do YTSubConverter, "Limitations"), e os trechos que mais pesam (src/rate.js).
 
 import { t, getLanguage } from './i18n.js';
-import { BROWSER_LIMIT_BITS_PER_SECOND, gzipSize, measureSubtitleRate, rateVerdict } from '../src/rate.js';
+import { BROWSER_LIMIT_BITS_PER_SECOND, TV_ESTIMATE_BITS_PER_SECOND, gzipSize, measureSubtitleRate, rateVerdict } from '../src/rate.js';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -139,6 +139,13 @@ export class RatePanel {
       bps: num(v.bitsPerSecond), limit: num(BROWSER_LIMIT_BITS_PER_SECOND), pct: num(v.ratio * 100),
     })), ' ', t(v.status === 'over' ? 'rateOver' : v.status === 'near' ? 'rateNear' : 'rateOk'));
     out.push(verdict);
+    // TV: estimativa, não documentada
+    const tv = rateVerdict(compressed, ms, TV_ESTIMATE_BITS_PER_SECOND);
+    const tvLine = el('p', `rate-verdict rate-${tv.status}`);
+    tvLine.append(el('strong', null, t('rateTv', {
+      bps: num(tv.bitsPerSecond), limit: num(TV_ESTIMATE_BITS_PER_SECOND), pct: num(tv.ratio * 100),
+    })), ' ', t(tv.status === 'over' ? 'rateTvOver' : tv.status === 'near' ? 'rateNear' : 'rateOk'));
+    out.push(tvLine);
     out.push(el('p', null, t('rateFits', { min: formatTime(v.minDurationMs), max: size(v.maxCompressedBytes) })));
     const base = this.preview.baseline && this.measured.baselineFor === this.preview.baseline ? this.measured.baseline : null;
     if (base?.pending) out.push(el('p', 'hint', t('rateBaselineComputing')));

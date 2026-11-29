@@ -134,6 +134,10 @@ the debug area). What weighs most is the same text repeated at the same instant 
   place, each letter state lasting less than 250 ms becomes the previous stable state (or the next one); a letter that
   never stops changing keeps the state that lasts longest. Rainbow cycling, `\ytchroma` colors and short color `\t`
   stop; `\k` karaoke still switches at the same moment.
+- *No `\ytchroma`* (`--sem-chroma`, a checkbox): removes the colored copies of the effect (no outline,
+  semi-transparent, pure red/green/blue). A line that only exists as those copies disappears too.
+- *Static subtitle* (`--estatica`, a checkbox): the same text at the same place becomes a single frame with each
+  letter in the last state it shows (no karaoke, reveal or color/size animation). The strongest cut.
 - *Animation frames kept* (`--quadros=N`, a number on the page): the same text in consecutive short frames (< 150 ms)
   keeps about N% of the frames, evenly spread; each removed frame is covered by the previous one. A fine-tuning knob.
 
@@ -142,6 +146,13 @@ With either option on, the rate calculator also shows the rate without them. On 
 106 KB with 2 layers, 65 KB with 1 layer, 124 KB without the `\alpha` wave and 46 KB with 1 layer and no wave
 (1992 bits/s); adding no `\fs` animation, 32 KB (1412 bits/s); adding no shake and 70% of the
 animation frames, ~1250 bits/s; adding no fast color animation, ~650 bits/s. The code is in `src/formats/yttReduce.js`.
+
+**Test as a smartphone user** (select under the preview: Android / iPhone, experimental): draws the subtitles with
+the mobile limitations the original README documents: the background is always a black rectangle (background color
+and transparency are ignored); on Android text transparency is ignored, the font size is always the same and dark
+text shows its bright copy; on iOS dark text stays black on black; ruby becomes text in parentheses; sub/superscript
+and vertical text are PC only. The rate calculator also shows a TV line against 256 bits/s, an undocumented estimate
+from tests (YouTube documents no number for TV or mobile).
 
 **Simulate YouTube's current player** (checkbox under the preview, experimental): the preview reads the `.ytt` as
 written (padding included, `YttDocument.parse(text, { raw: true })`) and lays it out with the current captions.js

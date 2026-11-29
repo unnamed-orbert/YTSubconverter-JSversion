@@ -68,7 +68,8 @@ export function looksMassivelyDuplicated(doc) {
  */
 export function fixMassiveDuplication(doc, { plainText = false, stacked = false } = {}) {
   if (isPlainDocument(doc)) return fixPlainDuplication(doc);
-  if (stacked) return fixPlainDuplication(doc, { keepFormatting: !plainText });
+  // TTML: as falas simultâneas ficam empilhadas na região, como no .ytt depois do editor do YouTube.
+  if (stacked || doc.stackedLines) return fixPlainDuplication(doc, { keepFormatting: !plainText });
   const { width, height } = doc.videoDimensions ?? { width: 1280, height: 720 };
 
   // PASSO 1: extrai as frases, com a posição encaixada na grade

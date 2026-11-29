@@ -34,6 +34,7 @@ h1 { font-size: 1.6rem; margin: 0 0 8px; }
   padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .srt-clean legend { padding: 0 6px; font-weight: 600; }
 .srt-clean .check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.srt-clean .upload-sim { flex-basis: 100%; }
 .srt-clean .warn { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .9rem; }
 select { font: inherit; padding: 4px 8px; margin-left: 6px; border-radius: 6px;
   border: 1px solid var(--line); background: var(--card); color: var(--fg); }

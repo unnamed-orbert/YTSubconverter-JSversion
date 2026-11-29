@@ -38,10 +38,11 @@ export function getInputFormat(fileName, content) {
 export async function loadDocument(fileName, content, options = {}) {
   const format = getInputFormat(fileName, content);
   switch (format) {
+    // youtubeUpload: lê o .srt/.sbv como o servidor do YouTube lê um arquivo enviado (ver SrtDocument.parse)
     case InputFormat.Srt:
-      return SrtDocument.parse(content);
+      return SrtDocument.parse(content, { youtube: !!options.youtubeUpload });
     case InputFormat.Sbv:
-      return SbvDocument.parse(content);
+      return SbvDocument.parse(content, { youtube: !!options.youtubeUpload });
     case InputFormat.Ytt:
       return YttDocument.parse(content);
     case InputFormat.Json3:

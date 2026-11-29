@@ -102,19 +102,41 @@ function applyHtmlTags(line) {
   if (!sections.length) base.text = '';
 }
 
-function addLine(doc, line) {
+// Qualquer tag no estilo HTML que não seja <b>, <i>, <u> ou <font> (ex.: <ws>, <wp>, <span>).
+const ANY_TAG_REGEX = /<\/?[a-z][^<>]*>/gi;
+
+/** Diz se o texto tem alguma tag HTML que não é <b>, <i>, <u> ou <font>. */
+function hasUnknownTags(text) {
+  return (text.match(ANY_TAG_REGEX) ?? []).some((tag) => !new RegExp(TAG_REGEX.source, 'i').test(tag));
+}
+
+/**
+ * @param {{youtube?: boolean}} [options] youtube: lê como o servidor do YouTube lê um .srt/.sbv enviado
+ *   (ver SrtDocument.parse)
+ */
+function addLine(doc, line, { youtube = false } = {}) {
   if (line == null || line.sections.length === 0) return;
   line.sections[0].text = line.sections[0].text.trimEnd();
-  applyHtmlTags(line);
+  // O YouTube só entende <b>, <i>, <u> e <font color> numa entrada "limpa": se a entrada tem outra tag
+  // (<ws>, <wp>…), tudo fica como texto, inclusive o <b>. As tags do .ass ({\an8}…) ficam sempre como texto.
+  if (!(youtube && hasUnknownTags(line.sections[0].text))) applyHtmlTags(line);
   doc.lines.push(line);
 }
 
 const pad = (n, len = 2) => String(n).padStart(len, '0');
 
 export class SrtDocument extends SubtitleDocument {
-  /** @param {string | Uint8Array} content */
-  static parse(content) {
+  /**
+   * @param {string | Uint8Array} content
+   * @param {{youtube?: boolean}} [options] youtube: simula o que o servidor do YouTube faz com o .srt enviado
+   *   (extensão do port, deduzida do .json3 que o YouTube devolveu para um .srt de teste do Carlos):
+   *   - uma linha de tempo com algo depois dos tempos (ex.: "X1:100 X2:200 Y1:300 Y2:400") invalida a entrada toda;
+   *   - <b>/<i>/<u>/<font> só viram formatação se a entrada não tiver outras tags (<ws>, <wp>…);
+   *   - tags do .ass ({\an8}, {\pos}…) nunca são entendidas e ficam no texto.
+   */
+  static parse(content, { youtube = false } = {}) {
     const doc = new SrtDocument();
+    const opts = { youtube };
     let subLine = null;
     let lineNumber = null;
     for (const fileLine of readLines(decodeText(content))) {
@@ -124,10 +146,13 @@ export class SrtDocument extends SubtitleDocument {
         continue;
       }
 
-      const times = lineNumber != null ? parseTimestampPair(fileLine, /^(\d+):(\d+):(\d+)[.,](\d+) --> (\d+):(\d+):(\d+)[.,](\d+)/) : null;
+      const timesRegex = /^(\d+):(\d+):(\d+)[.,](\d+) --> (\d+):(\d+):(\d+)[.,](\d+)/;
+      const times = lineNumber != null ? parseTimestampPair(fileLine, timesRegex) : null;
       if (times) {
-        addLine(doc, subLine);
-        subLine = new Line(times.start, times.end);
+        addLine(doc, subLine, opts);
+        // No YouTube a entrada com algo depois dos tempos é descartada (o texto dela também).
+        const dropped = youtube && fileLine.replace(timesRegex, '').trim() !== '';
+        subLine = dropped ? null : new Line(times.start, times.end);
         lineNumber = null;
         continue;
       }
@@ -136,7 +161,7 @@ export class SrtDocument extends SubtitleDocument {
       lineNumber = null;
       appendToLine(subLine, fileLine);
     }
-    addLine(doc, subLine);
+    addLine(doc, subLine, opts);
     return doc;
   }
 
@@ -152,20 +177,26 @@ export class SrtDocument extends SubtitleDocument {
 }
 
 export class SbvDocument extends SubtitleDocument {
-  /** @param {string | Uint8Array} content */
-  static parse(content) {
+  /**
+   * @param {string | Uint8Array} content
+   * @param {{youtube?: boolean}} [options] youtube: como em SrtDocument.parse
+   */
+  static parse(content, { youtube = false } = {}) {
     const doc = new SbvDocument();
+    const opts = { youtube };
     let subLine = null;
     for (const fileLine of readLines(decodeText(content))) {
-      const times = parseTimestampPair(fileLine, /^(\d+):(\d+):(\d+)[.,](\d+),(\d+):(\d+):(\d+)[.,](\d+)/);
+      const timesRegex = /^(\d+):(\d+):(\d+)[.,](\d+),(\d+):(\d+):(\d+)[.,](\d+)/;
+      const times = parseTimestampPair(fileLine, timesRegex);
       if (times) {
-        addLine(doc, subLine);
-        subLine = new Line(times.start, times.end);
+        addLine(doc, subLine, opts);
+        const dropped = youtube && fileLine.replace(timesRegex, '').trim() !== '';
+        subLine = dropped ? null : new Line(times.start, times.end);
       } else {
         appendToLine(subLine, fileLine);
       }
     }
-    addLine(doc, subLine);
+    addLine(doc, subLine, opts);
     return doc;
   }
 }

@@ -36,6 +36,7 @@ const cleanPositions = document.getElementById('cleanPositions');
 const cleanWindow = document.getElementById('cleanWindow');
 const cleanStyles = document.getElementById('cleanStyles');
 const cleanAll = document.getElementById('cleanAll');
+const simulateUpload = document.getElementById('simulateUpload');
 const results = document.getElementById('results');
 const preview = new YttPreview(document.getElementById('preview'));
 const compare = new ComparePanel(document.getElementById('compare'));
@@ -85,7 +86,12 @@ async function convertFile(file, targetExt) {
   const download = { name, blob: new Blob([text], { type: 'text/plain;charset=utf-8' }) };
 
   let ytt;
-  if (YTT_EXTENSIONS.includes(targetExt)) ytt = text;
+  // "Simular o envio ao YouTube": o preview mostra o .srt/.sbv como o servidor do YouTube o lê (tags do .ass no
+  // texto, entradas descartadas); o arquivo baixado não muda.
+  if (plainInput && simulateUpload.checked) {
+    const sim = await load(file.name, content, dedup, false, { youtubeUpload: true });
+    ytt = convertDocument(sim, '.ytt', options).save();
+  } else if (YTT_EXTENSIONS.includes(targetExt)) ytt = text;
   else if (isYtt && !dedup) ytt = content;
   // save() altera o documento, então o .ytt do preview sai de uma leitura nova.
   // Com a correção, o preview mostra as frases já juntas, mas com as cores e posições.
@@ -94,8 +100,8 @@ async function convertFile(file, targetExt) {
 }
 
 /** Lê o arquivo e, se pedido e a entrada for .ytt/.json3 ou um .srt com duplicação massiva, junta as cópias quadro a quadro. */
-async function load(fileName, content, dedup, plainText) {
-  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked });
+async function load(fileName, content, dedup, plainText, extra = {}) {
+  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked, ...extra });
   if (dedup && canFixMassiveDuplication(doc)) fixMassiveDuplication(doc, { plainText });
   return doc;
 }
@@ -226,7 +232,7 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication, simulateUpload]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }

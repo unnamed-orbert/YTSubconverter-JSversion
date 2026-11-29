@@ -13,9 +13,11 @@ import { remakeYtt } from '../src/compare/remake.js';
 import { ComparePanel } from './comparePanel.js';
 import { checkCompatibility } from '../src/compat.js';
 import { isVideoFile } from './videoFile.js';
+import { initOptionGroups } from './optionGroups.js';
 
 initI18n(document.getElementById('lang'));
 initTheme(document.getElementById('theme'));
+initOptionGroups();
 
 /** Erro com mensagem traduzível (chave em i18n.js). */
 class PageError extends Error {

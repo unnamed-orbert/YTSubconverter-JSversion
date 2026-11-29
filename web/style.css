@@ -26,10 +26,26 @@ h1 { font-size: 1.6rem; margin: 0 0 8px; }
   text-align: center; color: var(--muted); transition: border-color .15s, background .15s; }
 .drop .big { font-size: 1.25rem; font-weight: 600; color: var(--fg); }
 .drop:hover, .drop:focus, .drop.over { border-color: var(--accent); outline: none; }
-.options { margin: 16px 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
-.options .check { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; }
-.options .check input[type=number] { width: 4em; font: inherit; padding: 2px 4px; }
+.options { margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+.options .opt-format { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.options .opt-format label { font-weight: 600; }
+/* Grupos recolhíveis: cada opção numa linha; a caixa fica pendurada à esquerda e o texto quebra alinhado. */
+.opt-group { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 14px; }
+.opt-group > summary { cursor: pointer; padding: 10px 0; font-weight: 600; list-style-position: inside; }
+.opt-group[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.opt-group.experimental > summary { color: var(--warn); }
+.opt-group .group-count { font-weight: 400; font-size: .85rem; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 6px;
+  display: inline-block; white-space: nowrap; }
+.opt-group .group-count[hidden] { display: none; }
+.opt-group[open] { padding-bottom: 8px; }
+.options .check { display: block; padding: 5px 0 5px 1.7em; line-height: 1.45; cursor: pointer; }
+.options .check > input[type=checkbox]:first-child { margin: 0 .37em 0 -1.7em; width: 1.05em; height: 1.05em;
+  vertical-align: -.15em; }
+.options .check input[type=number] { width: 4.5em; font: inherit; padding: 2px 4px; margin: 0 4px; }
+.options .check select { margin: 0 0 0 4px; }
 .options .check.disabled { opacity: .5; cursor: default; }
+.options #refresh { align-self: flex-start; }
 .srt-clean { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 12px 0;
   padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .srt-clean legend { padding: 0 6px; font-weight: 600; }

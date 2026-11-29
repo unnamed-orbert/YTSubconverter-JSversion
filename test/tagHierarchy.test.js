@@ -115,3 +115,21 @@ test('no fade só o contorno vai para a cor do texto; a sombra deslocada não vi
   // Contorno: "ec" clareando na direção do texto branco
   assert.ok(glow.some((p) => /ec="#(?!000000)[0-9A-F]{6}"/.test(p)));
 });
+
+test('várias sombras: o contorno só escurece quando o texto de cada cópia já cobre (sem piscar no fade)', async () => {
+  // Com 2 tipos de sombra o texto é desenhado 2 vezes, cada uma mais transparente. O contorno com "ec" é opaco e fica
+  // por baixo: se ele já estiver escuro enquanto o texto da cópia ainda é transparente, as letras escurecem por um
+  // quadro antes de ficarem opacas (piscada no fim de cada fade, bem visível com mais fps).
+  const doc = await loadDocument('x.ass', STYLES + 'Dialogue: 0,0:00:05.00,0:00:08.00,YTGlowSoftShadow,,0,0,0,,{\\fad(1000,0)}Brilho\n', { tagHierarchy: true, animationFps: 60 });
+  const all = pens(convertDocument(doc, '.ytt', { tagHierarchy: true }).save());
+  const glows = all.filter((p) => /et="3"/.test(p) && fo(p) < 250 && mixOf(p));
+  assert.ok(glows.length > 3);
+  for (const p of glows) {
+    const copy = fo(p) / 255;
+    const ec = mixOf(p);
+    const luma = parseInt(ec.slice(0, 2), 16);
+    // Contorno vai do branco do texto (#FE) ao preto; com a cópia abaixo de 40% ele ainda é a cor do texto.
+    if (copy < 0.4) assert.equal(luma, 0xfe, p);
+    else assert.ok(luma >= 0xfe * (1 - (copy - 0.4) / 0.6) - 2, p);
+  }
+});

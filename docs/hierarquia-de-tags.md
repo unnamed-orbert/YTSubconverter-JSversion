@@ -107,3 +107,11 @@ testes golden continuarem iguais ao C#). Na página é a caixa "Hierarquia de ta
 
 - `\t(\1a)` sozinho (sem `\3a`/`\4a`) continua só no texto, como no .ass: no Aegisub a sombra também fica.
 - `\ytReset`/`\breakout` e o karaokê com gradiente (notas GradientKCEffect) são ideias para depois.
+
+### Contorno e cópias no fade (sem piscar)
+
+Com vários tipos de sombra o texto é desenhado uma vez por tipo, e cada cópia fica com só uma fração da opacidade
+(1 - (1 - a)^(1/N)). O contorno com "ec" é opaco e fica por baixo do texto: se ele já estiver perto da cor escura
+enquanto o texto de cada cópia ainda é transparente, ele aparece através das letras e elas escurecem por um quadro
+antes de ficarem opacas. Com mais fps (opção "Mais fluidez") isso virava uma piscada no fim de cada fade. Por isso a
+cor do contorno é calculada pela opacidade do texto em cada cópia: abaixo do corte (40%) ele fica na cor do texto.

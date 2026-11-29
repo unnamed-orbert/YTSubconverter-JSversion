@@ -30,15 +30,18 @@ const DEDUP_FLAG = '--corrigir-duplicacao';
 const KEEP_DUP_FLAG = '--manter-duplicacao';
 const forceDedup = args.includes(DEDUP_FLAG);
 const keepDuplication = args.includes(KEEP_DUP_FLAG);
+// --interpretar-tags: .srt/.sbv com tags do .ass/.ytt no texto vira um .ass e é lido como tal (src/srtTags.js)
+const TAGS_FLAG = '--interpretar-tags';
+const srtTags = args.includes(TAGS_FLAG);
 // --recuperar-tags: .ytt/.json3 -> .ass tentando reconstruir as tags originais (src/recover/recoverTags.js)
 const RECOVER_FLAG = '--recuperar-tags';
 const recover = args.includes(RECOVER_FLAG);
 // --raio-captura=40: raio (px) em que as cópias do \ytchroma são capturadas e ligadas à linha principal
 const radiusArg = args.find((a) => a.startsWith('--raio-captura='));
 const captureRadius = radiusArg ? Number(radiusArg.split('=')[1]) : undefined;
-const [input, outputArg] = args.filter((a) => a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg);
+const [input, outputArg] = args.filter((a) => a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== TAGS_FLAG);
 if (!input || input === '-h' || input === '--help') {
-  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--manter-duplicacao | --corrigir-duplicacao] [--recuperar-tags [--raio-captura=40]]');
+  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3)> [saida.(ytt|srv3|srt|ass)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
   process.exit(input ? 0 : 1);
 }
 
@@ -63,7 +66,7 @@ const defaultExt = recover ? '.recuperado.ass' : isYttLike ? '.srt' : '.ytt';
 const output = outputArg ?? (base + defaultExt === input ? `${base}.convertido${defaultExt}` : base + defaultExt);
 
 try {
-  const doc = await loadDocument(input, content, { tagHierarchy });
+  const doc = await loadDocument(input, content, { tagHierarchy, srtTags });
   if (recover) {
     if (extname(output).toLowerCase() !== '.ass') throw new Error('--recuperar-tags gera .ass: use uma saída .ass.');
     const result = recoverTags({ lines: doc.lines, videoDimensions: doc.videoDimensions }, { captureRadius });
@@ -92,6 +95,14 @@ try {
   // Num .srt/.sbv com duplicação massiva a correção vale para qualquer saída (as repetições não são animação).
   const plainInput = inputFormat === InputFormat.Srt || inputFormat === InputFormat.Sbv;
   if ((forceDedup || ((toSrt || plainInput) && !keepDuplication)) && canFixMassiveDuplication(doc)) fixMassiveDuplication(doc, { plainText: toSrt });
+  const plain = inputFormat === InputFormat.Srt || inputFormat === InputFormat.Sbv;
+  if (srtTags && plain && outputExt === '.ass') {
+    // Grava o .ass montado direto, com os estilos wp2, ws1… (o escritor .ass trocaria pelos estilos YT*).
+    const { srtTagsToAss } = await import('../src/srtTags.js');
+    writeFileSync(output, '\uFEFF' + srtTagsToAss(content, inputFormat), 'utf8');
+    console.log(`${input} -> ${output}`);
+    process.exit(0);
+  }
   const result = convertDocument(doc, outputExt, { fadeShadowCutoff, tagHierarchy, noWrapPadding, fitEdges });
   writeFileSync(output, result.save({ bom: true }), 'utf8');
   console.log(`${input} -> ${output}`);

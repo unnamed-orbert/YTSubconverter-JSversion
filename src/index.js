@@ -10,3 +10,4 @@ export { loadDocument, convertDocument, isExtensionSupported, getInputFormat } f
 export { detectFormat, InputFormat } from './detect.js';
 export { fixMassiveDuplication, canFixMassiveDuplication, looksMassivelyDuplicated } from './dedup.js';
 export { simulateYouTubeEditor, hasEditorLoss } from './youtubeEditor.js';
+export { srtTagsToAss, hasSrtTags } from './srtTags.js';

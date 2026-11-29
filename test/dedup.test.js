@@ -65,8 +65,48 @@ test('dedup: .json3 e .ytt dão o mesmo .srt', () => {
   assert.equal(new SrtDocument(fixMassiveDuplication(a)).save(), new SrtDocument(fixMassiveDuplication(b)).save());
 });
 
-test('dedup: só vale para .ytt/.json3', () => {
+test('dedup: um .srt normal (sem repetições) não é mexido', () => {
   assert.equal(canFixMassiveDuplication(SrtDocument.parse('1\n00:00:01,000 --> 00:00:02,000\nOi\n')), false);
+  const entries = Array.from({ length: 20 }, (_, i) => [i * 1000, i * 1000 + 800, `Fala ${i}`]);
+  assert.equal(canFixMassiveDuplication(SrtDocument.parse(srt(entries))), false);
+});
+
+/** Monta um .srt. entries: [início, fim, texto] em ms. */
+function srt(entries) {
+  const t = (ms) => {
+    const p = (n, l = 2) => String(n).padStart(l, '0');
+    return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`;
+  };
+  return entries.map(([a, b, text], i) => `${i + 1}\r\n${t(a)} --> ${t(b)}\r\n${text}\r\n`).join('\r\n');
+}
+
+/** Entradas de 67 ms de start a end, com `copies` cópias de cada (como o .srt do editor do YouTube). */
+function srtFrames(start, end, text, copies = 4) {
+  const out = [];
+  for (let t = start; t < end; t += 67) for (let i = 0; i < copies; i++) out.push([t, Math.min(t + 67, end), text]);
+  return out;
+}
+
+test('dedup .srt: entradas repetidas quadro a quadro viram uma por frase', () => {
+  const doc = SrtDocument.parse(srt([...srtFrames(0, 1000, 'Tão...'), ...srtFrames(1000, 1500, 'Frio'), ...srtFrames(1500, 1800, 'Frio congelando')]));
+  assert.equal(canFixMassiveDuplication(doc), true);
+  fixMassiveDuplication(doc, { plainText: true });
+  assert.deepEqual(lines(doc), [[0, 1000, 'Tão...'], [1000, 1800, 'Frio congelando']]);
+});
+
+test('dedup .srt: falas simultâneas intercaladas (kanji e romaji) ficam as duas', () => {
+  const a = srtFrames(0, 2000, '術式天界', 2);
+  const b = srtFrames(0, 2000, 'Jutsu shiki tenkai', 2);
+  const mixed = a.flatMap((e, i) => [e, b[i]]);
+  const doc = SrtDocument.parse(srt([...mixed, ...srtFrames(2000, 3000, 'Depois')]));
+  fixMassiveDuplication(doc);
+  assert.deepEqual(lines(doc), [[0, 2000, '術式天界'], [0, 2000, 'Jutsu shiki tenkai'], [2000, 3000, 'Depois']]);
+});
+
+test('dedup .srt: mantém a quebra de linha dentro da entrada', () => {
+  const doc = SrtDocument.parse(srt(srtFrames(0, 1000, 'Linha um\r\nlinha dois')));
+  fixMassiveDuplication(doc, { plainText: true });
+  assert.deepEqual(lines(doc), [[0, 1000, 'Linha um\r\nlinha dois']]);
 });
 
 test('dedup: plainText deixa só o texto, numa linha, como a ferramenta YTT → SRT', () => {

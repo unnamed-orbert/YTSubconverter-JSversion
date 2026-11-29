@@ -125,11 +125,14 @@ the debug area). What weighs most is the same text repeated at the same instant 
   letter going through an intermediate opacity (for less than 250 ms) jumps to the nearest stable state, so a fade
   becomes a hard cut in its middle and letter-by-letter/word-by-word reveals still happen at the same moments;
   identical frames are then merged. Color animation, karaoke and movement are kept.
+- *No `\fs` animation* (`--sem-animacao-fs`, a checkbox): animated `\fs`/`\fscx`/`\fscy` change the `sz` of every
+  frame, and each size is a new pen. In a run of frames with the same text at the same place, each letter keeps the
+  size it has for the longest time (in a continuous growth, the final one); identical frames are then merged.
 
 With either option on, the rate calculator also shows the rate without them. On a real 3:07 song with effects
 (4 shadow types, `\ytchroma`, word-by-word `\alpha` reveal) the compressed json3 went from 184 KB (8023 bits/s) to
 106 KB with 2 layers, 65 KB with 1 layer, 124 KB without the `\alpha` wave and 46 KB with 1 layer and no wave
-(1992 bits/s). The code is in `src/formats/yttReduce.js`.
+(1992 bits/s); adding no `\fs` animation, 32 KB (1412 bits/s). The code is in `src/formats/yttReduce.js`.
 
 **Simulate YouTube's current player** (checkbox under the preview, experimental): the preview reads the `.ytt` as
 written (padding included, `YttDocument.parse(text, { raw: true })`) and lays it out with the current captions.js

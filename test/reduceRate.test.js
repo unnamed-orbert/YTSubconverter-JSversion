@@ -86,3 +86,20 @@ test('noAlphaWave: animação só de cor não muda', async () => {
   const events = 'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\t(0,1000,\\c&H0000FF&)}Texto\n';
   assert.equal(await ytt(events, { noAlphaWave: true }), await ytt(events));
 });
+
+test('noFontSizeAnimation: um pulo de tamanho (\\t de \\fs) vira um tamanho só', async () => {
+  const events = 'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\t(0,300,\\fs90)\\t(300,600,\\fs60)}Texto\n';
+  const before = await ytt(events);
+  const after = await ytt(events, { noFontSizeAnimation: true });
+  assert.ok(paragraphs(before).length > 5, `\\fs animado gera um <p> por quadro (${paragraphs(before).length})`);
+  assert.equal(paragraphs(after).length, 1);
+  // fica o tamanho de repouso (o do estilo, que dura mais)
+  const sizes = (text) => [...new Set([...text.matchAll(/<pen [^>]*sz="(\d+)"/g)].map((m) => m[1]))];
+  assert.equal(sizes(after).length, 1);
+  assert.ok(sizes(before).length > 2);
+});
+
+test('noFontSizeAnimation: sem \\fs animado nada muda', async () => {
+  const events = 'Dialogue: 0,0:00:01.00,0:00:03.00,N,,0,0,0,,{\\fad(300,300)}Texto\n';
+  assert.equal(await ytt(events, { noFontSizeAnimation: true }), await ytt(events));
+});

@@ -252,7 +252,11 @@ function showPreview(ytt, name, download, keepTime) {
   // .ytt sem as definições do <head> que o editor perde; o arquivo baixado continua o mesmo.
   const loss = { positions: cleanPositions.checked, windowStyles: cleanWindow.checked, styles: cleanStyles.checked };
   const shown = simulateYouTubeEditor(ytt, loss);
-  preview.show(YttDocument.parse(shown), name, download, { keepTime, raw: () => YttDocument.parse(shown, { raw: true }) });
+  preview.show(YttDocument.parse(shown), name, download, {
+    keepTime, raw: () => YttDocument.parse(shown, { raw: true }),
+    // A calculadora de taxa mede o arquivo que vai para o YouTube, não o que sobra depois do editor.
+    source: ytt,
+  });
 }
 
 // Simulação do editor de legendas do YouTube: só muda o preview, então refaz o preview no mesmo ponto, sem converter.

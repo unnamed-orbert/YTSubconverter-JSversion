@@ -9,6 +9,7 @@
 // da escrita (espaços de preenchimento, cópia invisível para texto escuro no Android, karaokê etc.).
 
 import { decodeText } from '../util/misc.js';
+import { parseXml, XmlNodeType } from '../util/xml.js';
 import { YttDocument } from './ytt.js';
 
 // Nome do campo no json3 -> atributo no srv3
@@ -116,4 +117,58 @@ function escapeText(s) {
 
 function escapeAttr(s) {
   return escapeText(s).replace(/"/g, '&quot;');
+}
+
+// Caminho inverso (srv3 enviado -> json3 servido): o que o YouTube faz ao servir a legenda ao player.
+const SRV3_TO_JSON3 = {
+  pen: invert(PEN_FIELDS),
+  ws: invert(WINDOW_STYLE_FIELDS),
+  wp: invert(WINDOW_POSITION_FIELDS),
+  p: invert(EVENT_FIELDS),
+  s: invert(SEGMENT_FIELDS),
+};
+
+function invert(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([k, v]) => [v, k]));
+}
+
+function toJsonObject(elem, fields) {
+  const obj = {};
+  for (const [attr, key] of Object.entries(fields)) {
+    const v = elem.getAttribute(attr);
+    if (v == null) continue;
+    obj[key] = v.startsWith('#') ? parseInt(v.slice(1), 16) : Number(v);
+  }
+  return obj;
+}
+
+/**
+ * Converte um .ytt (srv3) para o json3 equivalente, como o YouTube serve ao player. É uma aproximação:
+ * o YouTube pode acrescentar campos (ids, eventos só de janela), mas o volume de dados é o mesmo.
+ * @param {string} xmlText
+ * @returns {{wireMagic: string, pens: object[], wsWinStyles: object[], wpWinPositions: object[], events: object[]}}
+ */
+export function srv3ToJson3(xmlText) {
+  const root = parseXml(String(xmlText).replace(/^\uFEFF/, ''));
+  const head = root.children.find((e) => e.name === 'head');
+  const body = root.children.find((e) => e.name === 'body');
+  const json = { wireMagic: 'pb3', pens: [], wsWinStyles: [], wpWinPositions: [], events: [] };
+  const lists = { pen: json.pens, ws: json.wsWinStyles, wp: json.wpWinPositions };
+  for (const e of head?.children ?? []) {
+    const list = lists[e.name];
+    if (!list) continue;
+    const id = Number(e.getAttribute('id'));
+    if (!Number.isInteger(id) || id < 0) continue;
+    while (list.length <= id) list.push({});
+    list[id] = toJsonObject(e, SRV3_TO_JSON3[e.name]);
+  }
+  for (const p of (body?.children ?? []).filter((e) => e.name === 'p')) {
+    const event = { ...toJsonObject(p, SRV3_TO_JSON3.p), segs: [] };
+    for (const node of p.childNodes) {
+      if (node.nodeType === XmlNodeType.Element) event.segs.push({ utf8: node.innerText, ...toJsonObject(node, SRV3_TO_JSON3.s) });
+      else if (node.nodeType !== XmlNodeType.Comment && node.nodeType !== XmlNodeType.ProcessingInstruction) event.segs.push({ utf8: node.value });
+    }
+    json.events.push(event);
+  }
+  return json;
 }

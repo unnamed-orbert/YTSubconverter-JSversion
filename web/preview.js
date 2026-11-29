@@ -398,7 +398,9 @@ export class YttPreview {
    * @param {{keepTime?: boolean}} [opts] keepTime: o mesmo arquivo reconvertido (opção mudada): fica no mesmo ponto,
    *   tocando ou não, e sem rolar a página
    */
-  show(doc, name, download = null, { keepTime = false, raw = null } = {}) {
+  show(doc, name, download = null, { keepTime = false, raw = null, source = null } = {}) {
+    /** Texto do .ytt mostrado (para a calculadora de taxa da área de debug). */
+    this.source = source;
     this.lines = doc.lines.filter((l) => l.end > l.start && l.text.trim() !== '');
     // Simulação do YouTube: as mesmas legendas, mas com os trechos como estão no .ytt (preenchimento incluído).
     // Lido só quando a simulação é ligada (raw é uma função).
@@ -440,6 +442,7 @@ export class YttPreview {
     const videoMs = this.hasVideo && Number.isFinite(this.video.duration) ? this.video.duration * 1000 : 0;
     this.duration = Math.max(subsEnd + 1000, videoMs);
     this.seek.max = String(Math.ceil(this.duration));
+    this.debug?.durationChanged();
     this.render();
   }
 

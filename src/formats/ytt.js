@@ -312,6 +312,9 @@ export class YttDocument extends SubtitleDocument {
    * avoid pure white text (ignored by Android), and normalize shadow opacities.
    */
   limitColors(lineIndex) {
+    // Cópias que a linha vai ter (uma por tipo de sombra, ver expandLineForMultiShadows): cada uma mostra o texto com
+    // só uma fração da opacidade (splitTextOpacity), e é através dessa fração que o contorno aparece.
+    const numLayers = Math.max(1, ...this.lines[lineIndex].sections.map((s) => s.shadowColors.size));
     for (const section of this.lines[lineIndex].sections) {
       if ((section.foreColor.toArgb() & 0xffffff) === 0xffffff)
         section.foreColor = Color.fromArgbInt((section.foreColor.a << 24) | 0xfefefe);
@@ -325,7 +328,7 @@ export class YttDocument extends SubtitleDocument {
         if (color.a === 0) section.shadowColors.delete(type);
       }
 
-      if (this.tagHierarchy) this.letShadowsFollowText(section);
+      if (this.tagHierarchy) this.letShadowsFollowText(section, numLayers);
 
       const toChange = [];
       for (const [type, color] of section.shadowColors) {
@@ -344,8 +347,10 @@ export class YttDocument extends SubtitleDocument {
    *   e as coloridas ficam como estão; abaixo do corte tudo sai e o texto some sozinho, como o fade do libass.
    * - 'cinza': a sombra vira a automática (#222222 acompanhando o fo); as coloridas só abaixo do corte.
    */
-  letShadowsFollowText(section) {
+  letShadowsFollowText(section, numLayers = 1) {
     const textAlpha = section.foreColor.a;
+    // Opacidade do texto em cada cópia (com N tipos de sombra o texto é desenhado N vezes, cada uma mais transparente).
+    const copyAlpha = numLayers > 1 && textAlpha < 254 ? 255 * (1 - Math.pow(1 - textAlpha / 255, 1 / numLayers)) : textAlpha;
     const cutoff = ((this.fadeShadowCutoff ?? DEFAULT_HIERARCHY_CUTOFF) / 100) * 255;
     for (const [type, color] of [...section.shadowColors]) {
       if (color.a >= 254) continue;
@@ -363,8 +368,11 @@ export class YttDocument extends SubtitleDocument {
           if (isNearAutoEdgeColor(color)) section.shadowColors.set(type, Color.fromArgb(textAlpha, 0x22, 0x22, 0x22));
           continue;
         }
-        // r = 1 na sombra opaca, 0 no corte: o contorno chega à cor do texto exatamente no corte
-        const r = Math.max(0, Math.min(1, (color.a - cutoff) / (254 - cutoff)));
+        // r = 1 na sombra opaca, 0 no corte: o contorno chega à cor do texto exatamente no corte.
+        // O contorno com "ec" é opaco e fica por baixo do texto: com o texto da cópia ainda transparente, um contorno
+        // já escuro aparece através das letras e elas escurecem por um quadro antes de ficarem opacas (piscada, bem
+        // visível com mais fps). Por isso r também não passa do que a opacidade do texto em cada cópia permite.
+        const r = Math.max(0, Math.min(1, (Math.min(color.a, copyAlpha) - cutoff) / (254 - cutoff)));
         const mix = (from, to) => Math.round(to + (from - to) * r);
         const text = section.foreColor;
         section.shadowColors.set(type, Color.fromArgb(254, mix(color.r, text.r), mix(color.g, text.g), mix(color.b, text.b)));

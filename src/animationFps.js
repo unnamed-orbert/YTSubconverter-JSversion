@@ -1,7 +1,8 @@
 // Opção experimental "fps das animações" (extensão do port, não existe no original).
 //
-// O YTSubConverter gera um quadro (um <p> no .ytt) a cada 2 quadros de 29,97 fps enquanto uma animação roda, ou
-// seja ~15 por segundo. Quando o arquivo ainda está longe do limite do navegador (10240 bits/s, ver rate.js), dá
+// O YTSubConverter não olha o vídeo de verdade: os tempos das animações ficam num pseudo-vídeo fixo (começa em
+// 1/1/2000, 29,97 fps) e ele gera um quadro (um <p> no .ytt) a cada 2 quadros desse
+// pseudo-vídeo enquanto uma animação roda, ou seja ~15 por segundo. Aqui 30 = todo quadro do pseudo-vídeo. Quando o arquivo ainda está longe do limite do navegador (10240 bits/s, ver rate.js), dá
 // para gastar o que sobra em mais quadros: fades, onda de \alpha, \t, \move e karaokê com transição ficam mais
 // fluidos, e o arquivo fica mais pesado mais ou menos na proporção dos quadros.
 //
@@ -17,8 +18,11 @@ import { BROWSER_LIMIT_BITS_PER_SECOND, gzipSize, measureSubtitleRate } from './
 
 export { ORIGINAL_ANIMATION_FPS, MAX_ANIMATION_FPS, normalizeAnimationFps } from './formats/ass/assDocument.js';
 
-/** fps testados no modo automático. Acima de 60 a maioria das telas não mostra a diferença. */
-export const AUTO_FPS_CANDIDATES = [20, 24, 30, 40, 50, 60];
+/**
+ * fps testados no modo automático: só na grade do pseudo-vídeo de 29,97 fps do original (30 = todo quadro dele).
+ * 60 fica só como escolha manual, fora da grade e não testado.
+ */
+export const AUTO_FPS_CANDIDATES = [20, 24, 30];
 /** Alvo padrão do automático: 80% do limite do navegador, para sobrar margem (a medida aqui é aproximada). */
 export const DEFAULT_AUTO_TARGET = 0.8;
 

@@ -178,14 +178,18 @@ With either option on, the rate calculator also shows the rate without them. On 
 (1992 bits/s); adding no `\fs` animation, 32 KB (1412 bits/s); adding no shake and 70% of the
 animation frames, ~1250 bits/s; adding no fast color animation, ~650 bits/s. The code is in `src/formats/yttReduce.js`.
 
-**Smoother animations (experimental, the opposite direction).** The original makes one frame every 2 video frames
+**Smoother animations (experimental, the opposite direction).** The original doesn't use the real video: animation
+times live on a fixed pseudo-video (starting on 2000-01-01, 29.97 fps) and it makes one frame every 2 frames of it
 (~15 per second) while an animation runs. When the file is still well under the browser limit, *Frames per second in
-animations* (`--fps=N`, a select on the page) makes 20, 24, 30, 60… frames per second for fades, the `\alpha` wave,
-`\t`, `\move` and karaoke transitions; the file grows roughly in proportion. `--fps=auto` (and *automatic* on the page)
-tries 20–60 and keeps the highest that stays under `--fps-alvo=80` percent of 10240 bits/s, using `--duracao=m:ss`
-(on the page: the typed duration or the loaded video). A `.ytt`/`.json3` doesn't store the animations, so its tags
-are recovered (`src/recover/recoverTags.js`) and the `.ytt` is rebuilt, which can differ from the original. Above
-~500 bits/s the subtitle may not show on TV (estimate from tests). The code is in `src/animationFps.js` and
+animations* (`--fps=N`, a select on the page) makes 20, 24 or 30 frames per second on that same grid (30 = every
+pseudo-video frame; 20 and 24 alternate 1- and 2-frame steps); the file grows roughly in proportion. 60 is also
+accepted, but it leaves the grid (steps of 1000/60 ms) and is untested: it's unknown whether the YouTube player redraws
+subtitles more than 30 times per second. `--fps=auto` (and *automatic* on the page) tries 20, 24 and 30 and keeps the
+highest that stays under `--fps-alvo=80` percent of 10240 bits/s. That limit divides by the length of the video the
+subtitle is uploaded to, so the rate uses `--duracao=m:ss` (on the page: the typed duration or the loaded video); the
+conversion itself never uses the video. A `.ytt`/`.json3` doesn't store the animations, so its tags are recovered
+(`src/recover/recoverTags.js`) and the `.ytt` is rebuilt, which can differ from the original. Above ~500 bits/s the
+subtitle may not show on TV (estimate from tests). The code is in `src/animationFps.js` and
 `src/animations/animator.js`.
 
 **Test as a smartphone user** (select under the preview: Android / iPhone, experimental): draws the subtitles with

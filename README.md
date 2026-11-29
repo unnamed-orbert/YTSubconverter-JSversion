@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.8.6**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.9.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
@@ -120,8 +120,8 @@ Aegisub). With `.ass` output you get that `.ass`; with `.ytt` output the effects
 ### Tag hierarchy (fade + karaoke + chroma)
 
 In the original, `\fad`/`\fade` and `\ytkt(Fade)` karaoke leave the shadow/outline opaque while the text fades,
-because .ytt has no shadow opacity. With the tag hierarchy (on by default on the page and in the CLI; `--modo-original`
-turns it off) the tags compose instead of cancelling each other: while fading, the outline color moves to the text color and,
+because .ytt has no shadow opacity. With the tag hierarchy (off by default on the page since 1.9.0, on by default in the CLI; `--modo-original`
+turns it off there) the tags compose instead of cancelling each other: while fading, the outline color moves to the text color and,
 below 40% (adjustable), the outline is removed and the text fades alone, like libass. See
 [docs/hierarquia-de-tags.md](docs/hierarquia-de-tags.md).
 

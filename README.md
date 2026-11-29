@@ -6,6 +6,8 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
+Current version: **YTSubConverter JS 1.8.6**, based on YTSubConverter 1.6.6 (shown in the page footer).
+
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
 of `Math.Round`, the .NET Framework's `DateTime.AddMilliseconds` and the seeded `System.Random`.
@@ -42,10 +44,23 @@ and without sending the file anywhere.
 
 After converting (or when you drop in a `.ytt`/`.srv3` directly), the page shows a **preview**: the subtitles
 drawn in a 16:9 area with position, font, size, colors, background, outline/shadow, karaoke, ruby and
-vertical text, with play/pause and a timeline. You can pick a video from your computer to see
-the subtitles on top of it, including in fullscreen ("Fullscreen" button, F key or double-click). The preview reads the generated `.ytt` itself (`web/preview.js`) and is an approximation
+vertical text, with play/pause and a timeline. Drag a video onto the page (alone or together with the subtitles)
+or click "Drop a video here or click to choose" to see the subtitles on top of it, including in fullscreen ("Fullscreen" button, F key or double-click). The preview reads the generated `.ytt` itself (`web/preview.js`) and is an approximation
 of the YouTube player; tricks that depend on exactly how YouTube renders things (for example, multiple
-shadows on the same line) may look slightly different.
+shadows on the same line) may look slightly different. Videos are recognized by their content
+(`web/videoFile.js`), so a video dropped together with subtitles is never treated as a subtitle.
+
+Under the preview there are also two simulations that only change the preview, never the downloaded file:
+
+- **Simulate the YouTube subtitle editor**: the editor doesn't deal with `.ass` tags but with the `.ytt` XML, and saving
+  there loses the `<head>`. The lines stay, but simple styles lose their properties. *Remove positions* (`<wp>`),
+  *Remove window styles* (`<ws>`), *Remove styles* (`<pen>`) and *Remove all* (`src/youtubeEditor.js`). Without
+  `<wp>`, lines go to the default window at the bottom center and the player **stacks** simultaneous lines (oldest on
+  top) instead of overlapping them; the preview draws that collision too.
+- **Simulate uploading the .srt/.sbv to YouTube** (`SrtDocument.parse(text, { youtube: true })`): YouTube only
+  understands `<b>`, `<i>`, `<u>` and sometimes `<font color>`; `.ass` tags (`{\an8}`, `{\pos}`…) stay as literal text;
+  if the entry has other tags (`<ws>`, `<wp>`…) even `<b>` stays as text; and a timing line with something after the
+  times (`X1:… Y1:…`) drops the entry. Rules deduced from the .json3 YouTube returned for one test .srt.
 
 To host your own copy: because it uses JavaScript modules, the page must be opened over HTTP, not by double-clicking the file:
 
@@ -87,9 +102,20 @@ output is identical to the tool's): it groups by on-screen position (20% grid), 
 grows) separated by less than 200 ms, discards sentences shorter than 300 ms, keeps the lower one when
 they overlap and closes gaps of up to 500 ms.
 
+It also works on a `.srt`/`.sbv` with massive duplication (at least 30% of the entries repeat a recent one, as
+in a `.srt` exported from a heavy `.ytt`): for that input it applies to **every** output, not just `.srt`.
+
 This is automatic for .srt output (on the page, the "Fix massive duplication" checkbox is checked by default). To
-turn it off: uncheck the box, or use `--manter-duplicacao` in the CLI. For .ytt/.ass output the subtitles are left untouched,
-unless you use `--corrigir-duplicacao` in the CLI.
+turn it off: uncheck the box, or use `--manter-duplicacao` in the CLI. For .ytt/.ass output from a .json3/.ytt the
+subtitles are left untouched (the frames are the animation), unless you use `--corrigir-duplicacao` in the CLI.
+
+### Interpret .ass/.ytt tags inside a .srt/.sbv
+
+Off by default (a checkbox on the page, `--interpretar-tags` in the CLI; `src/srtTags.js`). For a `.srt`/`.sbv` with
+`.ass` tags (`{\an8}`, `{\pos}`, `{\c}`, `{\fad}`…) or `.ytt` tags (`<wp>`, `<ws>`, `<p>`) in the text, which YouTube shows
+as text. When on, the `.srt` becomes an `.ass`: `.ass` tags apply, `<b>`/`<i>`/`<u>`/`<font color>` become the equivalent
+tags, and `.ytt` ids become styles with the same name (`wp="2"` becomes the style `wp2`, a copy of Default, to adjust in
+Aegisub). With `.ass` output you get that `.ass`; with `.ytt` output the effects are converted.
 
 ### Tag hierarchy (fade + karaoke + chroma)
 
@@ -113,6 +139,11 @@ A centered subtitle touching the edge (e.g. a vertical column of letters with `\
 width, so it wraps at every break point and grows upward. With this option, when the estimated text width doesn't fit,
 the `wp` anchor moves to the edge side and `ah` is shifted so the text stays where it was; the window justification
 (`ws`) keeps the original anchor, so multi-line text stays centered.
+
+**Rate calculator** (top of the preview's debug area; `src/rate.js`, `web/ratePanel.js`): `.ytt` and json3 size,
+`<p>`/`<s>`/`<pen>`/`<ws>`/`<wp>` counts, the compressed json3 in bits per second of video against the 10240 bits/s browser
+limit from the original README, the events-per-second peak and the heaviest 10 s stretches. Type the video length if
+the video is longer than the subtitles.
 
 **Lighter file for subtitles with effects** (experimental, off by default): YouTube's browser player drops a `.ytt`
 whose compressed json3, in bits, divided by the video length in seconds goes over 10240 (see the rate calculator in

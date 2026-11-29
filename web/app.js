@@ -31,6 +31,10 @@ const noWrapPadding = document.getElementById('noWrapPadding');
 const fitEdges = document.getElementById('fitEdges');
 const captureRadius = document.getElementById('captureRadius');
 const fixDuplication = document.getElementById('fixDuplication');
+const cleanPositions = document.getElementById('cleanPositions');
+const cleanWindow = document.getElementById('cleanWindow');
+const cleanStyles = document.getElementById('cleanStyles');
+const cleanAll = document.getElementById('cleanAll');
 const results = document.getElementById('results');
 const preview = new YttPreview(document.getElementById('preview'));
 const compare = new ComparePanel(document.getElementById('compare'));
@@ -57,7 +61,7 @@ async function convertFile(file, targetExt) {
     noWrapPadding: noWrapPadding.checked,
     fitEdges: fitEdges.checked,
   };
-  // Corrigir duplicação massiva: só no caminho .ytt/.json3 -> .srt (para .ytt/.ass a legenda fica como está).
+  // Corrigir duplicação massiva: só no caminho .ytt/.json3/.srt -> .srt (para .ytt/.ass a legenda fica como está).
   const dedup = targetExt === '.srt' && fixDuplication.checked;
   const content = new Uint8Array(await file.arrayBuffer());
   const format = getInputFormat(file.name, content);
@@ -86,9 +90,13 @@ async function convertFile(file, targetExt) {
   return { download, ytt };
 }
 
-/** Lê o arquivo e, se pedido e a entrada for .ytt/.json3, junta as cópias quadro a quadro. */
+/**
+ * Lê o arquivo (num .srt/.sbv, tirando antes as tags marcadas em "Limpar .srt") e, se pedido e a entrada for
+ * .ytt/.json3 ou um .srt com duplicação massiva, junta as cópias quadro a quadro.
+ */
 async function load(fileName, content, dedup, plainText) {
-  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked });
+  const srtCleanup = { positions: cleanPositions.checked, windowStyles: cleanWindow.checked, styles: cleanStyles.checked };
+  const doc = await loadDocument(fileName, content, { tagHierarchy: tagHierarchy.checked, srtCleanup });
   if (dedup && canFixMassiveDuplication(doc)) fixMassiveDuplication(doc, { plainText });
   return doc;
 }
@@ -224,7 +232,13 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication]) {
+// "Remover todos": marca as três limpezas de .srt de uma vez.
+cleanAll.addEventListener('click', () => {
+  for (const el of [cleanPositions, cleanWindow, cleanStyles]) el.checked = true;
+  scheduleRefresh();
+});
+
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, captureRadius, fixDuplication, cleanPositions, cleanWindow, cleanStyles]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }

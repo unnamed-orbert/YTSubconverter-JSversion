@@ -42,8 +42,23 @@
     </label>
     
         <label class="check" data-i18n-title="dedupTitle">
-      <input type="checkbox" id="fixDuplication" checked> <span data-i18n="dedupLabel">Corrigir duplicação massiva (.json3/.ytt para .srt)</span>
+      <input type="checkbox" id="fixDuplication" checked> <span data-i18n="dedupLabel">Corrigir duplicação massiva (.json3/.ytt/.srt para .srt)</span>
     </label>
+
+    <fieldset class="srt-clean">
+      <legend data-i18n="cleanHeading">Limpar .srt/.sbv que passou pelo editor de legendas do YouTube</legend>
+      <p class="warn" data-i18n="cleanWarn">⚠ Isso acontece se você mexer no editor de legendas do YouTube: ao abrir e salvar ali uma legenda com estilos, o .srt baixado vem com tags de posição, de janela (&lt;ws&gt;) e de estilo no meio do texto, e com as falas repetidas quadro a quadro. Estas opções tiram essas tags antes da conversão (só valem para entrada .srt/.sbv).</p>
+      <label class="check" data-i18n-title="cleanPositionsTitle">
+        <input type="checkbox" id="cleanPositions"> <span data-i18n="cleanPositions">Remover posições</span>
+      </label>
+      <label class="check" data-i18n-title="cleanWindowTitle">
+        <input type="checkbox" id="cleanWindow"> <span data-i18n="cleanWindow">Remover estilos da janela (&lt;ws&gt;)</span>
+      </label>
+      <label class="check" data-i18n-title="cleanStylesTitle">
+        <input type="checkbox" id="cleanStyles"> <span data-i18n="cleanStyles">Remover estilos (cor, negrito, itálico, fonte)</span>
+      </label>
+      <button type="button" id="cleanAll" data-i18n="cleanAll">Remover todos</button>
+    </fieldset>
     
     <label class="check" data-i18n-title="fadeTitle">
       <input type="checkbox" id="fadeShadows"> <span data-i18n="fadeBefore">No fade, tirar sombra/contorno abaixo de</span>

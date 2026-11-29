@@ -30,6 +30,10 @@ h1 { font-size: 1.6rem; margin: 0 0 8px; }
 .options .check { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; }
 .options .check input[type=number] { width: 4em; font: inherit; padding: 2px 4px; }
 .options .check.disabled { opacity: .5; cursor: default; }
+.srt-clean { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 0;
+  padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.srt-clean legend { padding: 0 6px; font-weight: 600; }
+.srt-clean .warn { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .9rem; }
 select { font: inherit; padding: 4px 8px; margin-left: 6px; border-radius: 6px;
   border: 1px solid var(--line); background: var(--card); color: var(--fg); }
 #results { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }

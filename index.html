@@ -104,6 +104,26 @@
       </label>
     </details>
 
+    <details class="opt-group experimental" data-group="fps">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupFps">Mais fluidez (experimental)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="animFpsTitle">
+        <span data-i18n="animFpsLabel">Quadros por segundo nas animações (fade, onda de \alpha, \t, \move, karaokê):</span>
+        <select id="animFps">
+          <option value="" selected data-i18n="animFpsOriginal">~15 (original)</option>
+          <option value="20">20</option>
+          <option value="24">24</option>
+          <option value="30">30</option>
+          <option value="60">60</option>
+          <option value="auto" data-i18n="animFpsAuto">automático (o máximo que cabe)</option>
+        </select>
+      </label>
+      <label class="check" data-i18n-title="fpsTargetTitle">
+        <span data-i18n="fpsTargetLabel">Alvo do automático:</span>
+        <input type="number" id="fpsTarget" value="80" min="10" max="100" step="5"><span data-i18n="fpsTargetAfter">% do limite do navegador</span>
+      </label>
+      <p class="opt-note" data-i18n="fpsNote">Mais quadros = arquivo mais pesado. Acima de ~500 bits/s a TV já não mostra a legenda (estimativa dos testes). Num .ytt/.json3 as tags são recuperadas e o .ytt é refeito, então confira no preview.</p>
+    </details>
+
     <details class="opt-group experimental" data-group="phone">
       <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupPhone">Celular (experimental)</span> <span class="group-count"></span></summary>
       <label class="check" data-i18n-title="samiTagsTitle">

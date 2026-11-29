@@ -155,13 +155,18 @@ export class RatePanel {
       // Mesma duração para os dois: o antes/depois compara só o tamanho
       const before = rateVerdict(base.compressed, ms);
       const line = el('p', 'rate-baseline');
-      line.append(el('strong', null, t('rateBaseline', {
+      const fps = this.preview.fpsInfo?.fps;
+      line.append(el('strong', null, t(fps ? 'rateBaselineFps' : 'rateBaseline', {
         gz: size(base.compressed), bps: num(before.bitsPerSecond), pct: num(before.ratio * 100),
         gzNow: size(compressed), bpsNow: num(v.bitsPerSecond), pctNow: num(v.ratio * 100),
         saved: num(base.compressed > 0 ? (1 - compressed / base.compressed) * 100 : 0),
+        more: num(base.compressed > 0 ? (compressed / base.compressed - 1) * 100 : 0),
+        fps: num(fps ?? 0),
       })));
       out.push(line);
     }
+    const fpsLine = this.fpsLine(num, v.bitsPerSecond);
+    if (fpsLine) out.push(fpsLine);
 
     const seconds = ms / 1000;
     const activity = el('p');
@@ -191,6 +196,22 @@ export class RatePanel {
       out.push(list);
     }
     this.body.replaceChildren(...out);
+  }
+
+  /** Mais fluidez: o fps usado (e, no automático, os testados), a recuperação das tags e o aviso da TV. */
+  fpsLine(num, bitsPerSecond) {
+    const info = this.preview.fpsInfo;
+    if (!info) return null;
+    const parts = [];
+    if (info.auto) {
+      const tries = info.tries.map((x) => t(x.fits ? 'rateFpsTry' : 'rateFpsTryOver', { fps: num(x.fps ?? 15), bps: num(x.bitsPerSecond) })).join(', ');
+      parts.push(t(info.fps ? 'rateFpsAuto' : 'rateFpsAutoNone', {
+        fps: num(info.fps ?? 15), target: num(info.target * 100), targetBps: num(info.targetBitsPerSecond), tries,
+      }));
+    } else parts.push(t('rateFpsFixed', { fps: num(info.fps) }));
+    if (info.recovered && info.fps) parts.push(t('rateFpsRecovered'));
+    if (info.fps && bitsPerSecond > TV_ESTIMATE_BITS_PER_SECOND) parts.push(t('rateFpsTv'));
+    return el('p', 'rate-fps', parts.join(' '));
   }
 
   seekButton(ms, label) {

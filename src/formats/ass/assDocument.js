@@ -41,16 +41,31 @@ const ITEM_LINE_RE = /^([\p{L}\p{Mn}\p{Nd}\p{Pc} ]+):\s*(.+)$/u;
 // Extensão do port: \\K (maiúsculo, igual a \\kf) também é lido; o C# só via minúsculas e o ignorava.
 const TAG_RE = /\\(?<tag>fn|r|K|\d?[a-z]+)\s*(?<arg>\([^()]*(?:\)|$)|[^\\()]*)/g;
 
+/** Maior fps aceito pela opção animationFps (passo de ~8 ms). */
+export const MAX_ANIMATION_FPS = 120;
+/** fps do original (um quadro a cada 2 de 29,97). */
+export const ORIGINAL_ANIMATION_FPS = 15;
+
+/** null (original) ou um fps entre 15 e MAX_ANIMATION_FPS. */
+export function normalizeAnimationFps(fps) {
+  const n = Number(fps);
+  if (!Number.isFinite(n) || n <= ORIGINAL_ANIMATION_FPS) return null;
+  return Math.min(n, MAX_ANIMATION_FPS);
+}
+
 export class AssDocument extends SubtitleDocument {
   /**
    * @param {string | Uint8Array | ArrayBuffer} content contents of the .ass file
    * @param {import('./assModel.js').AssStyleOptions[] | null} [styleOptions]
    * @param {{tagHierarchy?: boolean}} [options] tagHierarchy: extensão do port (ver docs/hierarquia-de-tags.md):
    *   as transições de opacidade do karaokê (\\ytkt(Fade)) também valem para a sombra/contorno/caixa da sílaba.
+   *   animationFps: extensão do port, experimental. Quadros por segundo das animações (\\t, \\fad, \\move, karaokê
+   *   com transição...). O original usa ~15 (um quadro a cada 2 de 29,97); null ou até 15 mantém o original.
    */
-  constructor(content, styleOptions = null, { tagHierarchy = false } = {}) {
+  constructor(content, styleOptions = null, { tagHierarchy = false, animationFps = null } = {}) {
     super();
     this.tagHierarchy = tagHierarchy;
+    this.animationFps = normalizeAnimationFps(animationFps);
     this._tagHandlers = createTagHandlers();
     /** @type {Map<string, AssStyle>} */
     this._styles = new Map();

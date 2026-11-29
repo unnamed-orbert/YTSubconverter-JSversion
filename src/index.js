@@ -11,3 +11,4 @@ export { detectFormat, InputFormat } from './detect.js';
 export { fixMassiveDuplication, canFixMassiveDuplication, looksMassivelyDuplicated } from './dedup.js';
 export { simulateYouTubeEditor, hasEditorLoss } from './youtubeEditor.js';
 export { srtTagsToAss, hasSrtTags } from './srtTags.js';
+export { pickAnimationFps, convertWithAnimationFps, prepareFpsSource, AUTO_FPS_CANDIDATES, ORIGINAL_ANIMATION_FPS, MAX_ANIMATION_FPS } from './animationFps.js';

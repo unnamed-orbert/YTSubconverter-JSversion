@@ -14,6 +14,8 @@ import { ComparePanel } from './comparePanel.js';
 import { checkCompatibility } from '../src/compat.js';
 import { isVideoFile } from './videoFile.js';
 import { initOptionGroups } from './optionGroups.js';
+import { prepareFpsSource, pickAnimationFps, normalizeAnimationFps } from '../src/animationFps.js';
+import { parseDuration } from './ratePanel.js';
 
 initI18n(document.getElementById('lang'));
 initTheme(document.getElementById('theme'));
@@ -44,6 +46,8 @@ const framePercent = document.getElementById('framePercent');
 const noChroma = document.getElementById('noChroma');
 const staticLines = document.getElementById('staticLines');
 const samiTags = document.getElementById('samiTags');
+const animFps = document.getElementById('animFps');
+const fpsTarget = document.getElementById('fpsTarget');
 const captureRadius = document.getElementById('captureRadius');
 const fixDuplication = document.getElementById('fixDuplication');
 const cleanPositions = document.getElementById('cleanPositions');
@@ -68,7 +72,8 @@ function baseName(name) {
  * O formato de entrada é reconhecido pelo conteúdo (a extensão só é usada se o conteúdo não for reconhecido).
  * O preview sempre existe: se o destino não é .ytt, gera um .ytt só para mostrar.
  * Com as opções experimentais de taxa, `baseline` gera o mesmo .ytt sem elas (o "antes" da calculadora).
- * @returns {Promise<{download: {name: string, blob: Blob}, ytt: string | Uint8Array, baseline: (() => Promise<string>) | null}>}
+ * Com mais fps nas animações, `baseline` é o mesmo arquivo com o fps original e `fpsInfo` diz o que foi escolhido.
+ * @returns {Promise<{download: {name: string, blob: Blob}, ytt: string | Uint8Array, baseline: (() => Promise<string>) | null, fpsInfo?: object | null}>}
  */
 async function convertFile(file, targetExt) {
   const cutoff = Number(fadeCutoff.value);
@@ -103,8 +108,26 @@ async function convertFile(file, targetExt) {
 
   // Um .ytt com destino .ytt não precisa de conversão: o arquivo baixado é o próprio (a não ser que a opção do fade
   // esteja ligada, que muda as sombras).
-  if (isYtt && YTT_EXTENSIONS.includes(targetExt) && options.fadeShadowCutoff == null && !reducing && !options.samiTags) {
+  if (isYtt && YTT_EXTENSIONS.includes(targetExt) && options.fadeShadowCutoff == null && !reducing && !options.samiTags && !animFps.value) {
     return { download: { name, blob: file }, ytt: content, baseline: null };
+  }
+
+  // Mais fluidez (experimental, src/animationFps.js): só na saída .ytt/.srv3 e em entradas com animação (.ass, .srt com
+  // tags interpretadas) ou quadros prontos (.ytt/.json3, que passam pela recuperação das tags).
+  const fpsChoice = animFps.value;
+  const fpsInput = format === InputFormat.Ass || isYtt || format === InputFormat.Json3 || (plainInput && interpretTags.checked);
+  let fpsNotice = null;
+  if (fpsChoice && fpsInput && YTT_EXTENSIONS.includes(targetExt)) {
+    const result = await convertWithFps(file, content, fpsChoice, options);
+    fpsNotice = result.info;
+    if (result.ytt) {
+      const download = { name, blob: new Blob(['\uFEFF' + result.ytt], { type: 'text/plain;charset=utf-8' }) };
+      // O "antes" da calculadora: o mesmo arquivo com o fps original (e as outras opções iguais).
+      const baseline = async () => (isYtt && options.fadeShadowCutoff == null && !reducing && !options.samiTags
+        ? new TextDecoder().decode(content)
+        : convertDocument(await load(file.name, content, dedup, false), '.ytt', options).save());
+      return { download, ytt: result.ytt, baseline, fpsInfo: result.info };
+    }
   }
 
   const doc = await load(file.name, content, dedup, true);
@@ -131,7 +154,35 @@ async function convertFile(file, targetExt) {
   const baseline = reducing
     ? async () => convertDocument(await load(file.name, content, dedup, false), '.ytt', { ...options, maxLayers: null, noAlphaWave: false, noFontSizeAnimation: false, noShake: false, noColorAnimation: false, framePercent: 100, noChroma: false, staticLines: false }).save()
     : null;
-  return { download, ytt, baseline };
+  return { download, ytt, baseline, fpsInfo: fpsNotice };
+}
+
+/**
+ * Converte com outro fps nas animações (fixo ou automático). ytt é null quando fica no original (o automático não
+ * achou fps que caiba): aí a conversão normal segue, sem refazer um .ytt/.json3 pela recuperação.
+ * @returns {Promise<{ytt: string | null, info: object | null}>}
+ */
+async function convertWithFps(file, content, choice, options) {
+  const source = await prepareFpsSource(file.name, content,
+    { tagHierarchy: tagHierarchy.checked, srtTags: interpretTags.checked }, { captureRadius: Number(captureRadius.value) });
+  const make = async (fps) => convertDocument(await source.load(fps), '.ytt', options).save();
+  if (choice !== 'auto') {
+    const fps = normalizeAnimationFps(choice);
+    return fps ? { ytt: await make(fps), info: { auto: false, fps, recovered: source.recovered } } : { ytt: null, info: null };
+  }
+  const target = Math.min(Math.max(Number(fpsTarget.value) || 80, 10), 100) / 100;
+  const result = await pickAnimationFps(make, { durationMs: fpsDuration(), target });
+  const info = { auto: true, fps: result.fps, tries: result.tries, target, targetBitsPerSecond: result.targetBitsPerSecond, recovered: source.recovered };
+  // Ficou no original: o aviso continua na calculadora, mas o arquivo é o da conversão normal.
+  return { ytt: result.fps == null ? null : result.ytt, info };
+}
+
+/** Duração para o automático: a digitada na calculadora, a do vídeo do preview ou null (fim da última legenda). */
+function fpsDuration() {
+  const typed = parseDuration(document.querySelector('.rate-duration-input')?.value);
+  if (typed) return typed;
+  const video = preview.hasVideo ? preview.video.duration : NaN;
+  return Number.isFinite(video) && video > 0 ? video * 1000 : null;
 }
 
 /** Lê o arquivo e, se pedido e a entrada for .ytt/.json3 ou um .srt com duplicação massiva, junta as cópias quadro a quadro. */
@@ -199,13 +250,13 @@ async function processEntry(entry, { open = false, refresh = false } = {}) {
   const oldUrls = entry.urls;
   entry.urls = [];
   try {
-    const { download, ytt, baseline } = await convertFile(file, format.value);
+    const { download, ytt, baseline, fpsInfo = null } = await convertFile(file, format.value);
     if (stale()) return;
     const dl = { name: download.name, url: objectUrl(entry, download.blob) };
     const show = (keepTime = false) => {
       previewEntry = entry;
       preview.captureRadius = Number(captureRadius.value);
-      showPreview(ytt, file.name, dl, keepTime, baseline);
+      showPreview(ytt, file.name, dl, keepTime, baseline, fpsInfo);
     };
 
     const btn = document.createElement('button');
@@ -337,16 +388,21 @@ function scheduleRefresh() {
   clearTimeout(refreshTimer);
   if (entries.length) refreshTimer = setTimeout(refreshAll, 400);
 }
-for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSize, noShake, noColorAnim, framePercent, noChroma, staticLines, samiTags, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
+for (const el of [format, fadeShadows, fadeCutoff, tagHierarchy, noWrapPadding, fitEdges, maxLayers, noAlphaWave, noFontSize, noShake, noColorAnim, framePercent, animFps, fpsTarget, noChroma, staticLines, samiTags, captureRadius, fixDuplication, simulateUpload, interpretTags]) {
   el.addEventListener('change', scheduleRefresh);
   if (el.type === 'number') el.addEventListener('input', scheduleRefresh);
 }
 
+// No automático de "mais fluidez", a duração digitada na calculadora muda a conta: reconverte.
+document.querySelector('.rate-duration-input')?.addEventListener('change', () => {
+  if (animFps.value === 'auto') scheduleRefresh();
+});
+
 /** O que mostrar no preview: o .ytt gerado, ou como ele fica depois de passar pelo editor do YouTube. */
 let lastPreview = null;
 
-function showPreview(ytt, name, download, keepTime, baseline = null) {
-  lastPreview = { ytt, name, download, baseline };
+function showPreview(ytt, name, download, keepTime, baseline = null, fpsInfo = null) {
+  lastPreview = { ytt, name, download, baseline, fpsInfo };
   // O preview lê o .ytt gerado (o mesmo arquivo que vai para o YouTube). Com a simulação do editor ligada, lê o
   // .ytt sem as definições do <head> que o editor perde; o arquivo baixado continua o mesmo.
   const loss = { positions: cleanPositions.checked, windowStyles: cleanWindow.checked, styles: cleanStyles.checked };
@@ -356,12 +412,13 @@ function showPreview(ytt, name, download, keepTime, baseline = null) {
     // A calculadora de taxa mede o arquivo que vai para o YouTube, não o que sobra depois do editor.
     source: ytt,
     baseline,
+    fpsInfo,
   });
 }
 
 // Simulação do editor de legendas do YouTube: só muda o preview, então refaz o preview no mesmo ponto, sem converter.
 function refreshEditorSimulation() {
-  if (lastPreview && !preview.root.hidden) showPreview(lastPreview.ytt, lastPreview.name, lastPreview.download, true, lastPreview.baseline);
+  if (lastPreview && !preview.root.hidden) showPreview(lastPreview.ytt, lastPreview.name, lastPreview.download, true, lastPreview.baseline, lastPreview.fpsInfo);
 }
 for (const el of [cleanPositions, cleanWindow, cleanStyles]) el.addEventListener('change', refreshEditorSimulation);
 // "Remover todos" = perder o <head> inteiro (estilos, janelas e posições); clicar de novo devolve tudo.

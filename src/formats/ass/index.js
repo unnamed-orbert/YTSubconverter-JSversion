@@ -24,9 +24,9 @@ export function getDefaultStyleOptions() {
  * @param {{ styleOptions?: import('./assModel.js').AssStyleOptions[] | null, tagHierarchy?: boolean }} [options]
  *   When styleOptions is omitted, the built-in defaults are used (like SubtitleDocument.Load in C#,
  *   which appends them to the user's StyleOptions.xml). Pass null to use no style options at all.
- *   tagHierarchy: see AssDocument and docs/hierarquia-de-tags.md.
+ *   tagHierarchy: see AssDocument and docs/hierarquia-de-tags.md. animationFps: see AssDocument (experimental).
  */
-export function loadAssDocument(content, { styleOptions, tagHierarchy = false } = {}) {
+export function loadAssDocument(content, { styleOptions, tagHierarchy = false, animationFps = null } = {}) {
   if (styleOptions === undefined) styleOptions = getDefaultStyleOptions();
-  return new AssDocument(content, styleOptions, { tagHierarchy });
+  return new AssDocument(content, styleOptions, { tagHierarchy, animationFps });
 }

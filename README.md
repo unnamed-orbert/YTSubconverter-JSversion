@@ -42,6 +42,10 @@ const doc = YttDocument.parse(yttText); // reads .ytt/.srv3 (undoes the writer's
 
 The page is hosted at **https://petekamusic.com.br/**: open it in the browser, no installation needed.
 
+To link the page in a specific language, add `?lang=pt`, `?lang=en`, `?lang=es` or `?lang=fr` (for example
+https://petekamusic.com.br/?lang=en). Search engines find the page through `robots.txt` and `sitemap.xml` at the root;
+when adding a new page, list it in `sitemap.xml`.
+
 `index.html` is a simple page: drag in an `.srt`, `.sbv` or `.ass` subtitle and download the `.ytt`
 (or `.srt`). It runs entirely in the browser using the same modules from `src/`, with no server
 and without sending the file anywhere.

@@ -1,6 +1,6 @@
 {
   "name": "ytsubconverter-js",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "description": "Port para JavaScript do YTSubConverter (arcusmaximus/YTSubConverter): converte legendas .ass/.srt/.sbv para o formato .ytt (srv3) do YouTube.",
   "type": "module",
   "main": "src/index.js",

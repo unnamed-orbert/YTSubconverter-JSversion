@@ -3,7 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="pageTitle">YTsubConverter - Online Version</title>
+<title>Conversor de legendas .ass/.srt para .ytt do YouTube · YTSubConverter online</title>
+<meta name="description" data-i18n-content="pageDescription" content="Converta legendas .ass, .srt, .vtt, .ttml e .json3 para o formato .ytt (srv3) do YouTube no navegador, com cores, karaokê, fade, posição e contorno. Grátis, sem instalar nada e sem enviar o arquivo para servidor.">
+<link rel="canonical" href="https://petekamusic.com.br/">
+<link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/?lang=pt">
+<link rel="alternate" hreflang="en" href="https://petekamusic.com.br/?lang=en">
+<link rel="alternate" hreflang="es" href="https://petekamusic.com.br/?lang=es">
+<link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/?lang=fr">
+<link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/">
+<link rel="icon" href="web/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#cc0000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YTSubConverter online">
+<meta property="og:url" content="https://petekamusic.com.br/">
+<meta property="og:title" content="Conversor de legendas para o YouTube (.ass → .ytt)">
+<meta property="og:description" content="Cores, karaokê, fade, posição e contorno nas legendas do YouTube. Converta .ass, .srt, .vtt, .ttml e .json3 para .ytt direto no navegador, de graça.">
+<meta property="og:image" content="https://petekamusic.com.br/web/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "YTSubConverter online",
+  "alternateName": ["YTSubConverter JS", "Conversor de legendas para o YouTube", "Subtitle converter for YouTube"],
+  "url": "https://petekamusic.com.br/",
+  "description": "Converts .ass, .srt, .sbv, .vtt, .ttml and .json3 subtitles to YouTube's .ytt (srv3) format in the browser, keeping colors, karaoke, fades, positioning and outlines.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["pt-BR", "en", "es", "fr"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "softwareVersion": "1.15.1",
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/unnamed-orbert/YTSubconverter-JSversion",
+  "isBasedOn": "https://github.com/arcusmaximus/YTSubConverter"
+}
+</script>
 <script>try{const t=localStorage.getItem('ytsubconverter.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="web/style.css">
 </head>
@@ -349,7 +391,7 @@
   <p id="filewarn" class="err" hidden data-i18n="fileWarn">Abra esta página por um servidor (por exemplo o GitHub Pages);
     abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.</p>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.0, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
 <script type="module" src="web/app.js"></script>

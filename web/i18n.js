@@ -14,7 +14,9 @@ export const LANGUAGES = {
 
 const STRINGS = {
   pt: {
-    pageTitle: 'Conversor de legendas',
+    pageTitle: 'Conversor de legendas .ass/.srt para .ytt do YouTube · YTSubConverter online',
+    pageDescription:
+      'Converta legendas .ass, .srt, .vtt, .ttml e .json3 para o formato .ytt (srv3) do YouTube no navegador, com cores, karaokê, fade, posição e contorno. Grátis, sem instalar nada e sem enviar o arquivo para servidor.',
     heading: 'Conversor de legendas para o YouTube',
     intro:
       'Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formatos que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube, ' +
@@ -282,11 +284,13 @@ const STRINGS = {
     noScript: 'Esta página precisa de JavaScript.',
     fileWarn:
       'Abra esta página por um servidor (por exemplo o GitHub Pages); abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.',
-    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.0, baseado no YTSubConverter 1.6.6.',
+    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, baseado no YTSubConverter 1.6.6.',
   },
 
   en: {
-    pageTitle: 'Subtitle converter',
+    pageTitle: 'Subtitle converter .ass/.srt to YouTube .ytt · YTSubConverter online',
+    pageDescription:
+      'Convert .ass, .srt, .vtt, .ttml and .json3 subtitles to YouTube\'s .ytt (srv3) format in your browser, with colors, karaoke, fades, positioning and outlines. Free, nothing to install, and the file never leaves your computer.',
     heading: 'Subtitle converter for YouTube',
     intro:
       'Drop a <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> or <b>.vtt</b> subtitle (formats YouTube serves) and download a <b>.ytt</b> ready to upload to YouTube, ' +
@@ -554,11 +558,13 @@ const STRINGS = {
     noScript: 'This page needs JavaScript.',
     fileWarn:
       'Open this page through a server (for example GitHub Pages); when the file is opened straight from disk, the browser blocks JavaScript modules.',
-    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.0, based on YTSubConverter 1.6.6.',
+    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, based on YTSubConverter 1.6.6.',
   },
 
   es: {
-    pageTitle: 'Conversor de subtítulos',
+    pageTitle: 'Conversor de subtítulos .ass/.srt a .ytt de YouTube · YTSubConverter online',
+    pageDescription:
+      'Convierte subtítulos .ass, .srt, .vtt, .ttml y .json3 al formato .ytt (srv3) de YouTube en el navegador, con colores, karaoke, fundidos, posición y contorno. Gratis, sin instalar nada y sin subir el archivo a ningún servidor.',
     heading: 'Conversor de subtítulos para YouTube',
     intro:
       'Arrastra un subtítulo <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> o <b>.vtt</b> (formatos que sirve YouTube) y descarga el <b>.ytt</b> listo para subir a YouTube, ' +
@@ -826,11 +832,13 @@ const STRINGS = {
     noScript: 'Esta página necesita JavaScript.',
     fileWarn:
       'Abre esta página desde un servidor (por ejemplo GitHub Pages); si abres el archivo directamente del disco, el navegador bloquea los módulos JavaScript.',
-    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.0, basado en YTSubConverter 1.6.6.',
+    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, basado en YTSubConverter 1.6.6.',
   },
 
   fr: {
-    pageTitle: 'Convertisseur de sous-titres',
+    pageTitle: 'Convertisseur de sous-titres .ass/.srt vers .ytt YouTube · YTSubConverter en ligne',
+    pageDescription:
+      'Convertissez des sous-titres .ass, .srt, .vtt, .ttml et .json3 au format .ytt (srv3) de YouTube dans le navigateur, avec couleurs, karaoké, fondus, position et contours. Gratuit, sans installation, et le fichier ne quitte jamais votre ordinateur.',
     heading: 'Convertisseur de sous-titres pour YouTube',
     intro:
       'Glissez un sous-titre <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formats servis par YouTube) et téléchargez le <b>.ytt</b> prêt à être envoyé sur YouTube, ' +
@@ -1098,7 +1106,7 @@ const STRINGS = {
     noScript: 'Cette page a besoin de JavaScript.',
     fileWarn:
       "Ouvrez cette page via un serveur (par exemple GitHub Pages) : en ouvrant le fichier directement depuis le disque, le navigateur bloque les modules JavaScript.",
-    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.0, basé sur YTSubConverter 1.6.6.',
+    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, basé sur YTSubConverter 1.6.6.',
   },
 };
 
@@ -1113,8 +1121,19 @@ const STORAGE_KEY = 'ytsubconverter.lang';
 let current = 'pt';
 const listeners = [];
 
-/** Idioma salvo, senão o primeiro idioma do navegador que tivermos, senão inglês. */
+/** Idioma pedido no endereço (?lang=en, usado pelos buscadores), senão o salvo, senão o primeiro idioma do navegador que tivermos, senão inglês. */
+function urlLanguage() {
+  try {
+    const lang = new URLSearchParams(location.search).get('lang');
+    return lang && STRINGS[lang] ? lang : null;
+  } catch {
+    return null;
+  }
+}
+
 function initialLanguage() {
+  const fromUrl = urlLanguage();
+  if (fromUrl) return fromUrl;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && STRINGS[saved]) return saved;
@@ -1173,6 +1192,8 @@ export function setLanguage(lang, { remember = true } = {}) {
   current = lang;
   document.documentElement.lang = HTML_LANG[lang];
   document.title = t('pageTitle');
+  // Descrição para buscadores e para o resumo dos links compartilhados, no idioma escolhido.
+  for (const meta of document.querySelectorAll('meta[data-i18n-content]')) meta.content = t(meta.dataset.i18nContent);
   translate();
   if (remember) {
     try {
@@ -1200,6 +1221,10 @@ export function initI18n(select) {
     }),
   );
   const lang = initialLanguage();
+  // Cada versão ?lang=xx aponta para si mesma como endereço oficial (combina com os hreflang do <head>).
+  const fromUrl = urlLanguage();
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (fromUrl && canonical) canonical.href = new URL(`?lang=${fromUrl}`, canonical.href).href;
   select.value = lang;
   select.addEventListener('change', () => setLanguage(select.value));
   setLanguage(lang, { remember: false });

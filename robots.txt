@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://petekamusic.com.br/sitemap.xml

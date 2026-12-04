@@ -5,10 +5,23 @@
 import { YouTubeApi, YouTubeApiError, parseYouTubeLink, SCOPE, DAILY_QUOTA, QUOTA_COST, quotaDay, captionFileName, guessCaptionExt } from '../src/youtube/api.js';
 import { addRecord, listRecords, deleteRecord, storageEstimate } from './captionHistory.js';
 import { onLanguageChange, setText, t, getLanguage } from './i18n.js';
+import { captionGrabberBookmarklet, captionGrabberSource } from '../src/youtube/bookmarklet.js';
 
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 const CLIENT_KEY = 'ytsubconverter.ytClientId';
 const QUOTA_KEY = 'ytsubconverter.ytQuota';
+const LIMIT_KEY = 'ytsubconverter.ytQuotaLimit';
+
+/** Linhas da calculadora: operação, custo e quantas unidades cada clique gasta. */
+const CALC_ROWS = [
+  ['ytCalcRowVideos', QUOTA_COST.playlistItems],
+  ['ytCalcRowList', QUOTA_COST.captionsList],
+  ['ytCalcRowDownload', QUOTA_COST.captionsDownload],
+  ['ytCalcRowInsert', QUOTA_COST.captionsInsert],
+  ['ytCalcRowUpdate', QUOTA_COST.captionsUpdate],
+  ['ytCalcRowUpdateBackup', QUOTA_COST.captionsUpdate + QUOTA_COST.captionsDownload],
+  ['ytCalcRowDelete', QUOTA_COST.captionsDelete],
+];
 
 /** Idiomas mais comuns nas sugestões do campo de idioma (qualquer código BCP-47 vale). */
 const LANGUAGE_SUGGESTIONS = ['pt-BR', 'pt-PT', 'pt', 'en', 'en-US', 'en-GB', 'es', 'es-419', 'fr', 'de', 'it', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'ru', 'ar', 'hi', 'id', 'tr', 'pl', 'nl', 'vi', 'th'];
@@ -118,7 +131,16 @@ export function initYouTubePanel(root, app) {
   const videosList = $('.yt-videos');
   const moreBtn = $('.yt-more');
   const videoBox = $('.yt-video');
-  const quotaEl = $('.yt-quota');
+  const fallback = $('.yt-fallback');
+  const fbStatus = $('.yt-fb-status');
+  const fbVideo = $('.yt-fb-video');
+  const fbFile = $('.yt-fb-file');
+  const bookmarklet = $('.yt-bookmarklet');
+  const calcLimit = $('.yt-calc-limit');
+  const calcFill = $('.yt-calc-fill');
+  const calcSummary = $('.yt-calc-summary');
+  const calcBody = $('.yt-calc-table tbody');
+  const quotaBadge = $('.yt-quota-badge');
   const historyList = $('.yt-history-list');
   const historyAll = $('.yt-history-all');
   const storageEl = $('.yt-storage');
@@ -146,9 +168,36 @@ export function initYouTubePanel(root, app) {
     },
   });
 
+  calcLimit.value = Number(load(LIMIT_KEY)) > 0 ? load(LIMIT_KEY) : String(DAILY_QUOTA);
+  calcLimit.addEventListener('change', () => {
+    const v = Math.round(Number(calcLimit.value));
+    if (!(v > 0)) calcLimit.value = String(DAILY_QUOTA);
+    store(LIMIT_KEY, v > 0 && v !== DAILY_QUOTA ? String(v) : null);
+    showQuota();
+  });
+  $('.yt-calc-reset').addEventListener('click', () => {
+    store(QUOTA_KEY, null);
+    showQuota();
+  });
+
+  /** Calculadora da cota: usado, restante e quantas vezes cada operação ainda cabe hoje. */
   function showQuota() {
     const lang = document.documentElement.lang || undefined;
-    setText(quotaEl, 'ytQuota', { used: quotaUsed().toLocaleString(lang), total: DAILY_QUOTA.toLocaleString(lang) });
+    const fmt = (n) => n.toLocaleString(lang);
+    const total = Math.max(1, Math.round(Number(calcLimit.value)) || DAILY_QUOTA);
+    const used = quotaUsed();
+    const left = Math.max(0, total - used);
+    const pct = Math.min(100, (used / total) * 100);
+    calcFill.style.width = `${pct}%`;
+    calcFill.className = `yt-calc-fill ${pct >= 90 ? 'bad' : pct >= 60 ? 'warn' : 'ok'}`;
+    setText(calcSummary, 'ytCalcSummary', { used: fmt(used), left: fmt(left), total: fmt(total), pct: pct.toFixed(0) });
+    setText(quotaBadge, 'ytQuotaBadge', { left: fmt(left), total: fmt(total) });
+    calcBody.replaceChildren(...CALC_ROWS.map(([key, cost]) => {
+      const times = Math.floor(left / cost);
+      const row = el('tr', { class: times === 0 ? 'none' : '' }, el('td', { i18n: [key] }), el('td', { textContent: fmt(cost) }),
+        el('td', { textContent: key === 'ytCalcRowVideos' ? t('ytCalcVideos', { n: fmt(times * 50) }) : t('ytCalcTimes', { n: fmt(times) }) }));
+      return row;
+    }));
   }
 
   function setStatus(key, params, kind = '') {
@@ -379,6 +428,12 @@ export function initYouTubePanel(root, app) {
       await app.openFiles([new File([bytes], name)]);
     } catch (err) {
       setError(err);
+      // Vídeo de outro canal: a API não deixa baixar. Abre o plano B (baixar pelo player, na página do vídeo).
+      if (err instanceof YouTubeApiError && err.status === 403 && err.reason !== 'quotaExceeded') {
+        fallback.open = true;
+        setText(fbStatus, 'ytFbAfter403');
+        fallback.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+      }
     }
   }
 
@@ -461,6 +516,10 @@ export function initYouTubePanel(root, app) {
     const a = $('.yt-video-link');
     a.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.videoId)}`;
     a.textContent = v.videoId;
+    fbVideo.href = a.href;
+    fbVideo.textContent = v.title || v.videoId;
+    fbStatus.textContent = '';
+    delete fbStatus.dataset.i18n;
     refreshFileOptions();
     if (!langInput.value) langInput.value = getLanguage() === 'pt' ? 'pt-BR' : getLanguage();
     historyAll.checked = false;
@@ -511,12 +570,35 @@ export function initYouTubePanel(root, app) {
     if (root.open) refreshHistory();
   });
 
-  // Custos na ajuda.
-  setText($('.yt-costs'), 'ytCosts', {
-    list: QUOTA_COST.captionsList, download: QUOTA_COST.captionsDownload, insert: QUOTA_COST.captionsInsert,
-    update: QUOTA_COST.captionsUpdate, del: QUOTA_COST.captionsDelete, total: DAILY_QUOTA.toLocaleString(document.documentElement.lang || undefined),
+  // ---- plano B: baixar a legenda pelo player, na página do vídeo no youtube.com ----
+  function grabberMessages() {
+    return { notYouTube: t('ytFbNotYouTube'), noCaptions: t('ytFbNoCaptions'), empty: t('ytFbEmpty') };
+  }
+  function updateBookmarklet() {
+    bookmarklet.href = captionGrabberBookmarklet(grabberMessages());
+  }
+  // Clicar aqui rodaria o código nesta página; o certo é arrastar para a barra de favoritos.
+  bookmarklet.addEventListener('click', (e) => {
+    e.preventDefault();
+    setText(fbStatus, 'ytFbDragHint');
   });
+  $('.yt-fb-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(captionGrabberSource(grabberMessages()));
+      setText(fbStatus, 'ytFbCopied');
+    } catch {
+      setText(fbStatus, 'ytFbCopyFailed');
+    }
+  });
+  fbFile.addEventListener('change', async () => {
+    const files = [...fbFile.files];
+    fbFile.value = '';
+    if (files.length) await app.openFiles(files);
+  });
+  updateBookmarklet();
+
   onLanguageChange(() => {
+    updateBookmarklet();
     showQuota();
     if (current) refreshFileOptions();
   });

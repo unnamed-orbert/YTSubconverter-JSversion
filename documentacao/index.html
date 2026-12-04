@@ -316,6 +316,9 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <p>O YouTube não guarda a versão anterior de uma legenda. Por isso, antes de substituir ou apagar, a página baixa a faixa atual e guarda no <b>histórico</b>, junto com tudo o que foi baixado e enviado. O histórico fica no IndexedDB deste navegador (pode usar boa parte do disco livre, bem mais que os ~5 MB do localStorage) e some se você limpar os dados do site.</p>
   <p>Limites: a API só mostra legendas de vídeos que a conta logada pode editar, então não serve para baixar legendas de vídeos de outras pessoas. É preciso criar um projeto no Google Cloud uma vez e colar o <b>ID do cliente OAuth</b> (os passos estão no próprio painel). Cada projeto tem 10.000 unidades de cota por dia: listar as faixas custa 50, baixar 200, enviar 400, substituir 450 e apagar 50. O login e os envios vão direto do navegador para o Google.</p>
 
+  <p>A <b>calculadora da cota</b> fica no topo do painel: mostra quanto já foi usado hoje, quanto resta e quantas vezes cada operação ainda cabe. O título do painel também mostra o que resta. A conta é feita pelo navegador; se o Google aumentar a cota do seu projeto, mude o valor nela.</p>
+  <p><b>Vídeo de outro canal:</b> a API recusa o download (erro de permissão), e essa trava é do Google. O plano B fica no próprio vídeo escolhido, em <b>Vídeo de outro canal?</b>: arraste o botão <b>⬇ Baixar legenda (YouTube)</b> para os favoritos, abra o vídeo no YouTube, ligue a legenda (CC) e clique no favorito. Ele reaproveita o endereço que o player usou para carregar a legenda e salva um <b>.json3</b> (com cores, posições e estilos), sem gastar cota. Depois é só soltar o arquivo na página para ver no preview. Sem favoritos (no celular, por exemplo), o mesmo código pode ser copiado e colado no console do navegador.</p>
+
   <h2 id="pt-limites">Limitações</h2>
   <h3>Do YouTube</h3>
   <ul>
@@ -631,6 +634,9 @@ const doc = YttDocument.parse(yttText);</code></pre>
   </ul>
   <p>YouTube doesn’t keep the previous version of a subtitle. So before replacing or deleting, the page downloads the current track and keeps it in the <b>history</b>, along with everything downloaded and uploaded. The history lives in this browser’s IndexedDB (it can use a good part of the free disk, far more than localStorage’s ~5 MB) and is gone if you clear the site’s data.</p>
   <p>Limits: the API only shows subtitles of videos the signed-in account can edit, so it can’t download other people’s subtitles. You need to create a Google Cloud project once and paste the <b>OAuth client ID</b> (the steps are in the panel). Each project has 10,000 quota units a day: listing tracks costs 50, downloading 200, uploading 400, replacing 450 and deleting 50. Sign-in and uploads go straight from the browser to Google.</p>
+
+  <p>The <b>quota calculator</b> sits at the top of the panel: it shows how much was used today, how much is left and how many times each operation still fits. The panel title also shows what’s left. The browser does the counting; if Google raises your project’s quota, change the value there.</p>
+  <p><b>Another channel’s video:</b> the API refuses the download (permission error), and that lock is Google’s. Plan B is right in the chosen video, under <b>Another channel’s video?</b>: drag the <b>⬇ Download subtitles (YouTube)</b> button to your bookmarks, open the video on YouTube, turn subtitles (CC) on and click the bookmark. It reuses the address the player used to load the subtitles and saves a <b>.json3</b> (with colors, positions and styles), using no quota. Then drop the file on the page to see it in the preview. Without bookmarks (on a phone, for example), the same code can be copied and pasted into the browser console.</p>
 
   <h2 id="en-limits">Limitations</h2>
   <h3>YouTube's</h3>
@@ -948,6 +954,9 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <p>YouTube no guarda la versión anterior de un subtítulo. Por eso, antes de reemplazar o borrar, la página descarga la pista actual y la guarda en el <b>historial</b>, junto con todo lo descargado y subido. El historial vive en el IndexedDB de este navegador (puede usar buena parte del disco libre, mucho más que los ~5 MB del localStorage) y desaparece si borras los datos del sitio.</p>
   <p>Límites: la API solo muestra subtítulos de videos que la cuenta conectada puede editar, así que no sirve para descargar subtítulos de otras personas. Hay que crear un proyecto en Google Cloud una vez y pegar el <b>ID de cliente de OAuth</b> (los pasos están en el panel). Cada proyecto tiene 10.000 unidades de cuota por día: listar las pistas cuesta 50, descargar 200, subir 400, reemplazar 450 y borrar 50. El inicio de sesión y los envíos van directo del navegador a Google.</p>
 
+  <p>La <b>calculadora de la cuota</b> está arriba del panel: muestra cuánto se usó hoy, cuánto queda y cuántas veces cabe todavía cada operación. El título del panel también muestra lo que queda. La cuenta la hace el navegador; si Google aumenta la cuota de tu proyecto, cambia el valor ahí.</p>
+  <p><b>Video de otro canal:</b> la API rechaza la descarga (error de permiso), y ese bloqueo es de Google. El plan B está en el propio video elegido, en <b>¿Video de otro canal?</b>: arrastra el botón <b>⬇ Descargar subtítulo (YouTube)</b> a los marcadores, abre el video en YouTube, activa el subtítulo (CC) y haz clic en el marcador. Reutiliza la dirección que el reproductor usó para cargar el subtítulo y guarda un <b>.json3</b> (con colores, posiciones y estilos), sin gastar cuota. Después suelta el archivo en la página para verlo en la vista previa. Sin marcadores (en el celular, por ejemplo), el mismo código se puede copiar y pegar en la consola del navegador.</p>
+
   <h2 id="es-limites">Limitaciones</h2>
   <h3>De YouTube</h3>
   <ul>
@@ -1263,6 +1272,9 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   </ul>
   <p>YouTube ne garde pas la version précédente d’un sous-titre. Avant de remplacer ou supprimer, la page télécharge donc la piste actuelle et la garde dans l’<b>historique</b>, avec tout ce qui a été téléchargé et envoyé. L’historique est dans l’IndexedDB de ce navigateur (il peut utiliser une bonne partie du disque libre, bien plus que les ~5 Mo du localStorage) et disparaît si vous effacez les données du site.</p>
   <p>Limites : l’API ne montre que les sous-titres des vidéos que le compte connecté peut modifier ; elle ne sert donc pas à télécharger les sous-titres d’autres personnes. Il faut créer un projet Google Cloud une fois et coller l’<b>ID client OAuth</b> (les étapes sont dans le panneau). Chaque projet a 10 000 unités de quota par jour : lister les pistes coûte 50, télécharger 200, envoyer 400, remplacer 450 et supprimer 50. La connexion et les envois vont directement du navigateur à Google.</p>
+
+  <p>La <b>calculatrice du quota</b> est en haut du panneau : elle montre ce qui a été utilisé aujourd’hui, ce qui reste et combien de fois chaque opération est encore possible. Le titre du panneau affiche aussi ce qui reste. Le navigateur fait le compte ; si Google augmente le quota de votre projet, changez la valeur.</p>
+  <p><b>Vidéo d’une autre chaîne :</b> l’API refuse le téléchargement (erreur d’autorisation), et ce verrou vient de Google. Le plan B se trouve dans la vidéo choisie, sous <b>Vidéo d’une autre chaîne ?</b> : glissez le bouton <b>⬇ Télécharger le sous-titre (YouTube)</b> dans vos favoris, ouvrez la vidéo sur YouTube, activez les sous-titres (CC) et cliquez sur le favori. Il réutilise l’adresse que le lecteur a utilisée pour charger le sous-titre et enregistre un <b>.json3</b> (avec couleurs, positions et styles), sans quota. Déposez ensuite le fichier sur la page pour l’aperçu. Sans favoris (sur téléphone, par exemple), le même code peut être copié et collé dans la console du navigateur.</p>
 
   <h2 id="fr-limites">Limites</h2>
   <h3>De YouTube</h3>

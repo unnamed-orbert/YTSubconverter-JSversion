@@ -259,3 +259,23 @@ button:hover { border-color: var(--accent); }
 #results a.btn, #results button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 .preview-head a.btn { white-space: normal; overflow-wrap: anywhere; }
 .options .check select { max-width: 100%; }
+.ytapi .yt-quota-badge { font-weight: 400; font-size: .85rem; color: var(--muted); }
+.ytapi .yt-calc, .ytapi .yt-fallback { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; margin: 8px 0; background: var(--bg); }
+.ytapi .yt-calc > summary, .ytapi .yt-fallback > summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+.ytapi .yt-calc-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+.ytapi .yt-calc-fill { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.ytapi .yt-calc-fill.warn { background: var(--warn); }
+.ytapi .yt-calc-fill.bad { background: var(--err); }
+.ytapi .yt-calc-summary { margin: 4px 0; font-size: .9rem; }
+.ytapi .yt-calc-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.ytapi .yt-calc-table th, .ytapi .yt-calc-table td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.ytapi .yt-calc-table th:not(:first-child), .ytapi .yt-calc-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+.ytapi .yt-calc-table tr.none td { color: var(--err); }
+.ytapi .yt-calc-controls input { width: 7em; font: inherit; padding: 2px 4px; margin-left: 4px; }
+.ytapi .yt-fallback ol { padding-left: 1.4em; margin: 6px 0; font-size: .9rem; }
+.ytapi .yt-fallback[open] { border-color: var(--accent); }
+.ytapi .yt-bookmarklet { cursor: grab; }
+.ytapi .yt-fb-open { cursor: pointer; }
+.ytapi .btn-like { display: inline-block; font-weight: 600; padding: 6px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); }
+.ytapi .btn-like:hover { border-color: var(--accent); }

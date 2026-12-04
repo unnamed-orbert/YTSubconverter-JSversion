@@ -97,3 +97,14 @@ test('nomes e extensões', () => {
   assert.equal(guessCaptionExt(new TextEncoder().encode('0:00:01.000,0:00:02.000\nOi')), '.sbv');
   assert.match(quotaDay(new Date('2026-12-04T07:30:00Z')), /^2026-12-03$/);
 });
+
+test('plano B: o código do favorito é JavaScript válido e pede json3', async () => {
+  const { captionGrabberSource, captionGrabberBookmarklet } = await import('../src/youtube/bookmarklet.js');
+  const msgs = { notYouTube: 'a "x"', noCaptions: "b 'y'", empty: 'c' };
+  const src = captionGrabberSource(msgs);
+  assert.doesNotThrow(() => new Function(src));
+  const bm = captionGrabberBookmarklet(msgs);
+  assert.ok(bm.startsWith('javascript:'));
+  assert.doesNotThrow(() => new Function(decodeURIComponent(bm.slice(11))));
+  assert.ok(src.includes("'fmt','json3'"));
+});

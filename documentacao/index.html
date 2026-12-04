@@ -28,7 +28,7 @@
   <article data-lang="pt" lang="pt-BR">
   <h1>Documentação</h1>
   <p class="sub">Tudo o que o conversor faz: formatos, conversões, tags e estilos, as opções da página, a linha de comando e as limitações.
-    É um port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que gera o mesmo .ytt que o programa original e roda inteiro no navegador. Versão atual: YTSubConverter JS 1.14.0, baseado no YTSubConverter 1.6.6 (também no rodapé).</p>
+    É um port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que gera o mesmo .ytt que o programa original e roda inteiro no navegador. Versão atual: YTSubConverter JS 1.15.0, baseado no YTSubConverter 1.6.6 (também no rodapé).</p>
 
   <nav class="toc"><ol>
     <li><a href="#pt-formatos">Formatos e detecção</a></li>
@@ -203,7 +203,8 @@
   <p class="tip">Os arquivos nunca saem do seu computador: a conversão roda no navegador, com os mesmos módulos da linha de comando.</p>
 
   <h2 id="pt-taxa">Deixar o arquivo mais leve</h2>
-  <p>O YouTube só mostra a legenda se a <b>taxa</b> couber: o json3 compactado, em bits, dividido pela duração do vídeo em segundos. No navegador o limite é <b>10240 bits/s</b> (README do YTSubConverter original), e no celular os testes indicam o mesmo limite.
+  <p>A <b>taxa</b> é o json3 compactado, em bits, dividido pela duração do vídeo em segundos. No navegador o limite recomendado é <b>10240 bits/s</b> (README do YTSubConverter original), e no celular os testes indicam o mesmo limite.
+    O README diz que acima disso a legenda não aparece, mas nos testes de 04/12/2026 o limite não foi aplicado de verdade: acima dele vira um <b>"talvez não funcione"</b>. A legenda ainda pode aparecer, mas pode demorar para carregar ou travar a página do vídeo (um .ytt de 13,8 MB, uns 40% acima do limite, funcionou).
     Na <b>TV</b> não há número documentado: nos testes de 29/11/2026 uma legenda de <b>310 bits/s</b> funcionou, e o limite estimado fica abaixo de <b>500 bits/s</b> (ainda não testado).
     Uma legenda com muitos efeitos passa disso fácil, porque o .ytt não tem animação e cada quadro vira um <code>&lt;p&gt;</code>. Veja a taxa na <a href="#pt-preview">calculadora de taxa</a>.</p>
   <p>As opções abaixo ficam na página e na linha de comando, são experimentais e estão desligadas por padrão. Elas só mudam o .ytt gerado, trocando um pouco do efeito por um arquivo menor. Com qualquer uma ligada, a calculadora mostra a taxa sem elas e com elas.</p>
@@ -311,6 +312,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <ul>
     <li><b>Baixar</b>: vem o arquivo como foi enviado (o .ytt original, se foi um .ytt) ou convertido pelo YouTube em .srt, .vtt, .ttml ou .sbv. O arquivo abre direto no conversor, com preview e recuperação de tags.</li>
     <li><b>Substituir</b>: troca o arquivo da faixa por um já convertido na página ou por um do computador. O idioma e o nome continuam; para mudar o nome, envie como faixa nova e apague a antiga.</li>
+    <li>Antes de enviar (substituir ou faixa nova), a página confere o arquivo. A API aceita legendas de até <b>100 MB</b>; acima disso o envio é recusado. Um .ytt ou .json3 acima da <a href="#pt-taxa">taxa recomendada</a> (10240 bits/s na duração do vídeo, que a página pergunta à API por 1 unidade de cota) ainda pode ser enviado: a página avisa que a legenda talvez não funcione, ou demore e trave a página do vídeo, e pede confirmação.</li>
     <li><b>Apagar</b> a faixa, ou <b>Enviar como faixa nova</b> com idioma, nome e opção de rascunho.</li>
   </ul>
   <p>O YouTube não guarda a versão anterior de uma legenda. Por isso, antes de substituir ou apagar, a página baixa a faixa atual e guarda no <b>histórico</b>, junto com tudo o que foi baixado e enviado. O histórico fica no IndexedDB deste navegador (pode usar boa parte do disco livre, bem mais que os ~5 MB do localStorage) e some se você limpar os dados do site.</p>
@@ -322,7 +324,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <h2 id="pt-limites">Limitações</h2>
   <h3>Do YouTube</h3>
   <ul>
-    <li>No navegador, a legenda não aparece se o tamanho do arquivo (em bits, convertido para json3 e compactado) dividido pela duração do vídeo em segundos passar de 10240. É difícil chegar lá, mas efeitos pesados chegam.</li>
+    <li>No navegador, o tamanho do arquivo (em bits, convertido para json3 e compactado) dividido pela duração do vídeo em segundos deve ficar até 10240. Acima disso a legenda talvez não funcione: pode aparecer, mas demorar para carregar ou travar a página do vídeo. É difícil chegar lá, mas efeitos pesados chegam.</li>
     <li>No celular, os testes indicam o mesmo limite de taxa do navegador, e legendas com muitos efeitos (transformações, fades, movimentos) podem nem aparecer como opção.</li>
     <li>Na TV o limite não é documentado: 310 bits/s funcionou nos testes e o limite estimado fica abaixo de 500 bits/s. Veja <a href="#pt-taxa">deixar o arquivo mais leve</a>.</li>
     <li>Os apps de celular ignoram o fundo: mostram sempre um retângulo preto. Para texto escuro, o conversor adiciona uma cópia clara invisível que só o Android mostra; no iOS o texto escuro fica ilegível.</li>
@@ -347,7 +349,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <article data-lang="en" lang="en" hidden>
   <h1>Documentation</h1>
   <p class="sub">Everything the converter does: formats, conversions, tags and styles, the page's options, the command line and the limitations.
-    It is a JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> that produces the same .ytt as the original program and runs entirely in the browser. Current version: YTSubConverter JS 1.14.0, based on YTSubConverter 1.6.6 (also in the footer).</p>
+    It is a JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> that produces the same .ytt as the original program and runs entirely in the browser. Current version: YTSubConverter JS 1.15.0, based on YTSubConverter 1.6.6 (also in the footer).</p>
 
   <nav class="toc"><ol>
     <li><a href="#en-formats">Formats and detection</a></li>
@@ -522,7 +524,8 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <p class="tip">Files never leave your computer: the conversion runs in the browser, with the same modules as the command line.</p>
 
   <h2 id="en-rate">Making the file lighter</h2>
-  <p>YouTube only shows the subtitles if the <b>rate</b> fits: the compressed json3, in bits, divided by the video length in seconds. In the browser the limit is <b>10240 bits/s</b> (original YTSubConverter README), and tests point to the same limit on phones.
+  <p>The <b>rate</b> is the compressed json3, in bits, divided by the video length in seconds. In the browser the recommended limit is <b>10240 bits/s</b> (original YTSubConverter README), and tests point to the same limit on phones.
+    The README says the subtitles don’t show above it, but in tests on 2026-12-04 the limit wasn’t actually enforced: above it they become a <b>“may not work”</b>. They can still show, but may load slowly or freeze the video page (a 13.8 MB .ytt, about 40% over the limit, worked).
     On <b>TV</b> there is no documented number: in tests on 2026-11-29 a <b>310 bits/s</b> subtitle worked, and the estimated limit is below <b>500 bits/s</b> (not tested yet).
     Subtitles with many effects go over that easily, because .ytt has no animation and every frame becomes a <code>&lt;p&gt;</code>. Check the rate in the <a href="#en-preview">rate calculator</a>.</p>
   <p>The options below are on the page and on the command line, are experimental and are off by default. They only change the generated .ytt, trading a bit of the effect for a smaller file. With any of them on, the calculator shows the rate without and with them.</p>
@@ -630,6 +633,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
   <ul>
     <li><b>Download</b>: you get the file as uploaded (the original .ytt, if it was a .ytt) or converted by YouTube to .srt, .vtt, .ttml or .sbv. It opens right in the converter, with preview and tag recovery.</li>
     <li><b>Replace</b>: swaps the track’s file for one already converted on the page or one from your computer. The language and name stay; to rename, upload as a new track and delete the old one.</li>
+    <li>Before uploading (replace or new track), the page checks the file. The API accepts subtitles up to <b>100 MB</b>; above that the upload is refused. A .ytt or .json3 over the <a href="#en-rate">recommended rate</a> (10240 bits/s over the video length, which the page asks the API for at 1 quota unit) can still be uploaded: the page warns that the subtitles may not work, or may load slowly and freeze the video page, and asks you to confirm.</li>
     <li><b>Delete</b> the track, or <b>Upload as new track</b> with language, name and a draft option.</li>
   </ul>
   <p>YouTube doesn’t keep the previous version of a subtitle. So before replacing or deleting, the page downloads the current track and keeps it in the <b>history</b>, along with everything downloaded and uploaded. The history lives in this browser’s IndexedDB (it can use a good part of the free disk, far more than localStorage’s ~5 MB) and is gone if you clear the site’s data.</p>
@@ -641,7 +645,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
   <h2 id="en-limits">Limitations</h2>
   <h3>YouTube's</h3>
   <ul>
-    <li>In browsers, the subtitles don't show if the file size (in bits, converted to json3 and compressed) divided by the video length in seconds exceeds 10240. It's hard to reach, but heavy effects can.</li>
+    <li>In browsers, the file size (in bits, converted to json3 and compressed) divided by the video length in seconds should stay within 10240. Above it the subtitles may not work: they can show, but may load slowly or freeze the video page. It's hard to reach, but heavy effects can.</li>
     <li>On mobile, tests point to the same rate limit as the browser, and subtitles with many effects (transforms, fades, movement) may not even be offered as an option.</li>
     <li>On TV the limit isn't documented: 310 bits/s worked in tests and the estimated limit is below 500 bits/s. See <a href="#en-rate">making the file lighter</a>.</li>
     <li>The mobile apps ignore the background and always show a black box. For dark text, the converter adds an invisible bright copy that only Android shows; on iOS dark text stays unreadable.</li>
@@ -666,7 +670,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
   <article data-lang="es" lang="es" hidden>
   <h1>Documentación</h1>
   <p class="sub">Todo lo que hace el conversor: formatos, conversiones, etiquetas y estilos, las opciones de la página, la línea de comandos y las limitaciones.
-    Es un port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que genera el mismo .ytt que el programa original y funciona entero en el navegador. Versión actual: YTSubConverter JS 1.14.0, basado en YTSubConverter 1.6.6 (también en el pie de página).</p>
+    Es un port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que genera el mismo .ytt que el programa original y funciona entero en el navegador. Versión actual: YTSubConverter JS 1.15.0, basado en YTSubConverter 1.6.6 (también en el pie de página).</p>
 
   <nav class="toc"><ol>
     <li><a href="#es-formatos">Formatos y detección</a></li>
@@ -841,7 +845,8 @@ const doc = YttDocument.parse(yttText);</code></pre>
   <p class="tip">Los archivos nunca salen de tu computadora: la conversión se hace en el navegador, con los mismos módulos que la línea de comandos.</p>
 
   <h2 id="es-tasa">Aligerar el archivo</h2>
-  <p>YouTube solo muestra el subtítulo si la <b>tasa</b> cabe: el json3 comprimido, en bits, dividido por la duración del video en segundos. En el navegador el límite es <b>10240 bits/s</b> (README del YTSubConverter original), y en el móvil las pruebas indican el mismo límite.
+  <p>La <b>tasa</b> es el json3 comprimido, en bits, dividido por la duración del video en segundos. En el navegador el límite recomendado es <b>10240 bits/s</b> (README del YTSubConverter original), y en el móvil las pruebas indican el mismo límite.
+    El README dice que por encima el subtítulo no aparece, pero en las pruebas del 04/12/2026 el límite no se aplicó de verdad: por encima pasa a ser un <b>"quizá no funcione"</b>. El subtítulo todavía puede aparecer, pero puede tardar en cargar o trabar la página del video (un .ytt de 13,8 MB, un 40% por encima del límite, funcionó).
     En la <b>TV</b> no hay número documentado: en las pruebas del 29/11/2026 un subtítulo de <b>310 bits/s</b> funcionó, y el límite estimado queda por debajo de <b>500 bits/s</b> (todavía sin probar).
     Un subtítulo con muchos efectos lo supera fácil, porque el .ytt no tiene animación y cada cuadro se vuelve un <code>&lt;p&gt;</code>. Mira la tasa en la <a href="#es-preview">calculadora de tasa</a>.</p>
   <p>Las opciones de abajo están en la página y en la línea de comandos, son experimentales y están desactivadas por defecto. Solo cambian el .ytt generado, cambiando un poco del efecto por un archivo más pequeño. Con cualquiera activada, la calculadora muestra la tasa sin ellas y con ellas.</p>
@@ -949,6 +954,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <ul>
     <li><b>Descargar</b>: llega el archivo como se subió (el .ytt original, si era un .ytt) o convertido por YouTube a .srt, .vtt, .ttml o .sbv. Se abre directo en el conversor, con vista previa y recuperación de etiquetas.</li>
     <li><b>Reemplazar</b>: cambia el archivo de la pista por uno ya convertido en la página o por uno del equipo. El idioma y el nombre se mantienen; para cambiar el nombre, súbelo como pista nueva y borra la vieja.</li>
+    <li>Antes de subir (reemplazar o pista nueva), la página revisa el archivo. La API acepta subtítulos de hasta <b>100 MB</b>; por encima la subida se rechaza. Un .ytt o .json3 por encima de la <a href="#es-tasa">tasa recomendada</a> (10240 bits/s sobre la duración del video, que la página le pide a la API por 1 unidad de cuota) todavía se puede subir: la página avisa que el subtítulo quizá no funcione, o tarde y trabe la página del video, y pide confirmación.</li>
     <li><b>Borrar</b> la pista, o <b>Subir como pista nueva</b> con idioma, nombre y opción de borrador.</li>
   </ul>
   <p>YouTube no guarda la versión anterior de un subtítulo. Por eso, antes de reemplazar o borrar, la página descarga la pista actual y la guarda en el <b>historial</b>, junto con todo lo descargado y subido. El historial vive en el IndexedDB de este navegador (puede usar buena parte del disco libre, mucho más que los ~5 MB del localStorage) y desaparece si borras los datos del sitio.</p>
@@ -960,7 +966,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <h2 id="es-limites">Limitaciones</h2>
   <h3>De YouTube</h3>
   <ul>
-    <li>En el navegador, el subtítulo no aparece si el tamaño del archivo (en bits, convertido a json3 y comprimido) dividido por la duración del video en segundos pasa de 10240. Es difícil llegar, pero los efectos pesados lo consiguen.</li>
+    <li>En el navegador, el tamaño del archivo (en bits, convertido a json3 y comprimido) dividido por la duración del video en segundos debería quedar hasta 10240. Por encima el subtítulo quizá no funcione: puede aparecer, pero tardar en cargar o trabar la página del video. Es difícil llegar, pero los efectos pesados lo consiguen.</li>
     <li>En el móvil, las pruebas indican el mismo límite de tasa del navegador, y los subtítulos con muchos efectos (transformaciones, fundidos, movimientos) pueden ni siquiera aparecer como opción.</li>
     <li>En la TV el límite no está documentado: 310 bits/s funcionó en las pruebas y el límite estimado queda por debajo de 500 bits/s. Mira <a href="#es-tasa">aligerar el archivo</a>.</li>
     <li>Las apps móviles ignoran el fondo: siempre muestran un rectángulo negro. Para el texto oscuro, el conversor agrega una copia clara invisible que solo muestra Android; en iOS el texto oscuro queda ilegible.</li>
@@ -985,7 +991,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <article data-lang="fr" lang="fr" hidden>
   <h1>Documentation</h1>
   <p class="sub">Tout ce que fait le convertisseur : formats, conversions, balises et styles, les options de la page, la ligne de commande et les limites.
-    C'est un portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> qui produit le même .ytt que le programme d'origine et fonctionne entièrement dans le navigateur. Version actuelle : YTSubConverter JS 1.14.0, basé sur YTSubConverter 1.6.6 (aussi en pied de page).</p>
+    C'est un portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> qui produit le même .ytt que le programme d'origine et fonctionne entièrement dans le navigateur. Version actuelle : YTSubConverter JS 1.15.0, basé sur YTSubConverter 1.6.6 (aussi en pied de page).</p>
 
   <nav class="toc"><ol>
     <li><a href="#fr-formats">Formats et détection</a></li>
@@ -1160,7 +1166,8 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <p class="tip">Les fichiers ne quittent jamais votre ordinateur : la conversion se fait dans le navigateur, avec les mêmes modules que la ligne de commande.</p>
 
   <h2 id="fr-taux">Alléger le fichier</h2>
-  <p>YouTube n’affiche le sous-titre que si le <b>débit</b> tient : le json3 compressé, en bits, divisé par la durée de la vidéo en secondes. Dans le navigateur la limite est de <b>10240 bits/s</b> (README du YTSubConverter d’origine), et sur mobile les tests indiquent la même limite.
+  <p>Le <b>débit</b> est le json3 compressé, en bits, divisé par la durée de la vidéo en secondes. Dans le navigateur la limite recommandée est de <b>10240 bits/s</b> (README du YTSubConverter d’origine), et sur mobile les tests indiquent la même limite.
+    Le README dit qu’au-delà le sous-titre ne s’affiche pas, mais lors des tests du 04/12/2026 la limite n’était pas vraiment appliquée : au-delà, il devient un <b>« risque de ne pas marcher »</b>. Il peut encore s’afficher, mais charger lentement ou figer la page de la vidéo (un .ytt de 13,8 Mo, environ 40 % au-dessus de la limite, a marché).
     Sur <b>TV</b> aucun chiffre n’est documenté : lors des tests du 29/11/2026 un sous-titre à <b>310 bits/s</b> a fonctionné, et la limite estimée est sous <b>500 bits/s</b> (pas encore testé).
     Un sous-titre avec beaucoup d’effets dépasse facilement, car le .ytt n’a pas d’animation et chaque image devient un <code>&lt;p&gt;</code>. Voir le débit dans la <a href="#fr-apercu">calculatrice de débit</a>.</p>
   <p>Les options ci-dessous sont sur la page et en ligne de commande, sont expérimentales et désactivées par défaut. Elles ne changent que le .ytt produit, en échangeant un peu de l’effet contre un fichier plus petit. Avec l’une d’elles activée, la calculatrice affiche le débit sans et avec elles.</p>
@@ -1268,6 +1275,7 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   <ul>
     <li><b>Télécharger</b> : vous obtenez le fichier tel qu’envoyé (le .ytt d’origine, si c’était un .ytt) ou converti par YouTube en .srt, .vtt, .ttml ou .sbv. Il s’ouvre directement dans le convertisseur, avec aperçu et récupération des balises.</li>
     <li><b>Remplacer</b> : change le fichier de la piste par un fichier déjà converti sur la page ou un fichier de l’ordinateur. La langue et le nom restent ; pour renommer, envoyez une nouvelle piste et supprimez l’ancienne.</li>
+    <li>Avant l’envoi (remplacer ou nouvelle piste), la page vérifie le fichier. L’API accepte les sous-titres jusqu’à <b>100 Mo</b> ; au-delà, l’envoi est refusé. Un .ytt ou .json3 au-dessus du <a href="#fr-taux">débit recommandé</a> (10240 bits/s sur la durée de la vidéo, que la page demande à l’API pour 1 unité de quota) peut quand même être envoyé : la page prévient que le sous-titre risque de ne pas marcher, ou de charger lentement et figer la page de la vidéo, et demande confirmation.</li>
     <li><b>Supprimer</b> la piste, ou <b>Envoyer comme nouvelle piste</b> avec langue, nom et option brouillon.</li>
   </ul>
   <p>YouTube ne garde pas la version précédente d’un sous-titre. Avant de remplacer ou supprimer, la page télécharge donc la piste actuelle et la garde dans l’<b>historique</b>, avec tout ce qui a été téléchargé et envoyé. L’historique est dans l’IndexedDB de ce navigateur (il peut utiliser une bonne partie du disque libre, bien plus que les ~5 Mo du localStorage) et disparaît si vous effacez les données du site.</p>
@@ -1279,7 +1287,7 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   <h2 id="fr-limites">Limites</h2>
   <h3>De YouTube</h3>
   <ul>
-    <li>Dans le navigateur, le sous-titre ne s'affiche pas si la taille du fichier (en bits, converti en json3 et compressé) divisée par la durée de la vidéo en secondes dépasse 10240. C'est difficile à atteindre, mais les effets lourds y arrivent.</li>
+    <li>Dans le navigateur, la taille du fichier (en bits, converti en json3 et compressé) divisée par la durée de la vidéo en secondes devrait rester sous 10240. Au-delà, le sous-titre risque de ne pas marcher : il peut s'afficher, mais charger lentement ou figer la page de la vidéo. C'est difficile à atteindre, mais les effets lourds y arrivent.</li>
     <li>Sur mobile, les tests indiquent la même limite de débit que le navigateur, et les sous-titres avec beaucoup d'effets (transformations, fondus, mouvements) peuvent ne même pas être proposés.</li>
     <li>Sur TV la limite n’est pas documentée : 310 bits/s a fonctionné lors des tests et la limite estimée est sous 500 bits/s. Voir <a href="#fr-taux">alléger le fichier</a>.</li>
     <li>Les applications mobiles ignorent le fond et affichent toujours un rectangle noir. Pour le texte sombre, le convertisseur ajoute une copie claire invisible que seul Android affiche ; sur iOS le texte sombre reste illisible.</li>
@@ -1301,7 +1309,7 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   <p class="tip">Rarement utilisés et non portés : le mode « visuel » de la sortie .ass de l'original (<code>VisualizingAssDocument</code>) et la fenêtre des options de style. Un <code>StyleOptions.xml</code> de l'original est toujours lu, si vous en avez un.</p>
   </article>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.14.0, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script type="module" src="../documentacao/docs.js"></script>
 </body>

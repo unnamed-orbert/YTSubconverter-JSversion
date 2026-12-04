@@ -108,3 +108,15 @@ test('plano B: o código do favorito é JavaScript válido e pede json3', async 
   assert.doesNotThrow(() => new Function(decodeURIComponent(bm.slice(11))));
   assert.ok(src.includes("'fmt','json3'"));
 });
+
+test('duração ISO 8601 do vídeo e limite de 100 MB do envio', async () => {
+  const { parseIsoDuration, MAX_CAPTION_BYTES } = await import('../src/youtube/api.js');
+  assert.equal(parseIsoDuration('PT1H2M3S'), 3723000);
+  assert.equal(parseIsoDuration('PT45S'), 45000);
+  assert.equal(parseIsoDuration('PT10M'), 600000);
+  assert.equal(parseIsoDuration('P1DT1S'), 86401000);
+  assert.equal(parseIsoDuration('P0D'), null);
+  assert.equal(parseIsoDuration(''), null);
+  assert.equal(parseIsoDuration(undefined), null);
+  assert.equal(MAX_CAPTION_BYTES, 100 * 1024 * 1024);
+});

@@ -21,6 +21,13 @@ export const QUOTA_COST = {
   captionsDelete: 50,
 };
 
+/**
+ * Maior arquivo de legenda que a API aceita (captions.insert/update: "Maximum file size: 100MB").
+ * O limite de taxa do player (10240 bits/s, ver rate.js) não impede o envio: acima dele a legenda talvez não funcione,
+ * mas a API aceita e o envio é liberado com um aviso (teste do Carlos, 04/12/2026).
+ */
+export const MAX_CAPTION_BYTES = 100 * 1024 * 1024;
+
 /** Formatos que a API converte no download (tfmt). Sem tfmt vem o arquivo como foi enviado (ex.: o .ytt original). */
 export const DOWNLOAD_FORMATS = ['sbv', 'scc', 'srt', 'ttml', 'vtt'];
 
@@ -175,6 +182,13 @@ export class YouTubeApi {
     }));
   }
 
+  /** Duração do vídeo em ms (contentDetails.duration), ou null. */
+  async videoDurationMs(videoId) {
+    const q = new URLSearchParams({ part: 'contentDetails', id: videoId });
+    const data = await this.json('videos', `${API_BASE}/videos?${q}`);
+    return parseIsoDuration(data?.items?.[0]?.contentDetails?.duration);
+  }
+
   /**
    * Faixas de legenda do vídeo (só para quem pode editar o vídeo; senão a API responde 403).
    * @returns {Promise<{id: string, language: string, name: string, trackKind: string, isDraft: boolean, lastUpdated: string, status: string}[]>}
@@ -236,6 +250,15 @@ export class YouTubeApi {
  */
 export function quotaDay(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** Duração ISO 8601 da API (ex.: "PT1H2M3S", "P1DT2H") em ms, ou null. */
+export function parseIsoDuration(text) {
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(String(text ?? ''));
+  if (!m || text === 'P' || text === 'PT') return null;
+  const [, d = 0, h = 0, min = 0, sec = 0] = m;
+  const ms = (((Number(d) * 24 + Number(h)) * 60 + Number(min)) * 60 + Number(sec)) * 1000;
+  return ms > 0 ? ms : null;
 }
 
 /** Nome de arquivo seguro a partir do título do vídeo e do idioma da faixa. */

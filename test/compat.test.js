@@ -95,5 +95,7 @@ test('taxa: acima de 500 bits/s a TV fica vermelha; entre 310 e 500, não testad
   assert.equal(long.devices.tv.level, 'ok');
   const over = await checkCompatibility(text, { durationMs: (bits / 20000) * 1000 });
   assert.equal(over.devices.pc.notes[0].key, 'compatRateOver');
-  assert.equal(over.devices.phone.level, 'bad');
+  // Acima do limite a legenda ainda pode funcionar (teste de 04/12/2026): é aviso, não erro.
+  assert.equal(over.devices.pc.level, 'warn');
+  assert.equal(over.devices.phone.level, 'warn');
 });

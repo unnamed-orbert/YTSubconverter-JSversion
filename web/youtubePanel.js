@@ -2,7 +2,8 @@
 // ID do cliente OAuth do projeto do próprio usuário), playlist ou link -> vídeo -> faixas de legenda, e daí baixar
 // (abre no conversor) ou substituir/enviar. Antes de substituir ou apagar, a faixa atual vai para o histórico
 // (captionHistory.js), porque o YouTube não guarda a versão anterior.
-import { YouTubeApi, YouTubeApiError, parseYouTubeLink, SCOPE, DAILY_QUOTA, QUOTA_COST, quotaDay, captionFileName, guessCaptionExt } from '../src/youtube/api.js';
+import { YouTubeApi, YouTubeApiError, parseYouTubeLink, SCOPE, DAILY_QUOTA, QUOTA_COST, quotaDay, captionFileName, guessCaptionExt, MAX_CAPTION_BYTES } from '../src/youtube/api.js';
+import { BROWSER_LIMIT_BITS_PER_SECOND, gzipSize, measureSubtitleRate, rateVerdict } from '../src/rate.js';
 import { addRecord, listRecords, deleteRecord, storageEstimate } from './captionHistory.js';
 import { onLanguageChange, setText, t, getLanguage } from './i18n.js';
 import { captionGrabberBookmarklet, captionGrabberSource } from '../src/youtube/bookmarklet.js';
@@ -398,6 +399,37 @@ export function initYouTubePanel(root, app) {
     throw new Error(t('ytNeedFile'));
   }
 
+  /**
+   * Antes de enviar: acima de 100 MB a API recusa. Um .ytt/.json3 acima da taxa recomendada (10240 bits/s) ainda é
+   * enviado, mas só depois de confirmar o aviso de que talvez não funcione (pode demorar ou travar a página do vídeo).
+   * @returns {Promise<boolean>} false se a pessoa desistiu
+   */
+  async function checkBeforeSend(bytes) {
+    if (bytes.length > MAX_CAPTION_BYTES) throw new Error(t('ytTooBig', { size: formatBytes(bytes.length), max: formatBytes(MAX_CAPTION_BYTES) }));
+    const ext = guessCaptionExt(bytes);
+    if (ext !== '.ytt' && ext !== '.json3') return true;
+    setStatus('ytCheckingRate');
+    let durationMs = null;
+    try {
+      durationMs = await api.videoDurationMs(current.video.videoId);
+    } catch (err) {
+      console.warn(err);
+    }
+    let verdict;
+    try {
+      const stats = measureSubtitleRate(new TextDecoder().decode(bytes));
+      verdict = rateVerdict(await gzipSize(stats.json3Text), durationMs ?? stats.lastEnd);
+    } catch (err) {
+      console.warn(err);
+      return true;
+    }
+    if (verdict.status !== 'over') return true;
+    const params = { bps: Math.round(verdict.bitsPerSecond), limit: BROWSER_LIMIT_BITS_PER_SECOND, pct: Math.round(verdict.ratio * 100) };
+    if (confirm(t('ytConfirmHeavy', params))) return true;
+    setStatus('ytHeavyCancelled');
+    return false;
+  }
+
   function trackLabel(tr) {
     return [tr.language, tr.name].filter(Boolean).join(' · ') || tr.id;
   }
@@ -441,9 +473,10 @@ export function initYouTubePanel(root, app) {
     try {
       const file = await chosenFile();
       if (!confirm(t('ytConfirmReplace', { track: trackLabel(tr), file: file.name, video: current.video.title }))) return;
+      const bytes = new Uint8Array(await file.blob.arrayBuffer());
+      if (!(await checkBeforeSend(bytes))) return;
       await backup(tr);
       setStatus('ytSending');
-      const bytes = new Uint8Array(await file.blob.arrayBuffer());
       await api.updateCaption(tr.id, bytes, { isDraft: draftCheck.checked });
       await addRecord({ kind: 'sent', videoId: current.video.videoId, videoTitle: current.video.title, captionId: tr.id, language: tr.language, name: tr.name, fileName: file.name, blob: new Blob([bytes]) }).catch((e) => console.error(e));
       await refreshHistory();
@@ -472,8 +505,9 @@ export function initYouTubePanel(root, app) {
       const language = langInput.value.trim();
       if (!language) throw new Error(t('ytNeedLang'));
       const file = await chosenFile();
-      setStatus('ytSending');
       const bytes = new Uint8Array(await file.blob.arrayBuffer());
+      if (!(await checkBeforeSend(bytes))) return;
+      setStatus('ytSending');
       const res = await api.insertCaption(current.video.videoId, { language, name: nameInput.value.trim(), isDraft: draftCheck.checked }, bytes);
       await addRecord({ kind: 'sent', videoId: current.video.videoId, videoTitle: current.video.title, captionId: res?.id ?? null, language, name: nameInput.value.trim(), fileName: file.name, blob: new Blob([bytes]) }).catch((e) => console.error(e));
       await refreshHistory();

@@ -1,7 +1,8 @@
 // Aviso de compatibilidade de um .ytt por aparelho (PC, celular, TV), mostrado na lista de arquivos convertidos.
 //
 // Taxa: o limite do navegador vem do README do YTSubConverter original (10240 bits/s, ver rate.js). No celular o
-// limite parece o mesmo do navegador (teste do Carlos). Na TV não há número documentado: 310 bits/s funcionou e o
+// limite parece o mesmo do navegador (teste do Carlos). Acima dele a legenda ainda pode funcionar (teste de 04/12/2026),
+// então passar do limite é aviso, não erro. Na TV não há número documentado: 310 bits/s funcionou e o
 // limite estimado fica abaixo de 500 (testes do Carlos, 2026-11-29).
 // Legibilidade no celular: as mesmas regras do "Testar como usuário de smartphone" (web/phoneSim.js), que seguem o
 // README original: fundo sempre preto opaco; o Android ignora a transparência (e mostra a cópia clara do texto
@@ -108,7 +109,7 @@ export async function checkCompatibility(ytt, { durationMs } = {}) {
   const browser = rateVerdict(compressed, ms, BROWSER_LIMIT_BITS_PER_SECOND);
   const tv = rateVerdict(compressed, ms, TV_ESTIMATE_BITS_PER_SECOND);
   const rateParams = { bps: bps(browser), limit: BROWSER_LIMIT_BITS_PER_SECOND, pct: pct(browser) };
-  const rateNote = browser.status === 'ok' ? null : { key: browser.status === 'over' ? 'compatRateOver' : 'compatRateNear', level: browser.status === 'over' ? 'bad' : 'warn', params: rateParams };
+  const rateNote = browser.status === 'ok' ? null : { key: browser.status === 'over' ? 'compatRateOver' : 'compatRateNear', level: 'warn', params: rateParams };
 
   const pc = { notes: rateNote ? [rateNote] : [] };
 

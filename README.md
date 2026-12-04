@@ -171,13 +171,16 @@ the `wp` anchor moves to the edge side and `ah` is shifted so the text stays whe
 (`ws`) keeps the original anchor, so multi-line text stays centered.
 
 **Rate calculator** (top of the preview's debug area; `src/rate.js`, `web/ratePanel.js`): `.ytt` and json3 size,
-`<p>`/`<s>`/`<pen>`/`<ws>`/`<wp>` counts, the compressed json3 in bits per second of video against the 10240 bits/s browser
+`<p>`/`<s>`/`<pen>`/`<ws>`/`<wp>` counts, the compressed json3 in bits per second of video against the recommended 10240 bits/s browser
 limit from the original README, the events-per-second peak and the heaviest 10 s stretches. Type the video length if
 the video is longer than the subtitles.
 
-**Lighter file for subtitles with effects** (experimental, off by default): YouTube's browser player drops a `.ytt`
-whose compressed json3, in bits, divided by the video length in seconds goes over 10240 (see the rate calculator in
-the debug area). What weighs most is the same text repeated at the same instant and the frame-by-frame fades.
+**Lighter file for subtitles with effects** (experimental, off by default): the original README says YouTube's browser
+player drops a `.ytt` whose compressed json3, in bits, divided by the video length in seconds goes over 10240 (see the
+rate calculator in the debug area). In tests on 2026-12-04 that limit wasn't actually enforced: above it the subtitles
+*may not work*, loading slowly or freezing the video page (a 13.8 MB `.ytt`, ~40% over, worked), so the page treats
+10240 as a recommendation. The YouTube panel still uploads such files after a warning, and only refuses files over the
+API's 100 MB. What weighs most is the same text repeated at the same instant and the frame-by-frame fades.
 - *Simultaneous layers* (`--camadas=N` in the CLI, a select on the page): at most N copies of the same text at the
   same time. Copies at the same place (one per shadow type, since a `.ytt` pen has a single edge type) are merged and
   only N shadow types are written (outline first, then soft shadow, hard shadow, bevel); copies close to each other

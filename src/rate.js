@@ -7,10 +7,14 @@
 //    will not be displayed as an option to the viewer."
 // Ou seja: no navegador o limite é a média do arquivo inteiro (json3 compactado, em bits, dividido pela duração do
 // vídeo). Para celular e TV não há número documentado, então aqui só medimos onde o arquivo pesa mais.
+//
+// Teste do Carlos (04/12/2026): o limite não é aplicado de verdade. Acima dele a legenda vira um "talvez não funcione":
+// pode aparecer, mas demorar para carregar ou travar a página do vídeo (um .ytt de 13,8 MB, ~140% do limite, funcionou).
+// Por isso a página trata o limite como recomendado; 'over' quer dizer "acima do recomendado".
 
 import { json3ToSrv3, looksLikeJson3, srv3ToJson3 } from './formats/json3.js';
 
-/** Limite do navegador, em bits por segundo de vídeo (README do YTSubConverter, "Limitations"). */
+/** Limite recomendado do navegador, em bits por segundo de vídeo (README do YTSubConverter, "Limitations"). */
 export const BROWSER_LIMIT_BITS_PER_SECOND = 10240;
 /**
  * TV: não há número documentado. Nos testes do Carlos no YouTube (2026-11-29) uma legenda de 310 bits/s apareceu na

@@ -12,7 +12,7 @@ import { recoverTags } from '../src/recover/recoverTags.js';
 import { remakeYtt } from '../src/compare/remake.js';
 import { ComparePanel } from './comparePanel.js';
 import { checkCompatibility } from '../src/compat.js';
-import { isVideoFile } from './videoFile.js';
+import { isMediaFile } from './videoFile.js';
 import { initOptionGroups } from './optionGroups.js';
 import { prepareFpsSource, pickAnimationFps, normalizeAnimationFps } from '../src/animationFps.js';
 import { parseDuration } from './ratePanel.js';
@@ -352,14 +352,14 @@ async function showCompat(entry, ytt, stale) {
 }
 
 /**
- * Arquivos soltos ou escolhidos: vídeos (reconhecidos pelo conteúdo) vão para o fundo do preview; o resto é legenda.
+ * Arquivos soltos ou escolhidos: vídeos e áudios (reconhecidos pelo conteúdo) vão para o fundo do preview; o resto é legenda.
  * @param {File[]} files
  */
 async function handleFiles(files) {
   const subtitles = [];
   let video = null;
   for (const file of files) {
-    if (await isVideoFile(file).catch(() => false)) video = file;
+    if (await isMediaFile(file).catch(() => false)) video = file;
     else subtitles.push(file);
   }
   if (video) {

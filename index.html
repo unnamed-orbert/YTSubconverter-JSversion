@@ -165,9 +165,9 @@
       </div>
     </div>
     <label class="video-pick" tabindex="0">
-      <input type="file" class="video-input" accept="video/*,.mkv,.webm,.mp4,.mov,.m4v,.avi,.ts,.flv,.wmv,.ogv" hidden>
-      <span class="video-pick-big" data-i18n="videoDrop">Solte um vídeo aqui ou clique para escolher</span>
-      <span class="video-name" data-i18n="videoPick">Ver sobre um vídeo do seu computador</span>
+      <input type="file" class="video-input" accept="video/*,audio/*,.mkv,.webm,.mp4,.mov,.m4v,.avi,.ts,.flv,.wmv,.ogv,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.wma,.aiff,.aif,.amr,.caf" hidden>
+      <span class="video-pick-big" data-i18n="videoDrop">Solte um vídeo ou áudio aqui ou clique para escolher</span>
+      <span class="video-name" data-i18n="videoPick">Ver sobre um vídeo ou ouvir com um áudio do seu computador</span>
     </label>
     <label class="check yt-layout-toggle" data-i18n-title="ytLayoutTitle">
       <input type="checkbox" class="yt-layout-check"> <span data-i18n="ytLayoutToggle">Simular o player atual do YouTube (experimental)</span>
@@ -251,7 +251,7 @@
   <p id="filewarn" class="err" hidden data-i18n="fileWarn">Abra esta página por um servidor (por exemplo o GitHub Pages);
     abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.</p>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.13.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
 <script type="module" src="web/app.js"></script>

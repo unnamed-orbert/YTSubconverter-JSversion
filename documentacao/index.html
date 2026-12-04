@@ -28,7 +28,7 @@
   <article data-lang="pt" lang="pt-BR">
   <h1>Documentação</h1>
   <p class="sub">Tudo o que o conversor faz: formatos, conversões, tags e estilos, as opções da página, a linha de comando e as limitações.
-    É um port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que gera o mesmo .ytt que o programa original e roda inteiro no navegador. Versão atual: YTSubConverter JS 1.13.0, baseado no YTSubConverter 1.6.6 (também no rodapé).</p>
+    É um port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que gera o mesmo .ytt que o programa original e roda inteiro no navegador. Versão atual: YTSubConverter JS 1.14.0, baseado no YTSubConverter 1.6.6 (também no rodapé).</p>
 
   <nav class="toc"><ol>
     <li><a href="#pt-formatos">Formatos e detecção</a></li>
@@ -306,6 +306,16 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   </ol>
   <p>O preview do editor do YouTube não mostra os estilos, e isso é normal: eles aparecem no player. Se você mudar qualquer coisa no editor, os estilos se perdem e é preciso enviar o arquivo de novo.</p>
 
+  <h3 id="pt-youtube-api">Pela página, com a API do YouTube (experimental)</h3>
+  <p>O painel <b>Legendas do seu canal no YouTube</b>, logo abaixo da área de soltar arquivos, faz o mesmo sem abrir o YouTube Studio. Cole o link de uma playlist ou de um vídeo (ou clique em <b>Meus vídeos</b>), escolha o vídeo e veja as faixas de legenda dele. Em cada faixa dá para:</p>
+  <ul>
+    <li><b>Baixar</b>: vem o arquivo como foi enviado (o .ytt original, se foi um .ytt) ou convertido pelo YouTube em .srt, .vtt, .ttml ou .sbv. O arquivo abre direto no conversor, com preview e recuperação de tags.</li>
+    <li><b>Substituir</b>: troca o arquivo da faixa por um já convertido na página ou por um do computador. O idioma e o nome continuam; para mudar o nome, envie como faixa nova e apague a antiga.</li>
+    <li><b>Apagar</b> a faixa, ou <b>Enviar como faixa nova</b> com idioma, nome e opção de rascunho.</li>
+  </ul>
+  <p>O YouTube não guarda a versão anterior de uma legenda. Por isso, antes de substituir ou apagar, a página baixa a faixa atual e guarda no <b>histórico</b>, junto com tudo o que foi baixado e enviado. O histórico fica no IndexedDB deste navegador (pode usar boa parte do disco livre, bem mais que os ~5 MB do localStorage) e some se você limpar os dados do site.</p>
+  <p>Limites: a API só mostra legendas de vídeos que a conta logada pode editar, então não serve para baixar legendas de vídeos de outras pessoas. É preciso criar um projeto no Google Cloud uma vez e colar o <b>ID do cliente OAuth</b> (os passos estão no próprio painel). Cada projeto tem 10.000 unidades de cota por dia: listar as faixas custa 50, baixar 200, enviar 400, substituir 450 e apagar 50. O login e os envios vão direto do navegador para o Google.</p>
+
   <h2 id="pt-limites">Limitações</h2>
   <h3>Do YouTube</h3>
   <ul>
@@ -334,7 +344,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <article data-lang="en" lang="en" hidden>
   <h1>Documentation</h1>
   <p class="sub">Everything the converter does: formats, conversions, tags and styles, the page's options, the command line and the limitations.
-    It is a JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> that produces the same .ytt as the original program and runs entirely in the browser. Current version: YTSubConverter JS 1.13.0, based on YTSubConverter 1.6.6 (also in the footer).</p>
+    It is a JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> that produces the same .ytt as the original program and runs entirely in the browser. Current version: YTSubConverter JS 1.14.0, based on YTSubConverter 1.6.6 (also in the footer).</p>
 
   <nav class="toc"><ol>
     <li><a href="#en-formats">Formats and detection</a></li>
@@ -612,6 +622,16 @@ const doc = YttDocument.parse(yttText);</code></pre>
   </ol>
   <p>The YouTube editor's preview doesn't show the styles, and that's normal: they show up in the player. If you change anything in the editor, the styles are lost and you'll need to upload the file again.</p>
 
+  <h3 id="en-youtube-api">From the page, with the YouTube API (experimental)</h3>
+  <p>The <b>Your YouTube channel’s subtitles</b> panel, right below the drop area, does the same without opening YouTube Studio. Paste a playlist or video link (or click <b>My videos</b>), pick the video and see its subtitle tracks. On each track you can:</p>
+  <ul>
+    <li><b>Download</b>: you get the file as uploaded (the original .ytt, if it was a .ytt) or converted by YouTube to .srt, .vtt, .ttml or .sbv. It opens right in the converter, with preview and tag recovery.</li>
+    <li><b>Replace</b>: swaps the track’s file for one already converted on the page or one from your computer. The language and name stay; to rename, upload as a new track and delete the old one.</li>
+    <li><b>Delete</b> the track, or <b>Upload as new track</b> with language, name and a draft option.</li>
+  </ul>
+  <p>YouTube doesn’t keep the previous version of a subtitle. So before replacing or deleting, the page downloads the current track and keeps it in the <b>history</b>, along with everything downloaded and uploaded. The history lives in this browser’s IndexedDB (it can use a good part of the free disk, far more than localStorage’s ~5 MB) and is gone if you clear the site’s data.</p>
+  <p>Limits: the API only shows subtitles of videos the signed-in account can edit, so it can’t download other people’s subtitles. You need to create a Google Cloud project once and paste the <b>OAuth client ID</b> (the steps are in the panel). Each project has 10,000 quota units a day: listing tracks costs 50, downloading 200, uploading 400, replacing 450 and deleting 50. Sign-in and uploads go straight from the browser to Google.</p>
+
   <h2 id="en-limits">Limitations</h2>
   <h3>YouTube's</h3>
   <ul>
@@ -640,7 +660,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
   <article data-lang="es" lang="es" hidden>
   <h1>Documentación</h1>
   <p class="sub">Todo lo que hace el conversor: formatos, conversiones, etiquetas y estilos, las opciones de la página, la línea de comandos y las limitaciones.
-    Es un port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que genera el mismo .ytt que el programa original y funciona entero en el navegador. Versión actual: YTSubConverter JS 1.13.0, basado en YTSubConverter 1.6.6 (también en el pie de página).</p>
+    Es un port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que genera el mismo .ytt que el programa original y funciona entero en el navegador. Versión actual: YTSubConverter JS 1.14.0, basado en YTSubConverter 1.6.6 (también en el pie de página).</p>
 
   <nav class="toc"><ol>
     <li><a href="#es-formatos">Formatos y detección</a></li>
@@ -918,6 +938,16 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   </ol>
   <p>La vista previa del editor de YouTube no muestra los estilos, y es normal: aparecen en el reproductor. Si cambias cualquier cosa en el editor, los estilos se pierden y hay que volver a subir el archivo.</p>
 
+  <h3 id="es-youtube-api">Desde la página, con la API de YouTube (experimental)</h3>
+  <p>El panel <b>Subtítulos de tu canal de YouTube</b>, justo debajo del área para soltar archivos, hace lo mismo sin abrir YouTube Studio. Pega el enlace de una lista o de un video (o haz clic en <b>Mis videos</b>), elige el video y mira sus pistas de subtítulos. En cada pista puedes:</p>
+  <ul>
+    <li><b>Descargar</b>: llega el archivo como se subió (el .ytt original, si era un .ytt) o convertido por YouTube a .srt, .vtt, .ttml o .sbv. Se abre directo en el conversor, con vista previa y recuperación de etiquetas.</li>
+    <li><b>Reemplazar</b>: cambia el archivo de la pista por uno ya convertido en la página o por uno del equipo. El idioma y el nombre se mantienen; para cambiar el nombre, súbelo como pista nueva y borra la vieja.</li>
+    <li><b>Borrar</b> la pista, o <b>Subir como pista nueva</b> con idioma, nombre y opción de borrador.</li>
+  </ul>
+  <p>YouTube no guarda la versión anterior de un subtítulo. Por eso, antes de reemplazar o borrar, la página descarga la pista actual y la guarda en el <b>historial</b>, junto con todo lo descargado y subido. El historial vive en el IndexedDB de este navegador (puede usar buena parte del disco libre, mucho más que los ~5 MB del localStorage) y desaparece si borras los datos del sitio.</p>
+  <p>Límites: la API solo muestra subtítulos de videos que la cuenta conectada puede editar, así que no sirve para descargar subtítulos de otras personas. Hay que crear un proyecto en Google Cloud una vez y pegar el <b>ID de cliente de OAuth</b> (los pasos están en el panel). Cada proyecto tiene 10.000 unidades de cuota por día: listar las pistas cuesta 50, descargar 200, subir 400, reemplazar 450 y borrar 50. El inicio de sesión y los envíos van directo del navegador a Google.</p>
+
   <h2 id="es-limites">Limitaciones</h2>
   <h3>De YouTube</h3>
   <ul>
@@ -946,7 +976,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
   <article data-lang="fr" lang="fr" hidden>
   <h1>Documentation</h1>
   <p class="sub">Tout ce que fait le convertisseur : formats, conversions, balises et styles, les options de la page, la ligne de commande et les limites.
-    C'est un portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> qui produit le même .ytt que le programme d'origine et fonctionne entièrement dans le navigateur. Version actuelle : YTSubConverter JS 1.13.0, basé sur YTSubConverter 1.6.6 (aussi en pied de page).</p>
+    C'est un portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> qui produit le même .ytt que le programme d'origine et fonctionne entièrement dans le navigateur. Version actuelle : YTSubConverter JS 1.14.0, basé sur YTSubConverter 1.6.6 (aussi en pied de page).</p>
 
   <nav class="toc"><ol>
     <li><a href="#fr-formats">Formats et détection</a></li>
@@ -1224,6 +1254,16 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   </ol>
   <p>L'aperçu de l'éditeur YouTube n'affiche pas les styles, c'est normal : ils apparaissent dans le lecteur. Si vous modifiez quoi que ce soit dans l'éditeur, les styles sont perdus et il faut renvoyer le fichier.</p>
 
+  <h3 id="fr-youtube-api">Depuis la page, avec l’API YouTube (expérimental)</h3>
+  <p>Le panneau <b>Sous-titres de votre chaîne YouTube</b>, juste sous la zone de dépôt, fait la même chose sans ouvrir YouTube Studio. Collez le lien d’une playlist ou d’une vidéo (ou cliquez sur <b>Mes vidéos</b>), choisissez la vidéo et voyez ses pistes de sous-titres. Sur chaque piste, vous pouvez :</p>
+  <ul>
+    <li><b>Télécharger</b> : vous obtenez le fichier tel qu’envoyé (le .ytt d’origine, si c’était un .ytt) ou converti par YouTube en .srt, .vtt, .ttml ou .sbv. Il s’ouvre directement dans le convertisseur, avec aperçu et récupération des balises.</li>
+    <li><b>Remplacer</b> : change le fichier de la piste par un fichier déjà converti sur la page ou un fichier de l’ordinateur. La langue et le nom restent ; pour renommer, envoyez une nouvelle piste et supprimez l’ancienne.</li>
+    <li><b>Supprimer</b> la piste, ou <b>Envoyer comme nouvelle piste</b> avec langue, nom et option brouillon.</li>
+  </ul>
+  <p>YouTube ne garde pas la version précédente d’un sous-titre. Avant de remplacer ou supprimer, la page télécharge donc la piste actuelle et la garde dans l’<b>historique</b>, avec tout ce qui a été téléchargé et envoyé. L’historique est dans l’IndexedDB de ce navigateur (il peut utiliser une bonne partie du disque libre, bien plus que les ~5 Mo du localStorage) et disparaît si vous effacez les données du site.</p>
+  <p>Limites : l’API ne montre que les sous-titres des vidéos que le compte connecté peut modifier ; elle ne sert donc pas à télécharger les sous-titres d’autres personnes. Il faut créer un projet Google Cloud une fois et coller l’<b>ID client OAuth</b> (les étapes sont dans le panneau). Chaque projet a 10 000 unités de quota par jour : lister les pistes coûte 50, télécharger 200, envoyer 400, remplacer 450 et supprimer 50. La connexion et les envois vont directement du navigateur à Google.</p>
+
   <h2 id="fr-limites">Limites</h2>
   <h3>De YouTube</h3>
   <ul>
@@ -1249,7 +1289,7 @@ const doc = YttDocument.parse(texteYtt);</code></pre>
   <p class="tip">Rarement utilisés et non portés : le mode « visuel » de la sortie .ass de l'original (<code>VisualizingAssDocument</code>) et la fenêtre des options de style. Un <code>StyleOptions.xml</code> de l'original est toujours lu, si vous en avez un.</p>
   </article>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.13.0, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.14.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script type="module" src="../documentacao/docs.js"></script>
 </body>

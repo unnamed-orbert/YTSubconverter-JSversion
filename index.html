@@ -32,6 +32,75 @@
     <span data-i18n="dropSmall">ou clique para escolher</span>
   </label>
 
+  <details id="ytapi" class="ytapi">
+    <summary><span data-i18n="ytHeading">Legendas do seu canal no YouTube (experimental)</span></summary>
+    <p class="yt-intro" data-i18n-html="ytIntro"></p>
+    <details class="yt-help">
+      <summary data-i18n="ytHelpHeading">Como configurar (uma vez só)</summary>
+      <ol>
+        <li data-i18n-html="ytHelp1"></li>
+        <li data-i18n-html="ytHelp2"></li>
+        <li data-i18n-html="ytHelp3"></li>
+        <li><span data-i18n-html="ytHelp4"></span> <code class="yt-origin"></code></li>
+        <li data-i18n-html="ytHelp5"></li>
+      </ol>
+      <p class="yt-costs"></p>
+    </details>
+    <label class="yt-row"><span data-i18n="ytClientLabel">ID do cliente OAuth:</span>
+      <input type="text" class="yt-client" spellcheck="false" autocomplete="off" placeholder="1234…apps.googleusercontent.com"></label>
+    <div class="yt-row">
+      <button type="button" class="yt-login" data-i18n="ytLogin">Entrar com o Google</button>
+      <button type="button" class="yt-logout" hidden data-i18n="ytLogout">Sair</button>
+      <span class="yt-auth-status"></span>
+    </div>
+    <div class="yt-row">
+      <input type="text" class="yt-link" spellcheck="false" data-i18n-placeholder="ytLinkPlaceholder" placeholder="Link da playlist ou do vídeo">
+      <button type="button" class="yt-load" data-i18n="ytLoad">Carregar</button>
+      <button type="button" class="yt-mine" data-i18n="ytMine">Meus vídeos</button>
+    </div>
+    <p class="yt-status" role="status" aria-live="polite"></p>
+    <ul class="yt-videos"></ul>
+    <button type="button" class="yt-more" hidden data-i18n="ytMore">Carregar mais vídeos</button>
+
+    <section class="yt-video" hidden>
+      <h3><span class="yt-video-heading"></span> <a class="yt-video-link" target="_blank" rel="noopener"></a></h3>
+      <label class="yt-row"><span data-i18n="ytDlFormat">Baixar como:</span>
+        <select class="yt-dl-format">
+          <option value="" data-i18n="ytDlOriginal">arquivo original (como foi enviado)</option>
+          <option value="srt">.srt</option>
+          <option value="vtt">.vtt</option>
+          <option value="ttml">.ttml</option>
+          <option value="sbv">.sbv</option>
+        </select>
+      </label>
+      <ul class="yt-tracks"></ul>
+      <fieldset class="yt-send">
+        <legend data-i18n="ytSendHeading">Enviar legenda</legend>
+        <label class="yt-row"><span data-i18n="ytSendFile">Arquivo:</span>
+          <select class="yt-send-file"></select>
+          <input type="file" class="yt-send-pick" hidden>
+        </label>
+        <p class="yt-hint" data-i18n="ytSendHint"></p>
+        <label class="yt-row"><span data-i18n="ytSendLang">Idioma da faixa nova:</span>
+          <input type="text" class="yt-send-lang" list="yt-langs" size="8" spellcheck="false"></label>
+        <datalist id="yt-langs"></datalist>
+        <label class="yt-row"><span data-i18n="ytSendName">Nome da faixa nova (opcional):</span>
+          <input type="text" class="yt-send-track-name" maxlength="150"></label>
+        <label class="yt-check"><input type="checkbox" class="yt-send-draft"> <span data-i18n="ytSendDraft">Enviar como rascunho (não publicar)</span></label>
+        <label class="yt-check"><input type="checkbox" class="yt-backup" checked> <span data-i18n="ytBackup">Guardar a legenda atual no histórico antes de substituir ou apagar (+200 de cota)</span></label>
+        <button type="button" class="yt-insert" data-i18n="ytInsert">Enviar como faixa nova</button>
+      </fieldset>
+    </section>
+
+    <section class="yt-history">
+      <h3 data-i18n="ytHistHeading">Histórico neste navegador</h3>
+      <label class="yt-check"><input type="checkbox" class="yt-history-all"> <span data-i18n="ytHistAll">Mostrar de todos os vídeos</span></label>
+      <ul class="yt-history-list"></ul>
+      <p class="yt-hint"><span class="yt-storage"></span></p>
+    </section>
+    <p class="yt-hint yt-quota"></p>
+  </details>
+
   <div class="options">
     <div class="opt-format">
       <label><span data-i18n="convertTo">Converter para</span>
@@ -251,7 +320,7 @@
   <p id="filewarn" class="err" hidden data-i18n="fileWarn">Abra esta página por um servidor (por exemplo o GitHub Pages);
     abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.</p>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.13.0, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.14.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
 <script type="module" src="web/app.js"></script>

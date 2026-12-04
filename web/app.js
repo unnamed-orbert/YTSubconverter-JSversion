@@ -16,6 +16,7 @@ import { isMediaFile } from './videoFile.js';
 import { initOptionGroups } from './optionGroups.js';
 import { prepareFpsSource, pickAnimationFps, normalizeAnimationFps } from '../src/animationFps.js';
 import { parseDuration } from './ratePanel.js';
+import { initYouTubePanel } from './youtubePanel.js';
 
 initI18n(document.getElementById('lang'));
 initTheme(document.getElementById('theme'));
@@ -255,6 +256,7 @@ async function processEntry(entry, { open = false, refresh = false } = {}) {
     const { download, ytt, baseline, fpsInfo = null } = await convertFile(file, format.value);
     if (stale()) return;
     const dl = { name: download.name, url: objectUrl(entry, download.blob) };
+    entry.download = dl;
     const show = (keepTime = false) => {
       previewEntry = entry;
       preview.captureRadius = Number(captureRadius.value);
@@ -571,4 +573,11 @@ window.addEventListener('drop', (e) => {
   markDropZone(null);
   const files = [...(e.dataTransfer?.files ?? [])];
   if (files.length) handleFiles(files);
+});
+
+// Legendas do canal pela API do YouTube: o que é baixado abre na lista como um arquivo solto, e o que é enviado pode ser
+// um dos arquivos já convertidos (o mais novo primeiro).
+initYouTubePanel(document.getElementById('ytapi'), {
+  openFiles: (files) => handleFiles(files),
+  listOutputs: () => entries.filter((e) => e.download && e.status.className === 'ok').map((e) => e.download).reverse(),
 });

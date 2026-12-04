@@ -211,3 +211,71 @@ button:hover { border-color: var(--accent); }
 .cues.has-hl .cue.debug-hl.cmp-diff, .cues.has-hl .cue.debug-hl.cmp-only { outline-style: dashed; }
 .cmp-diffs .cmp-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .opt-group .opt-note { margin: 6px 0 2px; font-size: .85rem; color: var(--muted, inherit); opacity: .85; }
+
+/* Painel das legendas do canal no YouTube (web/youtubePanel.js) */
+.ytapi { margin: 16px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 14px; }
+.ytapi > summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--warn); }
+.ytapi[open] { padding-bottom: 12px; }
+.ytapi[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.ytapi .yt-intro, .ytapi .yt-hint { color: var(--muted); font-size: .9rem; margin: 6px 0; }
+.ytapi .yt-help { font-size: .9rem; margin: 6px 0 10px; }
+.ytapi .yt-help > summary { cursor: pointer; color: var(--accent); }
+.ytapi .yt-help ol { padding-left: 1.4em; margin: 6px 0; }
+.ytapi .yt-help code, .ytapi .yt-origin { overflow-wrap: anywhere; }
+.ytapi .yt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0; }
+.ytapi input[type=text] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--fg); min-width: 0; }
+.ytapi .yt-client, .ytapi .yt-link { flex: 1 1 16em; }
+.ytapi .yt-row select { margin-left: 0; max-width: 100%; }
+.ytapi .yt-check { display: block; padding: 4px 0 4px 1.7em; cursor: pointer; }
+.ytapi .yt-check > input:first-child { margin: 0 .37em 0 -1.7em; }
+.ytapi .yt-auth-status { color: var(--muted); font-size: .9rem; }
+.ytapi .yt-status { margin: 6px 0; min-height: 1.2em; font-size: .9rem; }
+.ytapi .yt-status.ok { color: var(--ok); }
+.ytapi .yt-status.err { color: var(--err); }
+.ytapi ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.ytapi .yt-videos { max-height: 360px; overflow-y: auto; }
+.ytapi .yt-video-item, .ytapi .yt-track, .ytapi .yt-history-item { display: flex; align-items: center; gap: 8px 10px;
+  flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.ytapi .yt-video-item img, .ytapi .yt-thumb-empty { width: 80px; height: 45px; object-fit: cover; border-radius: 4px;
+  background: var(--line); flex: none; }
+.ytapi .yt-video-title, .ytapi .yt-track-info, .ytapi .yt-history-info { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.ytapi .yt-track-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ytapi .yt-track-actions a.btn { padding: 6px 12px; }
+.ytapi small { color: var(--muted); }
+.ytapi .yt-badge { display: inline-block; font-size: .75rem; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 7px; margin-left: 6px; color: var(--muted); }
+.ytapi .yt-history-info .yt-badge { margin-left: 0; }
+.ytapi .kind-backup { color: var(--warn); border-color: currentColor; }
+.ytapi .kind-sent { color: var(--ok); border-color: currentColor; }
+.ytapi .yt-empty { color: var(--muted); font-size: .9rem; padding: 4px 0; }
+.ytapi h3 { font-size: 1.05rem; margin: 14px 0 6px; overflow-wrap: anywhere; }
+.ytapi h3 a { font-weight: 400; font-size: .85rem; color: var(--muted); }
+.ytapi .yt-send { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 12px; margin: 10px 0; min-width: 0; }
+.ytapi .yt-send-file { flex: 1 1 12em; min-width: 0; width: 100%; }
+.ytapi .yt-send legend { padding: 0 6px; font-weight: 600; }
+.ytapi button.danger:hover { border-color: var(--err); color: var(--err); }
+/* Nomes longos (ex.: título do vídeo baixado do YouTube) quebram em vez de alargar a página no celular. */
+#results a.btn, #results button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.preview-head a.btn { white-space: normal; overflow-wrap: anywhere; }
+.options .check select { max-width: 100%; }
+.ytapi .yt-quota-badge { font-weight: 400; font-size: .85rem; color: var(--muted); }
+.ytapi .yt-calc, .ytapi .yt-fallback { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; margin: 8px 0; background: var(--bg); }
+.ytapi .yt-calc > summary, .ytapi .yt-fallback > summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+.ytapi .yt-calc-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+.ytapi .yt-calc-fill { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.ytapi .yt-calc-fill.warn { background: var(--warn); }
+.ytapi .yt-calc-fill.bad { background: var(--err); }
+.ytapi .yt-calc-summary { margin: 4px 0; font-size: .9rem; }
+.ytapi .yt-calc-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.ytapi .yt-calc-table th, .ytapi .yt-calc-table td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.ytapi .yt-calc-table th:not(:first-child), .ytapi .yt-calc-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+.ytapi .yt-calc-table tr.none td { color: var(--err); }
+.ytapi .yt-calc-controls input { width: 7em; font: inherit; padding: 2px 4px; margin-left: 4px; }
+.ytapi .yt-fallback ol { padding-left: 1.4em; margin: 6px 0; font-size: .9rem; }
+.ytapi .yt-fallback[open] { border-color: var(--accent); }
+.ytapi .yt-bookmarklet { cursor: grab; }
+.ytapi .yt-fb-open { cursor: pointer; }
+.ytapi .btn-like { display: inline-block; font-weight: 600; padding: 6px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); }
+.ytapi .btn-like:hover { border-color: var(--accent); }

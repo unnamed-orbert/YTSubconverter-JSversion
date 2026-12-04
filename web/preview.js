@@ -337,7 +337,10 @@ export class YttPreview {
     pick?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.videoInput.click(); }
     });
-    this.video.addEventListener('loadedmetadata', () => this.updateDuration());
+    this.video.addEventListener('loadedmetadata', () => {
+      this.updateMediaKind();
+      this.updateDuration();
+    });
     this.video.addEventListener('play', () => this.setPlaying(true));
     this.video.addEventListener('pause', () => this.setPlaying(false));
     this.stage.addEventListener('click', () => this.toggle());
@@ -480,14 +483,29 @@ export class YttPreview {
     this.root.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  /** @param {File} file vídeo ou áudio (o mesmo elemento <video> toca os dois) */
   setVideo(file) {
+    this.mediaName = file.name;
     if (this.videoName) setText(this.videoName, 'videoLoaded', { name: file.name });
     if (this.video.src) URL.revokeObjectURL(this.video.src);
     this.setPlaying(false);
     this.video.src = URL.createObjectURL(file);
     this.video.hidden = false;
     this.stage.classList.add('has-video');
+    this.stage.classList.remove('has-audio');
     this.video.currentTime = this.time / 1000;
+  }
+
+  /**
+   * Depois de carregar: sem imagem (MP3, M4A, WAV, Opus…), é só áudio. O <video> some (o som continua) e a área
+   * volta ao fundo de sempre, em vez de uma tela preta.
+   */
+  updateMediaKind() {
+    const audioOnly = this.video.videoWidth === 0 && this.video.videoHeight === 0;
+    this.video.hidden = audioOnly;
+    this.stage.classList.toggle('has-video', !audioOnly);
+    this.stage.classList.toggle('has-audio', audioOnly);
+    if (this.videoName) setText(this.videoName, audioOnly ? 'audioLoaded' : 'videoLoaded', { name: this.mediaName ?? '' });
   }
 
   updateDuration() {

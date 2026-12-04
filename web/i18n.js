@@ -17,7 +17,7 @@ const STRINGS = {
     heading: 'Conversor de legendas para o YouTube',
     intro:
       'Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formatos que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube, ' +
-      'ou solte um <b>.ytt</b> para ver como ele fica. Solte também um vídeo (junto com a legenda ou depois) para ver a legenda por cima dele. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. ' +
+      'ou solte um <b>.ytt</b> para ver como ele fica. Solte também um vídeo (junto com a legenda ou depois) para ver a legenda por cima dele, ou um áudio (MP3, M4A, WAV…) para ouvir junto. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. ' +
       'Tudo acontece no seu navegador: o arquivo não é enviado para lugar nenhum.',
     language: 'Idioma',
     theme: 'Tema',
@@ -166,9 +166,10 @@ const STRINGS = {
     fullscreen: 'Tela cheia',
     exitFullscreen: 'Sair da tela cheia',
     fullscreenTitle: 'Tela cheia (F)',
-    videoPick: 'Ver sobre um vídeo do seu computador',
-    videoDrop: 'Solte um vídeo aqui ou clique para escolher',
+    videoPick: 'Ver sobre um vídeo ou ouvir com um áudio do seu computador',
+    videoDrop: 'Solte um vídeo ou áudio aqui ou clique para escolher',
     videoLoaded: 'Vídeo: {name}',
+    audioLoaded: 'Áudio: {name}',
     videoNoSubs: 'Solte uma legenda para ver por cima do vídeo.',
     previewNote: 'Aproximação de como o player do YouTube mostra a legenda. Confira no YouTube antes de publicar.',
     debugToggle: "Mostrar tabela de debug",
@@ -280,7 +281,7 @@ const STRINGS = {
     noScript: 'Esta página precisa de JavaScript.',
     fileWarn:
       'Abra esta página por um servidor (por exemplo o GitHub Pages); abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.',
-    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, baseado no YTSubConverter 1.6.6.',
+    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.13.0, baseado no YTSubConverter 1.6.6.',
   },
 
   en: {
@@ -288,7 +289,7 @@ const STRINGS = {
     heading: 'Subtitle converter for YouTube',
     intro:
       'Drop a <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> or <b>.vtt</b> subtitle (formats YouTube serves) and download a <b>.ytt</b> ready to upload to YouTube, ' +
-      'or drop a <b>.ytt</b> to see how it looks. Drop a video too (with the subtitle or later) to watch the subtitle over it. The format is detected from the content, so the file can have no extension or the wrong one. ' +
+      'or drop a <b>.ytt</b> to see how it looks. Drop a video too (with the subtitle or later) to watch the subtitle over it, or an audio file (MP3, M4A, WAV…) to listen along. The format is detected from the content, so the file can have no extension or the wrong one. ' +
       'Everything happens in your browser: the file is never uploaded anywhere.',
     language: 'Language',
     theme: 'Theme',
@@ -437,9 +438,10 @@ const STRINGS = {
     fullscreen: 'Full screen',
     exitFullscreen: 'Exit full screen',
     fullscreenTitle: 'Full screen (F)',
-    videoPick: 'Watch over a video from your computer',
-    videoDrop: 'Drop a video here or click to choose',
+    videoPick: 'Watch over a video or listen with an audio file from your computer',
+    videoDrop: 'Drop a video or audio file here or click to choose',
     videoLoaded: 'Video: {name}',
+    audioLoaded: 'Audio: {name}',
     videoNoSubs: 'Drop a subtitle to see it over the video.',
     previewNote: 'An approximation of how the YouTube player shows the subtitle. Check on YouTube before publishing.',
     debugToggle: "Show debug table",
@@ -551,7 +553,7 @@ const STRINGS = {
     noScript: 'This page needs JavaScript.',
     fileWarn:
       'Open this page through a server (for example GitHub Pages); when the file is opened straight from disk, the browser blocks JavaScript modules.',
-    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, based on YTSubConverter 1.6.6.',
+    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.13.0, based on YTSubConverter 1.6.6.',
   },
 
   es: {
@@ -559,7 +561,7 @@ const STRINGS = {
     heading: 'Conversor de subtítulos para YouTube',
     intro:
       'Arrastra un subtítulo <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> o <b>.vtt</b> (formatos que sirve YouTube) y descarga el <b>.ytt</b> listo para subir a YouTube, ' +
-      'o suelta un <b>.ytt</b> para ver cómo queda. Suelta también un video (junto con el subtítulo o después) para ver el subtítulo encima. El formato se reconoce por el contenido, así que el archivo puede venir sin extensión o con la extensión equivocada. ' +
+      'o suelta un <b>.ytt</b> para ver cómo queda. Suelta también un video (junto con el subtítulo o después) para ver el subtítulo encima, o un audio (MP3, M4A, WAV…) para escucharlo a la vez. El formato se reconoce por el contenido, así que el archivo puede venir sin extensión o con la extensión equivocada. ' +
       'Todo ocurre en tu navegador: el archivo no se envía a ningún sitio.',
     language: 'Idioma',
     theme: 'Tema',
@@ -708,9 +710,10 @@ const STRINGS = {
     fullscreen: 'Pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',
     fullscreenTitle: 'Pantalla completa (F)',
-    videoPick: 'Ver sobre un video de tu computadora',
-    videoDrop: 'Suelta un video aquí o haz clic para elegir',
+    videoPick: 'Ver sobre un video o escuchar con un audio de tu computadora',
+    videoDrop: 'Suelta un video o audio aquí o haz clic para elegir',
     videoLoaded: 'Video: {name}',
+    audioLoaded: 'Audio: {name}',
     videoNoSubs: 'Suelta un subtítulo para verlo encima del video.',
     previewNote: 'Aproximación de cómo el reproductor de YouTube muestra el subtítulo. Compruébalo en YouTube antes de publicar.',
     debugToggle: "Mostrar tabla de depuración",
@@ -822,7 +825,7 @@ const STRINGS = {
     noScript: 'Esta página necesita JavaScript.',
     fileWarn:
       'Abre esta página desde un servidor (por ejemplo GitHub Pages); si abres el archivo directamente del disco, el navegador bloquea los módulos JavaScript.',
-    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, basado en YTSubConverter 1.6.6.',
+    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.13.0, basado en YTSubConverter 1.6.6.',
   },
 
   fr: {
@@ -830,7 +833,7 @@ const STRINGS = {
     heading: 'Convertisseur de sous-titres pour YouTube',
     intro:
       'Glissez un sous-titre <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formats servis par YouTube) et téléchargez le <b>.ytt</b> prêt à être envoyé sur YouTube, ' +
-      "ou déposez un <b>.ytt</b> pour voir son rendu. Déposez aussi une vidéo (avec le sous-titre ou après) pour voir le sous-titre par-dessus. Le format est reconnu d'après le contenu : le fichier peut être sans extension ou avec une mauvaise extension. " +
+      "ou déposez un <b>.ytt</b> pour voir son rendu. Déposez aussi une vidéo (avec le sous-titre ou après) pour voir le sous-titre par-dessus, ou un audio (MP3, M4A, WAV…) pour l'écouter en même temps. Le format est reconnu d'après le contenu : le fichier peut être sans extension ou avec une mauvaise extension. " +
       "Tout se passe dans votre navigateur : le fichier n'est envoyé nulle part.",
     language: 'Langue',
     theme: 'Thème',
@@ -979,9 +982,10 @@ const STRINGS = {
     fullscreen: 'Plein écran',
     exitFullscreen: 'Quitter le plein écran',
     fullscreenTitle: 'Plein écran (F)',
-    videoPick: 'Voir sur une vidéo de votre ordinateur',
-    videoDrop: 'Déposez une vidéo ici ou cliquez pour choisir',
+    videoPick: 'Voir sur une vidéo ou écouter avec un audio de votre ordinateur',
+    videoDrop: 'Déposez une vidéo ou un audio ici ou cliquez pour choisir',
     videoLoaded: 'Vidéo : {name}',
+    audioLoaded: 'Audio : {name}',
     videoNoSubs: 'Déposez un sous-titre pour le voir sur la vidéo.',
     previewNote: "Approximation de l'affichage du sous-titre dans le lecteur YouTube. Vérifiez sur YouTube avant de publier.",
     debugToggle: "Afficher le tableau de débogage",
@@ -1093,7 +1097,7 @@ const STRINGS = {
     noScript: 'Cette page a besoin de JavaScript.',
     fileWarn:
       "Ouvrez cette page via un serveur (par exemple GitHub Pages) : en ouvrant le fichier directement depuis le disque, le navigateur bloque les modules JavaScript.",
-    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.12.0, basé sur YTSubConverter 1.6.6.',
+    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.13.0, basé sur YTSubConverter 1.6.6.',
   },
 };
 

@@ -279,3 +279,8 @@ button:hover { border-color: var(--accent); }
 .ytapi .btn-like { display: inline-block; font-weight: 600; padding: 6px 14px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--card); }
 .ytapi .btn-like:hover { border-color: var(--accent); }
+.faq { margin-top: 40px; }
+.faq h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.faq details { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 14px; margin-bottom: 8px; }
+.faq summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.faq p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }

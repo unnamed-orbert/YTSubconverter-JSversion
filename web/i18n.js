@@ -14,10 +14,23 @@ export const LANGUAGES = {
 
 const STRINGS = {
   pt: {
-    pageTitle: 'Conversor de legendas .ass/.srt para .ytt do YouTube · YTSubConverter online',
+    pageTitle: "Legenda colorida e karaokê no YouTube · Conversor .ass/.srt para .ytt (YTSubConverter online)",
     pageDescription:
-      'Converta legendas .ass, .srt, .vtt, .ttml e .json3 para o formato .ytt (srv3) do YouTube no navegador, com cores, karaokê, fade, posição e contorno. Grátis, sem instalar nada e sem enviar o arquivo para servidor.',
-    heading: 'Conversor de legendas para o YouTube',
+      "Faça legendas coloridas, animadas e com karaokê no YouTube: converta .ass, .srt, .vtt, .ttml e .json3 para .ytt (srv3) no navegador. YTSubConverter online, funciona no Windows, Mac, Linux e celular, grátis e sem instalar nada.",
+    faqHeading: "Perguntas frequentes",
+    faq1q: "Como colocar legenda colorida no YouTube?",
+    faq1a: "O YouTube aceita cores, contorno, sombra e posição nas legendas pelo formato <b>.ytt</b> (srv3). Faça a legenda no Aegisub (.ass) ou use um .srt, solte o arquivo aqui, baixe o .ytt e envie em YouTube Studio → Legendas → Enviar arquivo.",
+    faq2q: "Dá para fazer legenda animada ou com karaokê no YouTube?",
+    faq2a: "Sim. As tags de karaokê (<code>\\k</code>), fade (<code>\\fad</code>), movimento (<code>\\move</code>) e troca de cor (<code>\\t</code>) do .ass viram legenda animada no .ytt. A prévia mostra como o player do YouTube vai desenhar, em cima do seu vídeo.",
+    faq3q: "Existe YTSubConverter online, para Mac, Linux ou celular?",
+    faq3a: "Esta página é o YTSubConverter em JavaScript: roda inteira no navegador, então funciona no Windows, Mac, Linux, Android e iPhone sem instalar nada. Segue as mesmas regras do YTSubConverter 1.6.6 original.",
+    faq4q: "Como converter .ass para o YouTube?",
+    faq4a: "Solte o arquivo .ass na caixa acima e clique em baixar o .ytt. Cores, fontes, contorno, sombra, posição e karaokê são mantidos. O YouTube não aceita .ass diretamente, só o .ytt.",
+    faq5q: "Como baixar a legenda de um vídeo do YouTube?",
+    faq5a: "No painel \"Legendas do seu canal no YouTube\" você entra com a sua conta e baixa, troca ou envia as legendas dos seus vídeos. Uma legenda baixada (.json3, .vtt, .ttml, .srv3) também pode ser solta aqui para ver ou converter para .srt.",
+    faq6q: "Meu arquivo é enviado para algum servidor?",
+    faq6a: "Não. A conversão acontece no seu navegador e o arquivo não sai do seu computador.",
+    heading: "Legenda colorida e karaokê no YouTube: conversor de legendas .ass para .ytt",
     intro:
       'Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formatos que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube, ' +
       'ou solte um <b>.ytt</b> para ver como ele fica. Solte também um vídeo (junto com a legenda ou depois) para ver a legenda por cima dele, ou um áudio (MP3, M4A, WAV…) para ouvir junto. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. ' +
@@ -284,14 +297,27 @@ const STRINGS = {
     noScript: 'Esta página precisa de JavaScript.',
     fileWarn:
       'Abra esta página por um servidor (por exemplo o GitHub Pages); abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.',
-    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, baseado no YTSubConverter 1.6.6.',
+    footer: 'Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.2, baseado no YTSubConverter 1.6.6.',
   },
 
   en: {
-    pageTitle: 'Subtitle converter .ass/.srt to YouTube .ytt · YTSubConverter online',
+    pageTitle: "Colored & karaoke subtitles on YouTube · .ass/.srt to .ytt converter (YTSubConverter online)",
     pageDescription:
-      'Convert .ass, .srt, .vtt, .ttml and .json3 subtitles to YouTube\'s .ytt (srv3) format in your browser, with colors, karaoke, fades, positioning and outlines. Free, nothing to install, and the file never leaves your computer.',
-    heading: 'Subtitle converter for YouTube',
+      "Make colored, animated and karaoke subtitles on YouTube: convert .ass, .srt, .vtt, .ttml and .json3 to .ytt (srv3) in your browser. YTSubConverter online, works on Windows, Mac, Linux and phones, free and nothing to install.",
+    faqHeading: "Frequently asked questions",
+    faq1q: "How do I add colored subtitles on YouTube?",
+    faq1a: "YouTube supports colors, outlines, shadows and positioning in subtitles through the <b>.ytt</b> (srv3) format. Make the subtitle in Aegisub (.ass) or use an .srt, drop the file here, download the .ytt and upload it in YouTube Studio → Subtitles → Upload file.",
+    faq2q: "Can I make animated or karaoke subtitles on YouTube?",
+    faq2a: "Yes. The .ass karaoke (<code>\\k</code>), fade (<code>\\fad</code>), movement (<code>\\move</code>) and color change (<code>\\t</code>) tags become animated subtitles in the .ytt. The preview shows how YouTube's player will draw them over your video.",
+    faq3q: "Is there a YTSubConverter online, for Mac, Linux or phones?",
+    faq3a: "This page is YTSubConverter in JavaScript: it runs entirely in the browser, so it works on Windows, Mac, Linux, Android and iPhone with nothing to install. It follows the same rules as the original YTSubConverter 1.6.6.",
+    faq4q: "How do I convert .ass for YouTube?",
+    faq4a: "Drop the .ass file in the box above and download the .ytt. Colors, fonts, outlines, shadows, positioning and karaoke are kept. YouTube doesn't accept .ass directly, only .ytt.",
+    faq5q: "How do I download the subtitles of a YouTube video?",
+    faq5a: "In the \"Your YouTube channel’s subtitles\" panel you sign in with your account and download, replace or upload the subtitles of your videos. A downloaded subtitle (.json3, .vtt, .ttml, .srv3) can also be dropped here to view it or convert it to .srt.",
+    faq6q: "Is my file uploaded to a server?",
+    faq6a: "No. The conversion happens in your browser and the file never leaves your computer.",
+    heading: "Colored and karaoke subtitles on YouTube: .ass to .ytt subtitle converter",
     intro:
       'Drop a <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> or <b>.vtt</b> subtitle (formats YouTube serves) and download a <b>.ytt</b> ready to upload to YouTube, ' +
       'or drop a <b>.ytt</b> to see how it looks. Drop a video too (with the subtitle or later) to watch the subtitle over it, or an audio file (MP3, M4A, WAV…) to listen along. The format is detected from the content, so the file can have no extension or the wrong one. ' +
@@ -558,14 +584,27 @@ const STRINGS = {
     noScript: 'This page needs JavaScript.',
     fileWarn:
       'Open this page through a server (for example GitHub Pages); when the file is opened straight from disk, the browser blocks JavaScript modules.',
-    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, based on YTSubConverter 1.6.6.',
+    footer: 'JavaScript port of <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.2, based on YTSubConverter 1.6.6.',
   },
 
   es: {
-    pageTitle: 'Conversor de subtítulos .ass/.srt a .ytt de YouTube · YTSubConverter online',
+    pageTitle: "Subtítulos de colores y karaoke en YouTube · Conversor .ass/.srt a .ytt (YTSubConverter online)",
     pageDescription:
-      'Convierte subtítulos .ass, .srt, .vtt, .ttml y .json3 al formato .ytt (srv3) de YouTube en el navegador, con colores, karaoke, fundidos, posición y contorno. Gratis, sin instalar nada y sin subir el archivo a ningún servidor.',
-    heading: 'Conversor de subtítulos para YouTube',
+      "Haz subtítulos de colores, animados y con karaoke en YouTube: convierte .ass, .srt, .vtt, .ttml y .json3 a .ytt (srv3) en el navegador. YTSubConverter online, funciona en Windows, Mac, Linux y móvil, gratis y sin instalar nada.",
+    faqHeading: "Preguntas frecuentes",
+    faq1q: "¿Cómo poner subtítulos de colores en YouTube?",
+    faq1a: "YouTube acepta colores, contorno, sombra y posición en los subtítulos con el formato <b>.ytt</b> (srv3). Haz el subtítulo en Aegisub (.ass) o usa un .srt, suelta el archivo aquí, descarga el .ytt y súbelo en YouTube Studio → Subtítulos → Subir archivo.",
+    faq2q: "¿Se pueden hacer subtítulos animados o con karaoke en YouTube?",
+    faq2a: "Sí. Las etiquetas de karaoke (<code>\\k</code>), fundido (<code>\\fad</code>), movimiento (<code>\\move</code>) y cambio de color (<code>\\t</code>) del .ass se convierten en subtítulos animados en el .ytt. La vista previa muestra cómo los dibujará el reproductor de YouTube sobre tu video.",
+    faq3q: "¿Existe YTSubConverter online, para Mac, Linux o móvil?",
+    faq3a: "Esta página es YTSubConverter en JavaScript: funciona entera en el navegador, así que sirve en Windows, Mac, Linux, Android y iPhone sin instalar nada. Sigue las mismas reglas que el YTSubConverter 1.6.6 original.",
+    faq4q: "¿Cómo convertir .ass para YouTube?",
+    faq4a: "Suelta el archivo .ass en el cuadro de arriba y descarga el .ytt. Se mantienen colores, fuentes, contorno, sombra, posición y karaoke. YouTube no acepta .ass directamente, solo .ytt.",
+    faq5q: "¿Cómo descargar los subtítulos de un video de YouTube?",
+    faq5a: "En el panel \"Subtítulos de tu canal de YouTube\" entras con tu cuenta y descargas, reemplazas o subes los subtítulos de tus videos. Un subtítulo descargado (.json3, .vtt, .ttml, .srv3) también se puede soltar aquí para verlo o convertirlo a .srt.",
+    faq6q: "¿Mi archivo se sube a algún servidor?",
+    faq6a: "No. La conversión ocurre en tu navegador y el archivo no sale de tu computadora.",
+    heading: "Subtítulos de colores y karaoke en YouTube: conversor de subtítulos .ass a .ytt",
     intro:
       'Arrastra un subtítulo <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> o <b>.vtt</b> (formatos que sirve YouTube) y descarga el <b>.ytt</b> listo para subir a YouTube, ' +
       'o suelta un <b>.ytt</b> para ver cómo queda. Suelta también un video (junto con el subtítulo o después) para ver el subtítulo encima, o un audio (MP3, M4A, WAV…) para escucharlo a la vez. El formato se reconoce por el contenido, así que el archivo puede venir sin extensión o con la extensión equivocada. ' +
@@ -832,14 +871,27 @@ const STRINGS = {
     noScript: 'Esta página necesita JavaScript.',
     fileWarn:
       'Abre esta página desde un servidor (por ejemplo GitHub Pages); si abres el archivo directamente del disco, el navegador bloquea los módulos JavaScript.',
-    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, basado en YTSubConverter 1.6.6.',
+    footer: 'Port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.2, basado en YTSubConverter 1.6.6.',
   },
 
   fr: {
-    pageTitle: 'Convertisseur de sous-titres .ass/.srt vers .ytt YouTube · YTSubConverter en ligne',
+    pageTitle: "Sous-titres en couleur et karaoké sur YouTube · Convertisseur .ass/.srt vers .ytt (YTSubConverter en ligne)",
     pageDescription:
-      'Convertissez des sous-titres .ass, .srt, .vtt, .ttml et .json3 au format .ytt (srv3) de YouTube dans le navigateur, avec couleurs, karaoké, fondus, position et contours. Gratuit, sans installation, et le fichier ne quitte jamais votre ordinateur.',
-    heading: 'Convertisseur de sous-titres pour YouTube',
+      "Créez des sous-titres en couleur, animés et en karaoké sur YouTube : convertissez .ass, .srt, .vtt, .ttml et .json3 en .ytt (srv3) dans le navigateur. YTSubConverter en ligne, fonctionne sur Windows, Mac, Linux et mobile, gratuit et sans installation.",
+    faqHeading: "Questions fréquentes",
+    faq1q: "Comment mettre des sous-titres en couleur sur YouTube ?",
+    faq1a: "YouTube accepte couleurs, contour, ombre et position dans les sous-titres grâce au format <b>.ytt</b> (srv3). Faites le sous-titre dans Aegisub (.ass) ou utilisez un .srt, déposez le fichier ici, téléchargez le .ytt et envoyez-le dans YouTube Studio → Sous-titres → Importer un fichier.",
+    faq2q: "Peut-on faire des sous-titres animés ou en karaoké sur YouTube ?",
+    faq2a: "Oui. Les balises de karaoké (<code>\\k</code>), fondu (<code>\\fad</code>), mouvement (<code>\\move</code>) et changement de couleur (<code>\\t</code>) du .ass deviennent des sous-titres animés dans le .ytt. L'aperçu montre comment le lecteur YouTube les dessinera sur votre vidéo.",
+    faq3q: "Existe-t-il un YTSubConverter en ligne, pour Mac, Linux ou mobile ?",
+    faq3a: "Cette page est YTSubConverter en JavaScript : elle tourne entièrement dans le navigateur, donc elle fonctionne sur Windows, Mac, Linux, Android et iPhone sans rien installer. Elle suit les mêmes règles que le YTSubConverter 1.6.6 original.",
+    faq4q: "Comment convertir un .ass pour YouTube ?",
+    faq4a: "Déposez le fichier .ass dans la zone ci-dessus et téléchargez le .ytt. Couleurs, polices, contour, ombre, position et karaoké sont conservés. YouTube n'accepte pas le .ass directement, seulement le .ytt.",
+    faq5q: "Comment télécharger les sous-titres d'une vidéo YouTube ?",
+    faq5a: "Dans le panneau « Sous-titres de votre chaîne YouTube », vous vous connectez avec votre compte et téléchargez, remplacez ou envoyez les sous-titres de vos vidéos. Un sous-titre téléchargé (.json3, .vtt, .ttml, .srv3) peut aussi être déposé ici pour le voir ou le convertir en .srt.",
+    faq6q: "Mon fichier est-il envoyé sur un serveur ?",
+    faq6a: "Non. La conversion a lieu dans votre navigateur et le fichier ne quitte jamais votre ordinateur.",
+    heading: "Sous-titres en couleur et karaoké sur YouTube : convertisseur de sous-titres .ass vers .ytt",
     intro:
       'Glissez un sous-titre <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formats servis par YouTube) et téléchargez le <b>.ytt</b> prêt à être envoyé sur YouTube, ' +
       "ou déposez un <b>.ytt</b> pour voir son rendu. Déposez aussi une vidéo (avec le sous-titre ou après) pour voir le sous-titre par-dessus, ou un audio (MP3, M4A, WAV…) pour l'écouter en même temps. Le format est reconnu d'après le contenu : le fichier peut être sans extension ou avec une mauvaise extension. " +
@@ -1106,7 +1158,7 @@ const STRINGS = {
     noScript: 'Cette page a besoin de JavaScript.',
     fileWarn:
       "Ouvrez cette page via un serveur (par exemple GitHub Pages) : en ouvrant le fichier directement depuis le disque, le navigateur bloque les modules JavaScript.",
-    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, basé sur YTSubConverter 1.6.6.',
+    footer: 'Portage en JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.2, basé sur YTSubConverter 1.6.6.',
   },
 };
 

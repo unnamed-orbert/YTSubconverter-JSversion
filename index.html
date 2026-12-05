@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conversor de legendas .ass/.srt para .ytt do YouTube · YTSubConverter online</title>
-<meta name="description" data-i18n-content="pageDescription" content="Converta legendas .ass, .srt, .vtt, .ttml e .json3 para o formato .ytt (srv3) do YouTube no navegador, com cores, karaokê, fade, posição e contorno. Grátis, sem instalar nada e sem enviar o arquivo para servidor.">
+<title>Legenda colorida e karaokê no YouTube · Conversor .ass/.srt para .ytt (YTSubConverter online)</title>
+<meta name="description" data-i18n-content="pageDescription" content="Faça legendas coloridas, animadas e com karaokê no YouTube: converta .ass, .srt, .vtt, .ttml e .json3 para .ytt (srv3) no navegador. YTSubConverter online, funciona no Windows, Mac, Linux e celular, grátis e sem instalar nada.">
 <link rel="canonical" href="https://petekamusic.com.br/">
 <link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/?lang=pt">
 <link rel="alternate" hreflang="en" href="https://petekamusic.com.br/?lang=en">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="YTSubConverter online">
 <meta property="og:url" content="https://petekamusic.com.br/">
-<meta property="og:title" content="Conversor de legendas para o YouTube (.ass → .ytt)">
+<meta property="og:title" content="Legenda colorida e karaokê no YouTube (YTSubConverter online)">
 <meta property="og:description" content="Cores, karaokê, fade, posição e contorno nas legendas do YouTube. Converta .ass, .srt, .vtt, .ttml e .json3 para .ytt direto no navegador, de graça.">
 <meta property="og:image" content="https://petekamusic.com.br/web/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -40,7 +40,7 @@
   "inLanguage": ["pt-BR", "en", "es", "fr"],
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "softwareVersion": "1.15.1",
+  "softwareVersion": "1.15.2",
   "license": "https://opensource.org/licenses/MIT",
   "codeRepository": "https://github.com/unnamed-orbert/YTSubconverter-JSversion",
   "isBasedOn": "https://github.com/arcusmaximus/YTSubConverter"
@@ -48,6 +48,63 @@
 </script>
 <script>try{const t=localStorage.getItem('ytsubconverter.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="web/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "inLanguage": "pt-BR",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Como colocar legenda colorida no YouTube?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "O YouTube aceita cores, contorno, sombra e posição nas legendas pelo formato .ytt (srv3). Faça a legenda no Aegisub (.ass) ou use um .srt, solte o arquivo aqui, baixe o .ytt e envie em YouTube Studio → Legendas → Enviar arquivo."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Dá para fazer legenda animada ou com karaokê no YouTube?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sim. As tags de karaokê (\\k), fade (\\fad), movimento (\\move) e troca de cor (\\t) do .ass viram legenda animada no .ytt. A prévia mostra como o player do YouTube vai desenhar, em cima do seu vídeo."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Existe YTSubConverter online, para Mac, Linux ou celular?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Esta página é o YTSubConverter em JavaScript: roda inteira no navegador, então funciona no Windows, Mac, Linux, Android e iPhone sem instalar nada. Segue as mesmas regras do YTSubConverter 1.6.6 original."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Como converter .ass para o YouTube?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Solte o arquivo .ass na caixa acima e clique em baixar o .ytt. Cores, fontes, contorno, sombra, posição e karaokê são mantidos. O YouTube não aceita .ass diretamente, só o .ytt."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Como baixar a legenda de um vídeo do YouTube?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No painel \"Legendas do seu canal no YouTube\" você entra com a sua conta e baixa, troca ou envia as legendas dos seus vídeos. Uma legenda baixada (.json3, .vtt, .ttml, .srv3) também pode ser solta aqui para ver ou converter para .srt."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Meu arquivo é enviado para algum servidor?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Não. A conversão acontece no seu navegador e o arquivo não sai do seu computador."
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <main>
@@ -64,7 +121,7 @@
       <select id="lang"></select>
     </label>
   </div>
-  <h1 data-i18n="heading">Conversor de legendas para o YouTube</h1>
+  <h1 data-i18n="heading">Legenda colorida e karaokê no YouTube: conversor de legendas .ass para .ytt</h1>
   <p class="sub" data-i18n-html="intro">Arraste uma legenda <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> ou <b>.vtt</b> (formatos que o YouTube serve) e baixe o <b>.ytt</b> pronto para enviar ao YouTube,
     ou solte um <b>.ytt</b> para ver como ele fica. O formato é reconhecido pelo conteúdo, então o arquivo pode vir sem extensão ou com a extensão errada. Tudo acontece no seu navegador: o arquivo não é enviado para lugar nenhum.</p>
 
@@ -391,7 +448,34 @@
   <p id="filewarn" class="err" hidden data-i18n="fileWarn">Abra esta página por um servidor (por exemplo o GitHub Pages);
     abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.</p>
 
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.1, baseado no YTSubConverter 1.6.6.</footer>
+  <section class="faq" id="faq">
+    <h2 data-i18n="faqHeading">Perguntas frequentes</h2>
+    <details>
+      <summary data-i18n="faq1q">Como colocar legenda colorida no YouTube?</summary>
+      <p data-i18n-html="faq1a">O YouTube aceita cores, contorno, sombra e posição nas legendas pelo formato <b>.ytt</b> (srv3). Faça a legenda no Aegisub (.ass) ou use um .srt, solte o arquivo aqui, baixe o .ytt e envie em YouTube Studio → Legendas → Enviar arquivo.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq2q">Dá para fazer legenda animada ou com karaokê no YouTube?</summary>
+      <p data-i18n-html="faq2a">Sim. As tags de karaokê (<code>\k</code>), fade (<code>\fad</code>), movimento (<code>\move</code>) e troca de cor (<code>\t</code>) do .ass viram legenda animada no .ytt. A prévia mostra como o player do YouTube vai desenhar, em cima do seu vídeo.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq3q">Existe YTSubConverter online, para Mac, Linux ou celular?</summary>
+      <p data-i18n-html="faq3a">Esta página é o YTSubConverter em JavaScript: roda inteira no navegador, então funciona no Windows, Mac, Linux, Android e iPhone sem instalar nada. Segue as mesmas regras do YTSubConverter 1.6.6 original.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq4q">Como converter .ass para o YouTube?</summary>
+      <p data-i18n-html="faq4a">Solte o arquivo .ass na caixa acima e clique em baixar o .ytt. Cores, fontes, contorno, sombra, posição e karaokê são mantidos. O YouTube não aceita .ass diretamente, só o .ytt.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq5q">Como baixar a legenda de um vídeo do YouTube?</summary>
+      <p data-i18n-html="faq5a">No painel "Legendas do seu canal no YouTube" você entra com a sua conta e baixa, troca ou envia as legendas dos seus vídeos. Uma legenda baixada (.json3, .vtt, .ttml, .srv3) também pode ser solta aqui para ver ou converter para .srt.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq6q">Meu arquivo é enviado para algum servidor?</summary>
+      <p data-i18n-html="faq6a">Não. A conversão acontece no seu navegador e o arquivo não sai do seu computador.</p>
+    </details>
+  </section>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.2, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
 <script type="module" src="web/app.js"></script>

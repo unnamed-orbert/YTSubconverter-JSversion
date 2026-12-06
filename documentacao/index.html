@@ -48,6 +48,7 @@
     <li><a href="#pt-estilos">Estilos do .ass</a></li>
     <li><a href="#pt-opcoes">Opções da página</a></li>
     <li><a href="#pt-taxa">Deixar o arquivo mais leve</a></li>
+    <li><a href="#pt-fluidez">Mais fluidez nas animações</a></li>
     <li><a href="#pt-preview">Preview, tela cheia e debug</a></li>
     <li><a href="#pt-player">Como o player do YouTube desenha</a></li>
     <li><a href="#pt-recuperar">Recuperar tags e comparar</a></li>
@@ -198,6 +199,7 @@
     <tr><td>Preenchimento sem quebra de linha</td><td>Experimental, desligada por padrão. O conversor cerca cada linha com um preenchimento invisível (espaços de largura zero e um espaço) para contornar bugs antigos do YouTube. Perto das bordas o YouTube agora encolhe a largura máxima, e esse preenchimento ia para linhas próprias: a legenda ficava mais alta e pulava (principalmente com \an5 e \move). Ligada, o preenchimento usa caracteres que não quebram linha (U+2060 e espaço rígido). Não resolve tudo, porque o player ainda quebra entre trechos (veja <a href="#pt-player">como o player desenha</a>).</td></tr>
     <tr><td>Âncora no lado da borda</td><td>Experimental, desligada por padrão. O player limita a largura da legenda pela distância da âncora até a borda, então uma legenda centralizada colada na borda (uma coluna de letras com \an2 perto da esquerda, por exemplo) fica com quase 0% de largura e quebra em todo lugar. Ligada, quando a largura estimada do texto não cabe, a âncora vai para o lado da borda e a posição é ajustada para o texto ficar no mesmo lugar. O alinhamento entre as linhas continua o original.</td></tr>
     <tr><td>Opções para baixar a taxa</td><td>Experimentais, todas desligadas por padrão: camadas simultâneas, sem onda de \alpha, sem animação de \fs, sem tremor, sem animação rápida de cor, sem \ytchroma, legenda estática e % de quadros das animações. Veja <a href="#pt-taxa">deixar o arquivo mais leve</a>.</td></tr>
+    <tr><td>Mais fluidez</td><td>Experimental, desligada por padrão: quadros por segundo nas animações (~15 como no original, 20, 24, 30, 60 ou automático) e o alvo do automático. Veja <a href="#pt-fluidez">mais fluidez nas animações</a>.</td></tr>
     <tr><td>Negrito/sublinhado no celular (truque SAMI)</td><td>Experimental, desligada por padrão. O app de celular não mostra o negrito nem o sublinhado do .ytt, mas lê as tags <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code> escritas no texto. Ligada, o conversor escreve essas tags escondidas no ruby (que o navegador não mostra) e começa a linha com um <code>&lt;s&gt;</code> vazio para o navegador ignorá-las; no PC o negrito continua vindo do estilo. O itálico vai junto. Os grupos usam sempre os mesmos 3 estilos, então a taxa sobe pouco (4% a 13% nos arquivos de teste). Vem da <a href="https://github.com/arcusmaximus/YTSubConverter/issues/101">issue #101</a> do original, que o autor recusou por ser gambiarra: o YouTube pode corrigir esse comportamento e quebrar legendas já publicadas, e na TV/console as tags podem aparecer como texto (não testado).</td></tr>
     <tr><td>Raio de captura do \ytchroma</td><td>Usado ao <a href="#pt-recuperar">recuperar tags</a>: distância (5 a 400 px, padrão 40) em que as cópias coloridas do \ytchroma são reconhecidas e ligadas à linha principal.</td></tr>
     <tr><td>Interpretar tags do .ass/.ytt dentro do .srt/.sbv</td><td>Desligada por padrão. Para um .srt/.sbv com tags do .ass (<code>{\an8}</code>, <code>{\pos}</code>, <code>{\c}</code>, <code>{\fad}</code>…) ou do .ytt (<code>&lt;wp&gt;</code>, <code>&lt;ws&gt;</code>, <code>&lt;p&gt;</code>) no texto, que o YouTube mostra como texto. Ligada, o .srt vira um .ass: as tags do .ass valem, <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code>/<code>&lt;font color&gt;</code> viram as tags equivalentes, e os ids do .ytt viram estilos com o mesmo nome (<code>wp="2"</code> vira o estilo <code>wp2</code>, cópia do Default, para ajustar no Aegisub). Na saída .ass você baixa esse .ass; na saída .ytt os efeitos são convertidos.</td></tr>
@@ -230,6 +232,17 @@
     <tr><td>Quadros das animações mantidos</td><td><code>--quadros=N</code></td><td>O mesmo texto em quadros seguidos curtos (menos de 150 ms) fica com cerca de N% dos quadros (10 a 100, padrão 100), espalhados por igual. Cada quadro que sai é coberto pelo anterior: a animação fica mais travada, no mesmo ritmo. Serve para o ajuste fino.</td></tr>
   </table></div>
   <p>Exemplo real, uma música de 3:07 com 4 tipos de sombra, \ytchroma e revelação palavra por palavra com \alpha: 8023 bits/s sem as opções, 1992 com 1 camada e sem onda de \alpha, 1412 com também sem \fs, cerca de 1250 com sem tremor e 70% dos quadros, e cerca de 650 com sem animação rápida de cor. Para chegar perto do que a TV aceita, a legenda estática é a opção que mais corta.</p>
+
+  <h3 id="pt-fluidez">Mais fluidez nas animações (o contrário)</h3>
+  <p>Quando o arquivo ainda está bem abaixo do limite, dá para gastar a folga com animações mais suaves. O original não usa o vídeo de verdade: as animações são calculadas num pseudo-vídeo fixo de 29,97 fps (que começa em 1/1/2000) e ele gera um quadro a cada 2 quadros desse pseudo-vídeo, cerca de 15 por segundo, enquanto uma animação (fade, onda de \alpha, <code>\t</code>, <code>\move</code>, karaokê) acontece.</p>
+  <div class="table"><table>
+    <tr><th>Opção</th><th>Linha de comando</th><th>O que faz</th></tr>
+    <tr><td>Quadros por segundo nas animações</td><td><code>--fps=N</code></td><td>20, 24 ou 30 quadros por segundo na mesma grade (30 = todo quadro do pseudo-vídeo; 20 e 24 alternam passos de 1 e 2 quadros). O arquivo cresce mais ou menos na proporção dos quadros. 60 também é aceito, mas sai da grade e não foi testado: não se sabe se o player do YouTube redesenha a legenda mais de 30 vezes por segundo.</td></tr>
+    <tr><td>Automático</td><td><code>--fps=auto</code></td><td>Testa 20, 24 e 30 e fica com o maior que deixa a taxa até o alvo.</td></tr>
+    <tr><td>Alvo do automático</td><td><code>--fps-alvo=80</code></td><td>Porcentagem do limite de 10240 bits/s (padrão 80, para ter margem).</td></tr>
+    <tr><td>Duração do vídeo</td><td><code>--duracao=m:ss</code></td><td>O limite divide pela duração do vídeo onde a legenda vai ser enviada. Na página vale a duração digitada na calculadora ou a do vídeo carregado no preview; sem elas, o fim da última legenda. A conversão em si não usa o vídeo.</td></tr>
+  </table></div>
+  <p>Só vale para a saída .ytt/.srv3. Um .ytt/.json3 não guarda as animações, então as tags são <a href="#pt-recuperar">recuperadas</a> e o .ytt é refeito, o que pode mudar algum detalhe: confira no preview. Acima de ~500 bits/s a legenda pode não aparecer na TV (estimativa dos testes).</p>
 
   <h2 id="pt-preview">Preview, tela cheia e debug</h2>
   <ul>
@@ -296,6 +309,9 @@ node bin/ytsubconverter.js legenda.ytt --recuperar-tags</code></pre>
     <tr><td><code>--estatica</code></td><td>Cada fala num quadro só, no estado final (experimental).</td></tr>
     <tr><td><code>--sami</code></td><td>Negrito/sublinhado no celular pelo truque SAMI (experimental, veja as <a href="#pt-opcoes">opções</a>).</td></tr>
     <tr><td><code>--quadros=N</code></td><td>Mantém cerca de N% dos quadros das animações (experimental).</td></tr>
+    <tr><td><code>--fps=N|auto</code></td><td>Quadros por segundo nas animações (experimental, veja <a href="#pt-fluidez">mais fluidez</a>).</td></tr>
+    <tr><td><code>--fps-alvo=80</code></td><td>Alvo do <code>--fps=auto</code>, em % do limite de 10240 bits/s.</td></tr>
+    <tr><td><code>--duracao=m:ss</code></td><td>Duração do vídeo usada na taxa do <code>--fps</code>.</td></tr>
     <tr><td><code>--manter-duplicacao</code></td><td>Desliga a correção de duplicação (automática na saída .srt, e em qualquer saída para .srt/.sbv repetido).</td></tr>
     <tr><td><code>--corrigir-duplicacao</code></td><td>Aplica a correção também na saída .ytt/.ass.</td></tr>
     <tr><td><code>--interpretar-tags</code></td><td>Interpreta as tags do .ass/.ytt dentro de um .srt/.sbv (veja as <a href="#pt-opcoes">opções</a>).</td></tr>
@@ -369,6 +385,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <li><a href="#en-styles">.ass styles</a></li>
     <li><a href="#en-options">Page options</a></li>
     <li><a href="#en-rate">Making the file lighter</a></li>
+    <li><a href="#en-smooth">Smoother animations</a></li>
     <li><a href="#en-preview">Preview, full screen and debug</a></li>
     <li><a href="#en-player">How the YouTube player draws</a></li>
     <li><a href="#en-recover">Recover tags and compare</a></li>
@@ -519,6 +536,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td>Padding without line breaks</td><td>Experimental, off by default. The converter surrounds each line with invisible padding (zero-width spaces and a space) to work around old YouTube bugs. Near the edges YouTube now shrinks the maximum width, and that padding moved to lines of its own: the subtitle got taller and jumped (mostly with \an5 and \move). When on, the padding uses characters that never wrap (U+2060 and a no-break space). It doesn't fix everything, because the player still wraps between segments (see <a href="#en-player">how the player draws</a>).</td></tr>
     <tr><td>Anchor on the edge side</td><td>Experimental, off by default. The player limits the subtitle width by the distance from the anchor to the edge, so a centered subtitle touching the edge (a column of letters with \an2 near the left, for example) gets almost 0% width and wraps everywhere. When on, if the estimated text width doesn't fit, the anchor moves to the edge side and the position is adjusted so the text stays in the same place. The alignment between lines stays the original.</td></tr>
     <tr><td>Options to lower the rate</td><td>Experimental, all off by default: simultaneous layers, no \alpha wave, no \fs animation, no shake, no fast color animation, no \ytchroma, static subtitle and % of animation frames. See <a href="#en-rate">making the file lighter</a>.</td></tr>
+    <tr><td>Smoother animations</td><td>Experimental, off by default: frames per second in animations (~15 like the original, 20, 24, 30, 60 or automatic) and the automatic target. See <a href="#en-smooth">smoother animations</a>.</td></tr>
     <tr><td>Bold/underline on phones (SAMI trick)</td><td>Experimental, off by default. The phone app ignores .ytt bold and underline but reads <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code> tags written in the text. When on, the converter writes those tags hidden in ruby (which browsers don’t show) and starts the line with an empty <code>&lt;s&gt;</code> so browsers ignore them; on PC bold still comes from the style. Italic goes too. The groups always use the same 3 styles, so the rate goes up only a little (4% to 13% in the test files). From <a href="https://github.com/arcusmaximus/YTSubConverter/issues/101">issue #101</a> of the original, which the author declined as a hack: YouTube may fix this behavior and break published subtitles, and on TVs/consoles the tags may show up as text (untested).</td></tr>
     <tr><td>\ytchroma capture radius</td><td>Used when <a href="#en-recover">recovering tags</a>: the distance (5 to 400 px, default 40) within which the colored \ytchroma copies are recognized and linked to the main line.</td></tr>
     <tr><td>Interpret .ass/.ytt tags inside the .srt/.sbv</td><td>Off by default. For a .srt/.sbv with .ass tags (<code>{\an8}</code>, <code>{\pos}</code>, <code>{\c}</code>, <code>{\fad}</code>…) or .ytt tags (<code>&lt;wp&gt;</code>, <code>&lt;ws&gt;</code>, <code>&lt;p&gt;</code>) in the text, which YouTube shows as text. When on, the .srt becomes an .ass: .ass tags apply, <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code>/<code>&lt;font color&gt;</code> become the equivalent tags, and .ytt ids become styles with the same name (<code>wp="2"</code> becomes style <code>wp2</code>, a copy of Default, to adjust in Aegisub). With .ass output you download that .ass; with .ytt output the effects are converted.</td></tr>
@@ -551,6 +569,17 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td>Animation frames kept</td><td><code>--quadros=N</code></td><td>The same text in consecutive short frames (under 150 ms) keeps about N% of the frames (10 to 100, default 100), evenly spread. Each removed frame is covered by the previous one: the animation gets choppier at the same pace. A fine-tuning knob.</td></tr>
   </table></div>
   <p>A real example, a 3:07 song with 4 shadow types, \ytchroma and a word-by-word \alpha reveal: 8023 bits/s without the options, 1992 with 1 layer and no \alpha wave, 1412 adding no \fs animation, about 1250 adding no shake and 70% of the frames, and about 650 adding no fast color animation. To get close to what TVs accept, the static subtitle is the option that cuts the most.</p>
+
+  <h3 id="en-smooth">Smoother animations (the opposite direction)</h3>
+  <p>When the file is still well under the limit, the spare room can go into smoother animations. The original doesn't use the real video: animations are computed on a fixed 29.97 fps pseudo-video (starting on 2000-01-01) and it makes one frame every 2 frames of that pseudo-video, about 15 per second, while an animation (fade, \alpha wave, <code>\t</code>, <code>\move</code>, karaoke) runs.</p>
+  <div class="table"><table>
+    <tr><th>Option</th><th>Command line</th><th>What it does</th></tr>
+    <tr><td>Frames per second in animations</td><td><code>--fps=N</code></td><td>20, 24 or 30 frames per second on the same grid (30 = every pseudo-video frame; 20 and 24 alternate 1- and 2-frame steps). The file grows roughly in proportion to the frames. 60 is also accepted, but it leaves the grid and is untested: it's unknown whether the YouTube player redraws subtitles more than 30 times per second.</td></tr>
+    <tr><td>Automatic</td><td><code>--fps=auto</code></td><td>Tries 20, 24 and 30 and keeps the highest that stays under the target rate.</td></tr>
+    <tr><td>Automatic target</td><td><code>--fps-alvo=80</code></td><td>Percentage of the 10240 bits/s limit (default 80, to keep a margin).</td></tr>
+    <tr><td>Video length</td><td><code>--duracao=m:ss</code></td><td>The limit divides by the length of the video the subtitle will be uploaded to. On the page it's the duration typed in the calculator or the video loaded in the preview; without them, the end of the last subtitle. The conversion itself doesn't use the video.</td></tr>
+  </table></div>
+  <p>Only for .ytt/.srv3 output. A .ytt/.json3 doesn't store the animations, so its tags are <a href="#en-recover">recovered</a> and the .ytt is rebuilt, which may change some details: check the preview. Above ~500 bits/s the subtitle may not show on TV (estimate from tests).</p>
 
   <h2 id="en-preview">Preview, full screen and debug</h2>
   <ul>
@@ -617,6 +646,9 @@ node bin/ytsubconverter.js subtitle.ytt --recuperar-tags</code></pre>
     <tr><td><code>--estatica</code></td><td>Each line in a single frame, in its final state (experimental).</td></tr>
     <tr><td><code>--sami</code></td><td>Bold/underline on phones via the SAMI trick (experimental, see the <a href="#en-options">options</a>).</td></tr>
     <tr><td><code>--quadros=N</code></td><td>Keeps about N% of the animation frames (experimental).</td></tr>
+    <tr><td><code>--fps=N|auto</code></td><td>Frames per second in animations (experimental, see <a href="#en-smooth">smoother animations</a>).</td></tr>
+    <tr><td><code>--fps-alvo=80</code></td><td>Target of <code>--fps=auto</code>, in % of the 10240 bits/s limit.</td></tr>
+    <tr><td><code>--duracao=m:ss</code></td><td>Video length used for the <code>--fps</code> rate.</td></tr>
     <tr><td><code>--manter-duplicacao</code></td><td>Turns off the duplication fix (automatic for .srt output, and for any output from a repeated .srt/.sbv).</td></tr>
     <tr><td><code>--corrigir-duplicacao</code></td><td>Applies the fix to .ytt/.ass output as well.</td></tr>
     <tr><td><code>--interpretar-tags</code></td><td>Interprets .ass/.ytt tags inside a .srt/.sbv (see the <a href="#en-options">options</a>).</td></tr>
@@ -690,6 +722,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
     <li><a href="#es-estilos">Estilos del .ass</a></li>
     <li><a href="#es-opciones">Opciones de la página</a></li>
     <li><a href="#es-tasa">Aligerar el archivo</a></li>
+    <li><a href="#es-fluidez">Más fluidez en las animaciones</a></li>
     <li><a href="#es-preview">Vista previa, pantalla completa y depuración</a></li>
     <li><a href="#es-player">Cómo dibuja el reproductor de YouTube</a></li>
     <li><a href="#es-recuperar">Recuperar etiquetas y comparar</a></li>
@@ -840,6 +873,7 @@ const doc = YttDocument.parse(yttText);</code></pre>
     <tr><td>Relleno sin salto de línea</td><td>Experimental, desactivada por defecto. El conversor rodea cada línea con un relleno invisible (espacios de ancho cero y un espacio) para esquivar bugs antiguos de YouTube. Cerca de los bordes YouTube ahora reduce el ancho máximo, y ese relleno pasaba a líneas propias: el subtítulo quedaba más alto y saltaba (sobre todo con \an5 y \move). Activada, el relleno usa caracteres que no saltan de línea (U+2060 y espacio duro). No lo resuelve todo, porque el reproductor todavía salta de línea entre fragmentos (mira <a href="#es-player">cómo dibuja el reproductor</a>).</td></tr>
     <tr><td>Ancla del lado del borde</td><td>Experimental, desactivada por defecto. El reproductor limita el ancho del subtítulo por la distancia del ancla al borde, así que un subtítulo centrado pegado al borde (una columna de letras con \an2 cerca de la izquierda, por ejemplo) queda con casi 0% de ancho y salta de línea en todas partes. Activada, cuando el ancho estimado del texto no cabe, el ancla pasa al lado del borde y la posición se ajusta para que el texto quede en el mismo lugar. La alineación entre líneas sigue siendo la original.</td></tr>
     <tr><td>Opciones para bajar la tasa</td><td>Experimentales, todas desactivadas por defecto: capas simultáneas, sin onda de \alpha, sin animación de \fs, sin temblor, sin animación rápida de color, sin \ytchroma, subtítulo estático y % de cuadros de las animaciones. Mira <a href="#es-tasa">aligerar el archivo</a>.</td></tr>
+    <tr><td>Más fluidez</td><td>Experimental, desactivada por defecto: cuadros por segundo en las animaciones (~15 como el original, 20, 24, 30, 60 o automático) y el objetivo del automático. Mira <a href="#es-fluidez">más fluidez en las animaciones</a>.</td></tr>
     <tr><td>Negrita/subrayado en el celular (truco SAMI)</td><td>Experimental, desactivada por defecto. La app del celular no muestra la negrita ni el subrayado del .ytt, pero lee las etiquetas <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code> escritas en el texto. Activada, el conversor escribe esas etiquetas escondidas en el ruby (que el navegador no muestra) y empieza la línea con un <code>&lt;s&gt;</code> vacío para que el navegador las ignore; en el PC la negrita sigue viniendo del estilo. La cursiva va también. Los grupos usan siempre los mismos 3 estilos, así que la tasa sube poco (4% a 13% en los archivos de prueba). Viene de la <a href="https://github.com/arcusmaximus/YTSubConverter/issues/101">issue #101</a> del original, que el autor rechazó por ser un parche: YouTube puede corregir este comportamiento y romper subtítulos ya publicados, y en TV/consola las etiquetas pueden aparecer como texto (no probado).</td></tr>
     <tr><td>Radio de captura del \ytchroma</td><td>Se usa al <a href="#es-recuperar">recuperar etiquetas</a>: distancia (5 a 400 px, predeterminado 40) dentro de la cual las copias de color del \ytchroma se reconocen y se unen a la línea principal.</td></tr>
     <tr><td>Interpretar etiquetas del .ass/.ytt dentro del .srt/.sbv</td><td>Desactivada por defecto. Para un .srt/.sbv con etiquetas del .ass (<code>{\an8}</code>, <code>{\pos}</code>, <code>{\c}</code>, <code>{\fad}</code>…) o del .ytt (<code>&lt;wp&gt;</code>, <code>&lt;ws&gt;</code>, <code>&lt;p&gt;</code>) en el texto, que YouTube muestra como texto. Activada, el .srt se vuelve un .ass: las etiquetas del .ass valen, <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code>/<code>&lt;font color&gt;</code> se vuelven las etiquetas equivalentes y los ids del .ytt se vuelven estilos con el mismo nombre (<code>wp="2"</code> se vuelve el estilo <code>wp2</code>, copia del Default, para ajustar en Aegisub). Con salida .ass se descarga ese .ass; con salida .ytt los efectos se convierten.</td></tr>
@@ -872,6 +906,17 @@ const doc = YttDocument.parse(yttText);</code></pre>
     <tr><td>Cuadros de las animaciones mantenidos</td><td><code>--quadros=N</code></td><td>El mismo texto en cuadros seguidos cortos (menos de 150 ms) se queda con cerca del N% de los cuadros (10 a 100, predeterminado 100), repartidos por igual. Cada cuadro que sale lo cubre el anterior: la animación queda más trabada, al mismo ritmo. Sirve para el ajuste fino.</td></tr>
   </table></div>
   <p>Ejemplo real, una canción de 3:07 con 4 tipos de sombra, \ytchroma y revelación palabra por palabra con \alpha: 8023 bits/s sin las opciones, 1992 con 1 capa y sin onda de \alpha, 1412 sumando sin \fs, unos 1250 sumando sin temblor y 70% de los cuadros, y unos 650 sumando sin animación rápida de color. Para acercarse a lo que acepta la TV, el subtítulo estático es la opción que más recorta.</p>
+
+  <h3 id="es-fluidez">Más fluidez en las animaciones (lo contrario)</h3>
+  <p>Cuando el archivo todavía está muy por debajo del límite, se puede usar ese margen para animaciones más suaves. El original no usa el video real: las animaciones se calculan en un pseudo-video fijo de 29,97 fps (que empieza el 1/1/2000) y genera un cuadro cada 2 cuadros de ese pseudo-video, unos 15 por segundo, mientras ocurre una animación (fundido, onda de \alpha, <code>\t</code>, <code>\move</code>, karaoke).</p>
+  <div class="table"><table>
+    <tr><th>Opción</th><th>Línea de comandos</th><th>Qué hace</th></tr>
+    <tr><td>Cuadros por segundo en las animaciones</td><td><code>--fps=N</code></td><td>20, 24 o 30 cuadros por segundo en la misma grilla (30 = todo cuadro del pseudo-video; 20 y 24 alternan pasos de 1 y 2 cuadros). El archivo crece más o menos en proporción a los cuadros. 60 también se acepta, pero sale de la grilla y no fue probado: no se sabe si el reproductor de YouTube redibuja el subtítulo más de 30 veces por segundo.</td></tr>
+    <tr><td>Automático</td><td><code>--fps=auto</code></td><td>Prueba 20, 24 y 30 y se queda con el mayor que deja la tasa hasta el objetivo.</td></tr>
+    <tr><td>Objetivo del automático</td><td><code>--fps-alvo=80</code></td><td>Porcentaje del límite de 10240 bits/s (predeterminado 80, para dejar margen).</td></tr>
+    <tr><td>Duración del video</td><td><code>--duracao=m:ss</code></td><td>El límite divide por la duración del video al que se subirá el subtítulo. En la página vale la duración escrita en la calculadora o la del video cargado en el preview; sin ellas, el final del último subtítulo. La conversión en sí no usa el video.</td></tr>
+  </table></div>
+  <p>Solo para la salida .ytt/.srv3. Un .ytt/.json3 no guarda las animaciones, así que se <a href="#es-recuperar">recuperan las etiquetas</a> y se rehace el .ytt, lo que puede cambiar algún detalle: revise el preview. Por encima de ~500 bits/s el subtítulo puede no aparecer en la TV (estimación de las pruebas).</p>
 
   <h2 id="es-preview">Vista previa, pantalla completa y depuración</h2>
   <ul>
@@ -938,6 +983,9 @@ node bin/ytsubconverter.js subtitulo.ytt --recuperar-tags</code></pre>
     <tr><td><code>--estatica</code></td><td>Cada línea en un solo cuadro, en su estado final (experimental).</td></tr>
     <tr><td><code>--sami</code></td><td>Negrita/subrayado en el celular con el truco SAMI (experimental, vea las <a href="#es-opciones">opciones</a>).</td></tr>
     <tr><td><code>--quadros=N</code></td><td>Mantiene cerca del N% de los cuadros de las animaciones (experimental).</td></tr>
+    <tr><td><code>--fps=N|auto</code></td><td>Cuadros por segundo en las animaciones (experimental, mira <a href="#es-fluidez">más fluidez</a>).</td></tr>
+    <tr><td><code>--fps-alvo=80</code></td><td>Objetivo de <code>--fps=auto</code>, en % del límite de 10240 bits/s.</td></tr>
+    <tr><td><code>--duracao=m:ss</code></td><td>Duración del video usada en la tasa de <code>--fps</code>.</td></tr>
     <tr><td><code>--manter-duplicacao</code></td><td>Desactiva la corrección de duplicación (automática en la salida .srt, y en cualquier salida para un .srt/.sbv repetido).</td></tr>
     <tr><td><code>--corrigir-duplicacao</code></td><td>Aplica la corrección también en la salida .ytt/.ass.</td></tr>
     <tr><td><code>--interpretar-tags</code></td><td>Interpreta las etiquetas del .ass/.ytt dentro de un .srt/.sbv (ver las <a href="#es-opciones">opciones</a>).</td></tr>
@@ -1011,6 +1059,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <li><a href="#fr-styles">Styles du .ass</a></li>
     <li><a href="#fr-options">Options de la page</a></li>
     <li><a href="#fr-taux">Alléger le fichier</a></li>
+    <li><a href="#fr-fluidite">Plus de fluidité dans les animations</a></li>
     <li><a href="#fr-apercu">Aperçu, plein écran et débogage</a></li>
     <li><a href="#fr-player">Comment le lecteur YouTube dessine</a></li>
     <li><a href="#fr-recuperer">Récupérer les balises et comparer</a></li>
@@ -1161,6 +1210,7 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td>Remplissage sans retour à la ligne</td><td>Expérimentale, désactivée par défaut. Le convertisseur entoure chaque ligne d'un remplissage invisible (espaces de largeur nulle et une espace) pour contourner d'anciens bugs de YouTube. Près des bords, YouTube réduit maintenant la largeur maximale, et ce remplissage passait sur des lignes à part : le sous-titre devenait plus haut et sautait (surtout avec \an5 et \move). Activée, le remplissage utilise des caractères qui ne vont jamais à la ligne (U+2060 et espace insécable). Cela ne règle pas tout, car le lecteur coupe encore entre les segments (voir <a href="#fr-player">comment le lecteur dessine</a>).</td></tr>
     <tr><td>Ancre du côté du bord</td><td>Expérimentale, désactivée par défaut. Le lecteur limite la largeur du sous-titre à la distance entre l'ancre et le bord, donc un sous-titre centré collé au bord (une colonne de lettres en \an2 près de la gauche, par exemple) n'a presque plus de largeur et passe à la ligne partout. Activée, si la largeur estimée du texte ne tient pas, l'ancre passe du côté du bord et la position est ajustée pour que le texte reste au même endroit. L'alignement entre les lignes reste celui d'origine.</td></tr>
     <tr><td>Options pour baisser le débit</td><td>Expérimentales, toutes désactivées par défaut : couches simultanées, sans onde de \alpha, sans animation de \fs, sans tremblement, sans animation rapide de couleur, sans \ytchroma, sous-titre statique et % d’images des animations. Voir <a href="#fr-taux">alléger le fichier</a>.</td></tr>
+    <tr><td>Plus de fluidité</td><td>Expérimental, désactivé par défaut : images par seconde dans les animations (~15 comme l’original, 20, 24, 30, 60 ou automatique) et l’objectif de l’automatique. Voir <a href="#fr-fluidite">plus de fluidité dans les animations</a>.</td></tr>
     <tr><td>Gras/souligné sur mobile (astuce SAMI)</td><td>Expérimental, désactivée par défaut. L’appli mobile n’affiche ni le gras ni le souligné du .ytt, mais lit les balises <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code> écrites dans le texte. Activée, le convertisseur écrit ces balises cachées dans le ruby (que le navigateur n’affiche pas) et commence la ligne par un <code>&lt;s&gt;</code> vide pour que le navigateur les ignore ; sur PC le gras vient toujours du style. L’italique aussi. Les groupes utilisent toujours les 3 mêmes styles, donc le débit augmente peu (4 % à 13 % sur les fichiers de test). Vient de l’<a href="https://github.com/arcusmaximus/YTSubConverter/issues/101">issue #101</a> de l’original, refusée par l’auteur comme bricolage : YouTube peut corriger ce comportement et casser des sous-titres déjà publiés, et sur TV/console les balises peuvent s’afficher comme texte (non testé).</td></tr>
     <tr><td>Rayon de capture du \ytchroma</td><td>Sert à <a href="#fr-recuperer">récupérer les balises</a> : distance (5 à 400 px, 40 par défaut) dans laquelle les copies colorées du \ytchroma sont reconnues et rattachées à la ligne principale.</td></tr>
     <tr><td>Interpréter les balises .ass/.ytt dans le .srt/.sbv</td><td>Désactivée par défaut. Pour un .srt/.sbv avec des balises .ass (<code>{\an8}</code>, <code>{\pos}</code>, <code>{\c}</code>, <code>{\fad}</code>…) ou .ytt (<code>&lt;wp&gt;</code>, <code>&lt;ws&gt;</code>, <code>&lt;p&gt;</code>) dans le texte, que YouTube affiche comme du texte. Activée, le .srt devient un .ass : les balises .ass s’appliquent, <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code>/<code>&lt;font color&gt;</code> deviennent les balises équivalentes, et les ids du .ytt deviennent des styles du même nom (<code>wp="2"</code> devient le style <code>wp2</code>, copie de Default, à ajuster dans Aegisub). En sortie .ass vous téléchargez ce .ass ; en sortie .ytt les effets sont convertis.</td></tr>
@@ -1193,6 +1243,17 @@ const doc = YttDocument.parse(textoYtt);</code></pre>
     <tr><td>Images des animations conservées</td><td><code>--quadros=N</code></td><td>Le même texte sur des images courtes consécutives (moins de 150 ms) garde environ N % des images (10 à 100, 100 par défaut), réparties uniformément. Chaque image retirée est couverte par la précédente : l’animation devient plus saccadée, au même rythme. Pour le réglage fin.</td></tr>
   </table></div>
   <p>Exemple réel, une chanson de 3:07 avec 4 types d’ombre, \ytchroma et apparition mot par mot avec \alpha : 8023 bits/s sans les options, 1992 avec 1 couche et sans onde de \alpha, 1412 en ajoutant sans \fs, environ 1250 en ajoutant sans tremblement et 70 % des images, et environ 650 en ajoutant sans animation rapide de couleur. Pour approcher ce qu’accepte la TV, le sous-titre statique est l’option qui coupe le plus.</p>
+
+  <h3 id="fr-fluidite">Plus de fluidité dans les animations (l’inverse)</h3>
+  <p>Quand le fichier est encore bien sous la limite, cette marge peut servir à des animations plus fluides. L’original n’utilise pas la vraie vidéo : les animations sont calculées sur une pseudo-vidéo fixe à 29,97 fps (qui commence le 1/1/2000) et il génère une image toutes les 2 images de cette pseudo-vidéo, environ 15 par seconde, pendant une animation (fondu, onde de \alpha, <code>\t</code>, <code>\move</code>, karaoké).</p>
+  <div class="table"><table>
+    <tr><th>Option</th><th>Ligne de commande</th><th>Ce qu’elle fait</th></tr>
+    <tr><td>Images par seconde dans les animations</td><td><code>--fps=N</code></td><td>20, 24 ou 30 images par seconde sur la même grille (30 = chaque image de la pseudo-vidéo ; 20 et 24 alternent des pas de 1 et 2 images). Le fichier grossit à peu près en proportion des images. 60 est aussi accepté, mais sort de la grille et n’est pas testé : on ne sait pas si le lecteur YouTube redessine les sous-titres plus de 30 fois par seconde.</td></tr>
+    <tr><td>Automatique</td><td><code>--fps=auto</code></td><td>Essaie 20, 24 et 30 et garde le plus élevé qui reste sous l’objectif.</td></tr>
+    <tr><td>Objectif de l’automatique</td><td><code>--fps-alvo=80</code></td><td>Pourcentage de la limite de 10240 bits/s (80 par défaut, pour garder une marge).</td></tr>
+    <tr><td>Durée de la vidéo</td><td><code>--duracao=m:ss</code></td><td>La limite se divise par la durée de la vidéo où le sous-titre sera envoyé. Sur la page, c’est la durée saisie dans la calculatrice ou celle de la vidéo chargée dans l’aperçu ; à défaut, la fin du dernier sous-titre. La conversion elle-même n’utilise pas la vidéo.</td></tr>
+  </table></div>
+  <p>Seulement pour la sortie .ytt/.srv3. Un .ytt/.json3 ne contient pas les animations : ses balises sont <a href="#fr-recuperer">récupérées</a> et le .ytt est refait, ce qui peut changer quelques détails : vérifiez l’aperçu. Au-dessus de ~500 bits/s, le sous-titre peut ne pas s’afficher sur TV (estimation des tests).</p>
 
   <h2 id="fr-apercu">Aperçu, plein écran et débogage</h2>
   <ul>
@@ -1259,6 +1320,9 @@ node bin/ytsubconverter.js soustitre.ytt --recuperar-tags</code></pre>
     <tr><td><code>--estatica</code></td><td>Chaque ligne en une seule image, dans son état final (expérimental).</td></tr>
     <tr><td><code>--sami</code></td><td>Gras/souligné sur mobile via l’astuce SAMI (expérimental, voir les <a href="#fr-options">options</a>).</td></tr>
     <tr><td><code>--quadros=N</code></td><td>Garde environ N % des images des animations (expérimental).</td></tr>
+    <tr><td><code>--fps=N|auto</code></td><td>Images par seconde dans les animations (expérimental, voir <a href="#fr-fluidite">plus de fluidité</a>).</td></tr>
+    <tr><td><code>--fps-alvo=80</code></td><td>Objectif de <code>--fps=auto</code>, en % de la limite de 10240 bits/s.</td></tr>
+    <tr><td><code>--duracao=m:ss</code></td><td>Durée de la vidéo utilisée pour le débit de <code>--fps</code>.</td></tr>
     <tr><td><code>--manter-duplicacao</code></td><td>Désactive la correction de duplication (automatique pour la sortie .srt, et pour toute sortie depuis un .srt/.sbv répété).</td></tr>
     <tr><td><code>--corrigir-duplicacao</code></td><td>Applique aussi la correction aux sorties .ytt/.ass.</td></tr>
     <tr><td><code>--interpretar-tags</code></td><td>Interprète les balises .ass/.ytt dans un .srt/.sbv (voir les <a href="#fr-options">options</a>).</td></tr>

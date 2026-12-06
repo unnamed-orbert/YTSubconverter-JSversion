@@ -6,11 +6,16 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.13.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.15.2**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
 of `Math.Round`, the .NET Framework's `DateTime.AddMilliseconds` and the seeded `System.Random`.
+
+The bug fixes, the SAMI trick and the extra formats (json3, WebVTT, YouTube's TTML, detection by content) were also
+taken back to a fork of the C# program, [unnamed-orbert/YTSubConverter](https://github.com/unnamed-orbert/YTSubConverter)
+(Windows app, Portuguese interface, `--fade-shadow` and `--sami`); see its "Changes in this fork" section. The
+rate/fps options exist only here.
 
 ## Usage
 
@@ -31,6 +36,20 @@ The input format is detected **from the content** (`src/detect.js`), not the ext
 downloaded as `timedtext` with no extension, or a `.ytt` saved as `.txt`, work the same way in the CLI and
 on the web page. The extension is only used when the content isn't recognized. If no output is given, the CLI never
 overwrites the input (if the names would collide, it writes `nome.convertido.ext`).
+
+Main options (all of them are in `node bin/ytsubconverter.js --help` and in the
+[command line table](https://petekamusic.com.br/documentacao/#en-cli) of the documentation):
+
+- `--fade-sombras[=40]`: in fades, removes the shadow/outline once the text opacity falls below the percentage, so the
+  text fades out alone instead of leaving a dark trail ("true fade"; YouTube has no shadow opacity).
+- `--modo-original`: turns the [tag hierarchy](#tag-hierarchy-fade--karaoke--chroma) off.
+- `--sem-quebra`, `--bordas`: workarounds for the current player near the screen edges (see below).
+- `--camadas=N`, `--sem-onda-alpha`, `--sem-animacao-fs`, `--sem-tremor`, `--sem-animacao-cor`, `--sem-chroma`,
+  `--estatica`, `--quadros=N`: make the file lighter; `--fps=N|auto`, `--fps-alvo=80`, `--duracao=m:ss`: smoother
+  animations (all experimental, see below).
+- `--sami`: bold/underline on the mobile app (experimental, see below).
+- `--manter-duplicacao`, `--corrigir-duplicacao`, `--interpretar-tags`: `.srt`/`.json3` cleanup (see below).
+- `--recuperar-tags [--raio-captura=40]`: rebuild the `.ass` tags from a `.ytt`/`.json3` (see below).
 
 ```js
 import { SrtDocument, YttDocument } from './src/index.js';
@@ -75,6 +94,14 @@ To host your own copy: because it uses JavaScript modules, the page must be open
 - **GitHub Pages:** under *Settings → Pages*, choose *Deploy from a branch*, branch `main`, folder `/ (root)`.
   The page will be at `https://<user>.github.io/<repository>/`.
 - **Locally:** run `npx serve .` (or `python3 -m http.server`) in the project folder and open the address shown.
+
+**Your YouTube channel's subtitles** (experimental; `web/youtubePanel.js`, `web/captionHistory.js`): a panel below the
+drop area that uses the YouTube Data API straight from the browser (OAuth client ID from the user's own Google Cloud
+project). Paste a playlist or video link, list a video's tracks and download (opens in the converter), replace,
+delete or upload a new track. Before replacing or deleting, the current track is saved in a history kept in
+IndexedDB, since YouTube keeps no previous version. A quota calculator shows the 10,000 daily units left. The API
+only reaches videos the signed-in account can edit; for another channel's video there's a bookmarklet that saves the
+`.json3` the player loaded, using no quota.
 
 The full documentation (formats, every tag, the options, the CLI and the limitations) is at
 [`/documentacao`](https://petekamusic.com.br/documentacao/) (`documentacao/index.html`), also in the 4 languages.

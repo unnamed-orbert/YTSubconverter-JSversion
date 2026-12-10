@@ -241,17 +241,18 @@ export class CursorKaraokeType extends SimpleKaraokeType {
  * empurrada pelo tempo do karaokê; as sílabas cantadas são partidas em letras para caber as cores.
  *
  * \ytktGradient(modo,[número],cor1,cor2,...)  (também \ytkt(Gradient,modo,...))
- * - Tempo: cada letra passa pela paleta inteira depois de cantada (número = duração em ms, padrão 800).
+ * - Time: cada letra passa pela paleta inteira depois de cantada (número = duração em ms, padrão 800).
  *   É o \ytkt(Fade) com várias cores: precisa de um quadro por frame enquanto alguma letra está mudando.
- * - Esticar: a paleta inteira cobre o trecho já cantado (primeira letra = cor1, letra do cursor = última cor).
- * - Rastro: a cor1 fica no cursor e as seguintes ficam para trás (número = letras por cor, padrão 2); o resto
+ * - Stretch: a paleta inteira cobre o trecho já cantado (primeira letra = cor1, letra do cursor = última cor).
+ * - Trail: a cor1 fica no cursor e as seguintes ficam para trás (número = letras por cor, padrão 2); o resto
  *   da linha acumula a última cor.
- * Esticar e Rastro só mudam quando começa uma sílaba (um quadro por sílaba, como o karaokê simples).
+ * Stretch e Trail só mudam quando começa uma sílaba (um quadro por sílaba, como o karaokê simples).
  * Só a cor (RGB) do texto muda: a opacidade (\fad, \alpha, \1a) continua valendo.
+ * Os nomes dos modos são só em inglês, como os das outras tags (pedido do Carlos).
  */
 export class GradientKaraokeType {
   /**
-   * @param {'tempo'|'esticar'|'rastro'} mode
+   * @param {'time'|'stretch'|'trail'} mode
    * @param {Color[]} colors
    * @param {number|null} amount
    */
@@ -304,7 +305,7 @@ export class GradientKaraokeType {
     visible.forEach((letter, j) => {
       const s = letter.section;
       s.animations = s.animations.filter((a) => !(a instanceof ForeColorAnimation) || a.channel === 'alpha');
-      if (this.mode === 'tempo') {
+      if (this.mode === 'time') {
         const total = this.amount ?? 800;
         const segment = total / Math.max(1, this.colors.length - 1);
         s.foreColor = withRgbOf(s.foreColor, this.colors[0]);
@@ -314,7 +315,7 @@ export class GradientKaraokeType {
           anim.channel = 'rgb';
           s.animations.push(anim);
         }
-      } else if (this.mode === 'rastro') {
+      } else if (this.mode === 'trail') {
         const perColor = Math.max(1, toInt(this.amount ?? 2));
         const slot = Math.min(toInt((n - 1 - j) / perColor), this.colors.length - 1);
         s.foreColor = withRgbOf(s.foreColor, this.colors[slot]);
@@ -341,7 +342,7 @@ function paletteAt(colors, x) {
   return Color.fromArgb(255, mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b));
 }
 
-const GRADIENT_MODES = { tempo: 'tempo', time: 'tempo', esticar: 'esticar', stretch: 'esticar', rastro: 'rastro', trail: 'rastro' };
+const GRADIENT_MODES = { time: 'time', stretch: 'stretch', trail: 'trail' };
 
 /** Cor do .ass (&HBBGGRR&) para Color, sem depender de tags.js. */
 function parseAssColor(text) {
@@ -353,7 +354,7 @@ function parseAssColor(text) {
 /** \ytktGradient(modo,[número],cores...) ou \ytkt(Gradient,modo,[número],cores...): args sem o "Gradient". */
 function createGradientKaraokeType(args) {
   let rest = [...args];
-  let mode = 'tempo';
+  let mode = 'time';
   if (rest.length > 0 && GRADIENT_MODES[rest[0].toLowerCase()]) mode = GRADIENT_MODES[rest.shift().toLowerCase()];
   let amount = null;
   if (rest.length > 0 && !rest[0].includes('&') && tryParseFloat(rest[0]) != null) amount = tryParseFloat(rest.shift());

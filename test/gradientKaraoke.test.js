@@ -38,8 +38,8 @@ function lettersAt(ytt, t) {
 
 const SYLS = '\\k50}Ab{\\k50}cd{\\k50}ef';
 
-test('Esticar: a paleta inteira cobre o que já foi cantado, letra por letra', async () => {
-  const ytt = await toYtt(`{\\ytktGradient(Esticar,${PAL})${SYLS}`);
+test('Stretch: a paleta inteira cobre o que já foi cantado, letra por letra', async () => {
+  const ytt = await toYtt(`{\\ytktGradient(Stretch,${PAL})${SYLS}`);
   // 1,6 s: "Abcd" cantado → A vermelho, d azul; "ef" ainda no \2c amarelo
   const at = lettersAt(ytt, 1600);
   assert.deepEqual(at.map((l) => l[0]).join(''), 'Abcdef');
@@ -53,14 +53,14 @@ test('Esticar: a paleta inteira cobre o que já foi cantado, letra por letra', a
   assert.ok(end[2][1] !== '#ff0000' && end[2][1] !== '#0000ff');
 });
 
-test('Rastro: a primeira cor fica no cursor e a última acumula atrás', async () => {
-  const ytt = await toYtt(`{\\ytktGradient(Rastro,1,${PAL})${SYLS}`);
+test('Trail: a primeira cor fica no cursor e a última acumula atrás', async () => {
+  const ytt = await toYtt(`{\\ytktGradient(Trail,1,${PAL})${SYLS}`);
   const at = lettersAt(ytt, 2100).map((l) => l[1]);
   assert.deepEqual(at, ['#0000ff', '#0000ff', '#0000ff', '#0000ff', '#00ff00', '#ff0000']);
 });
 
-test('Tempo: cada letra passa pela paleta depois de cantada; \\ytkt(Gradient,...) também vale', async () => {
-  for (const tag of [`\\ytktGradient(Tempo,400,${PAL})`, `\\ytkt(Gradient,Tempo,400,${PAL})`]) {
+test('Time: cada letra passa pela paleta depois de cantada; \\ytkt(Gradient,...) também vale', async () => {
+  for (const tag of [`\\ytktGradient(Time,400,${PAL})`, `\\ytkt(Gradient,Time,400,${PAL})`]) {
     const ytt = await toYtt(`{${tag}${SYLS}`);
     // "Ab" cantado em 1,0 s: em 1,05 s ainda perto do vermelho, em 1,45 s já azul
     const early = lettersAt(ytt, 1050)[0][1];
@@ -71,7 +71,14 @@ test('Tempo: cada letra passa pela paleta depois de cantada; \\ytkt(Gradient,...
   }
 });
 
+test('Nomes de modo em português não valem (os nomes são só em inglês)', async () => {
+  // "Esticar" não é modo: vira o modo padrão (Time, 800 ms). Em 2,1 s a primeira letra (cantada em 1,0 s) já
+  // passou pela paleta toda (azul); no Stretch ela continuaria vermelha.
+  const ytt = await toYtt(`{\\ytktGradient(Esticar,${PAL})${SYLS}`);
+  assert.equal(lettersAt(ytt, 2100)[0][1], '#0000ff');
+});
+
 test('Sem cores válidas o \\ytktGradient age como o karaokê simples', async () => {
-  const ytt = await toYtt(`{\\ytktGradient(Esticar)${SYLS}`);
+  const ytt = await toYtt(`{\\ytktGradient(Stretch)${SYLS}`);
   assert.equal(lettersAt(ytt, 2100)[0][1], '#fefefe'); // branco do \1c (o .ytt troca #FFFFFF por #FEFEFE)
 });

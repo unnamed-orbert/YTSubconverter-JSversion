@@ -24,7 +24,7 @@ node bin/ytsubconverter.js exemplos/demonstracao-tags.ass
 | 1:32 | Quebra de linha e reset | `\N`, `\r`, `\rEstilo`, linha sem `\pos` |
 
 `karaoke-gradiente.ass` mostra o `\ytktGradient` (extensão do port, ver `docs/karaoke-gradiente.md`): os modos
-`Esticar`, `Rastro` e `Tempo`, um depois do outro, com a mesma paleta. `karaoke-gradiente.ytt` é o resultado da conversão.
+`Stretch`, `Trail` e `Time`, um depois do outro, com a mesma paleta. `karaoke-gradiente.ytt` é o resultado da conversão.
 
 As coordenadas usam a resolução do script (`PlayResX: 1280`, `PlayResY: 720`). Cores no .ass são `&HBBGGRR&`
 (azul, verde, vermelho) e alpha vai de `&H00&` (opaco) a `&HFF&` (invisível). O tipo de sombra vem do nome

@@ -14,9 +14,12 @@ partidas em letras ("partir as palavras até completar a janela de cores"), e ca
 
 | Modo | O que faz | Número | Custo no .ytt |
 |---|---|---|---|
-| `Tempo` (`Time`) | cada letra passa pela paleta inteira depois de cantada | duração em ms (padrão 800) | um quadro por frame enquanto alguma letra muda: é o `\ytktFade` com várias cores |
-| `Esticar` (`Stretch`) | a paleta inteira cobre o trecho já cantado: primeira letra = cor1, letra do cursor = última cor | — | um quadro por sílaba |
-| `Rastro` (`Trail`) | a cor1 fica no cursor e as outras ficam para trás; o resto acumula a última cor | letras por cor (padrão 2) | um quadro por sílaba |
+| `Time` | cada letra passa pela paleta inteira depois de cantada | duração em ms (padrão 800) | um quadro por frame enquanto alguma letra muda: é o `\ytktFade` com várias cores |
+| `Stretch` | a paleta inteira cobre o trecho já cantado: primeira letra = cor1, letra do cursor = última cor | — | um quadro por sílaba |
+| `Trail` | a cor1 fica no cursor e as outras ficam para trás; o resto acumula a última cor | letras por cor (padrão 2) | um quadro por sílaba |
+
+Os nomes dos modos são só em inglês, como os das outras tags (`Fade`, `Glitch`, `Cursor`). Um nome desconhecido
+(por exemplo `Esticar`) é lido como cor inválida e a linha fica no modo padrão, `Time`.
 
 Sem nenhuma cor válida, a linha se comporta como o karaokê simples.
 
@@ -24,4 +27,4 @@ Só a cor (RGB) do texto muda: a opacidade de `\fad`, `\alpha` e `\1a` continua 
 sílabas cantadas são substituídos pela paleta. Sombra e contorno ficam como no estilo.
 
 Exemplo: `exemplos/karaoke-gradiente.ass` (os três modos com a mesma paleta) e o `.ytt` convertido. Nessa
-demonstração, Esticar e Rastro geram 13 a 14 quadros para duas linhas, e Tempo gera cerca de 70.
+demonstração, Stretch e Trail geram 13 a 14 quadros para duas linhas, e Time gera cerca de 70.

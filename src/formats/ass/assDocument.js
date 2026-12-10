@@ -40,7 +40,8 @@ const ZERO_WIDTH_SPACE = '​';
 const ITEM_LINE_RE = /^([\p{L}\p{Mn}\p{Nd}\p{Pc} ]+):\s*(.+)$/u;
 // Extensão do port: \\K (maiúsculo, igual a \\kf) também é lido; o C# só via minúsculas e o ignorava.
 // \\ytktGradient(...) (extensão do port): o nome do tipo colado na tag leva os parênteses junto no argumento.
-const TAG_RE = /\\(?<tag>fn|r|K|\d?[a-z]+)\s*(?<arg>\([^()]*(?:\)|$)|(?<=\\ytkt\s*)[A-Za-z]+\s*\([^()]*(?:\)|$)|[^\\()]*)/g;
+// "ytkt" vem antes de [a-z]+ para \\ytktfade/\\ytktgradient(...) em minúsculas também valerem (o C# ignorava).
+const TAG_RE = /\\(?<tag>fn|r|K|ytkt|\d?[a-z]+)\s*(?<arg>\([^()]*(?:\)|$)|(?<=\\ytkt\s*)[A-Za-z]+\s*\([^()]*(?:\)|$)|[^\\()]*)/g;
 
 /** Maior fps aceito pela opção animationFps (passo de ~8 ms). */
 export const MAX_ANIMATION_FPS = 120;
@@ -201,8 +202,10 @@ export class AssDocument extends SubtitleDocument {
         if (!handler) continue;
 
         if (handler.affectsWholeLine) {
-          if (handledWholeLineTags.has(tag)) continue;
-          handledWholeLineTags.add(tag);
+          // wholeLineKey (extensão do port): \\ytktFade e \\ytktGradient contam como tags diferentes e se combinam
+          const key = handler.wholeLineKey ? handler.wholeLineKey(tagMatch.groups.arg.trim()) : tag;
+          if (handledWholeLineTags.has(key)) continue;
+          handledWholeLineTags.add(key);
         }
 
         handler.handle(context, tagMatch.groups.arg.trim());

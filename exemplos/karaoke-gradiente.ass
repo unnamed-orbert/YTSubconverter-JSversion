@@ -23,3 +23,6 @@ Dialogue: 0,0:00:12.60,0:00:16.90,Karaoke,,0,0,0,,{\ytktGradient(Trail,2,&H2020F
 Dialogue: 0,0:00:17.70,0:00:25.50,Nota,,0,0,0,,\ytktGradient(Time,800,...): cada letra passa pela paleta em 800 ms depois de cantada
 Dialogue: 0,0:00:17.70,0:00:20.90,Karaoke,,0,0,0,,{\ytktGradient(Time,800,&H2020FF&,&H008CFF&,&HD03FFF&,&HFF3C9A&,&HFF5B3A&)\k30}Fa{\k30}ça {\k30}co{\k30}mo {\k30}gos{\k50}tar
 Dialogue: 0,0:00:21.20,0:00:25.50,Karaoke,,0,0,0,,{\ytktGradient(Time,800,&H2020FF&,&H008CFF&,&HD03FFF&,&HFF3C9A&,&HFF5B3A&)\k30}Es{\k25}sa {\k30}é {\k30}su{\k25}a {\k30}jor{\k30}na{\k50}da
+Dialogue: 0,0:00:26.30,0:00:34.10,Nota,,0,0,0,,\ytktFade + \ytktGradient: cada letra entra vindo do \2c
+Dialogue: 0,0:00:26.30,0:00:29.50,Karaoke,,0,0,0,,{\ytktFade\ytktGradient(Stretch,&H2020FF&,&H008CFF&,&HD03FFF&,&HFF3C9A&,&HFF5B3A&)\k30}Fa{\k30}ça {\k30}co{\k30}mo {\k30}gos{\k50}tar
+Dialogue: 0,0:00:29.80,0:00:34.10,Karaoke,,0,0,0,,{\ytktFade\ytktGradient(Time,800,&H2020FF&,&H008CFF&,&HD03FFF&,&HFF3C9A&,&HFF5B3A&)\k30}Es{\k25}sa {\k30}é {\k30}su{\k25}a {\k30}jor{\k30}na{\k50}da

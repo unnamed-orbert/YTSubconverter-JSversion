@@ -21,6 +21,12 @@ partidas em letras ("partir as palavras até completar a janela de cores"), e ca
 Os nomes dos modos são só em inglês, como os das outras tags (`Fade`, `Glitch`, `Cursor`). Um nome desconhecido
 (por exemplo `Esticar`) é lido como cor inválida e a linha fica no modo padrão, `Time`.
 
+Com `\ytktFade` na mesma linha (em qualquer ordem, no mesmo bloco ou em outro), os dois se combinam: a letra entra
+vindo do `\2c` (cor e opacidade) em vez de trocar de uma vez. No `Time` a paleta começa no `\2c`; no `Stretch` e no
+`Trail` a letra leva 500 ms do `\2c` até a cor dela (isso custa quadros, como o próprio `\ytktFade`). Os outros
+tipos (`Glitch`, `Cursor`) continuam "o primeiro `\ytkt` da linha vale". `\ytktfade` e `\ytktgradient(...)` em
+minúsculas também valem (o original ignorava `\ytktfade`).
+
 Sem nenhuma cor válida, a linha se comporta como o karaokê simples.
 
 Só a cor (RGB) do texto muda: a opacidade de `\fad`, `\alpha` e `\1a` continua valendo. Os `\t` de cor das

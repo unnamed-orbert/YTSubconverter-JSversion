@@ -248,6 +248,8 @@ export class CursorKaraokeType extends SimpleKaraokeType {
  *   da linha acumula a última cor.
  * Stretch e Trail só mudam quando começa uma sílaba (um quadro por sílaba, como o karaokê simples).
  * Só a cor (RGB) do texto muda: a opacidade (\fad, \alpha, \1a) continua valendo.
+ * Com \ytktFade na mesma linha (fade = true), a letra entra vindo do \2c (cor e opacidade) em vez de trocar de
+ * uma vez: no Time a paleta começa no \2c; no Stretch/Trail a letra vai do \2c até a cor dela em 500 ms.
  * Os nomes dos modos são só em inglês, como os das outras tags (pedido do Carlos).
  */
 export class GradientKaraokeType {
@@ -260,6 +262,8 @@ export class GradientKaraokeType {
     this.mode = mode;
     this.colors = colors;
     this.amount = amount;
+    /** \\ytktFade na mesma linha */
+    this.fade = false;
   }
 
   apply(context) {
@@ -304,25 +308,38 @@ export class GradientKaraokeType {
     const n = visible.length;
     visible.forEach((letter, j) => {
       const s = letter.section;
+      const unsung = s.secondaryColor;
       s.animations = s.animations.filter((a) => !(a instanceof ForeColorAnimation) || a.channel === 'alpha');
       if (this.mode === 'time') {
         const total = this.amount ?? 800;
-        const segment = total / Math.max(1, this.colors.length - 1);
-        s.foreColor = withRgbOf(s.foreColor, this.colors[0]);
-        for (let k = 1; k < this.colors.length; k++) {
-          const start = addMs(letter.time, (k - 1) * segment);
-          const anim = new ForeColorAnimation(start, this.colors[k - 1], addMs(letter.time, k * segment), this.colors[k], 1);
-          anim.channel = 'rgb';
+        // Com fade, a paleta começa no \\2c (cor e opacidade): a letra entra em fade e já segue pelas cores.
+        const palette = this.fade && !unsung.isEmpty ? [unsung, ...this.colors] : this.colors;
+        const segment = total / Math.max(1, palette.length - 1);
+        const target = (k) => (k === 0 && palette[0] === unsung ? unsung : withRgbOf(s.foreColor, palette[k]));
+        const startColor = target(0);
+        for (let k = 1; k < palette.length; k++) {
+          const anim = new ForeColorAnimation(
+            addMs(letter.time, (k - 1) * segment), target(k - 1), addMs(letter.time, k * segment), target(k), 1);
+          anim.channel = k === 1 && palette[0] === unsung ? 'all' : 'rgb';
           s.animations.push(anim);
         }
-      } else if (this.mode === 'trail') {
-        const perColor = Math.max(1, toInt(this.amount ?? 2));
-        const slot = Math.min(toInt((n - 1 - j) / perColor), this.colors.length - 1);
-        s.foreColor = withRgbOf(s.foreColor, this.colors[slot]);
+        s.foreColor = startColor;
+        if (palette.length === 1) s.foreColor = withRgbOf(s.foreColor, palette[0]);
       } else {
-        s.foreColor = withRgbOf(s.foreColor, paletteAt(this.colors, n > 1 ? j / (n - 1) : 0));
+        const color = this.mode === 'trail'
+          ? this.colors[Math.min(toInt((n - 1 - j) / Math.max(1, toInt(this.amount ?? 2))), this.colors.length - 1)]
+          : paletteAt(this.colors, n > 1 ? j / (n - 1) : 0);
+        s.foreColor = withRgbOf(s.foreColor, color);
+        // Com fade, a letra cantada há menos de 500 ms ainda está saindo do \\2c.
+        if (this.fade && !unsung.isEmpty && addMs(letter.time, 500) > stepLine.start) {
+          s.animations.push(new ForeColorAnimation(letter.time, unsung, addMs(letter.time, 500), s.foreColor, 1));
+        }
       }
     });
+    if (this.fade && context.document?.tagHierarchy) {
+      const justSung = visible.filter((l) => l.time >= stepLine.start).map((l) => l.section);
+      applyFadeInDecorationOpacity(stepLine, justSung);
+    }
     return [stepLine];
   }
 }

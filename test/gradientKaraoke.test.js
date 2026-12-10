@@ -82,3 +82,34 @@ test('Sem cores válidas o \\ytktGradient age como o karaokê simples', async ()
   const ytt = await toYtt(`{\\ytktGradient(Stretch)${SYLS}`);
   assert.equal(lettersAt(ytt, 2100)[0][1], '#fefefe'); // branco do \1c (o .ytt troca #FFFFFF por #FEFEFE)
 });
+
+test('\\ytktFade + \\ytktGradient se combinam: a letra entra vindo do \\2c', async () => {
+  for (const tags of [`\\ytktFade\\ytktGradient(Stretch,${PAL})`, `\\ytktGradient(Stretch,${PAL})\\ytktFade`]) {
+    const ytt = await toYtt(`{${tags}${SYLS}`);
+    // "Ab" cantado em 1,0 s: em 1,25 s está no meio do caminho entre o amarelo do \2c e a cor do gradiente
+    const mid = lettersAt(ytt, 1250)[0][1];
+    assert.notEqual(mid, '#ff0000', tags);
+    assert.notEqual(mid, '#ffff00', tags);
+    // depois de 500 ms chega na cor do gradiente
+    assert.equal(lettersAt(ytt, 1600)[0][1], '#ff0000', tags);
+  }
+  // Time: a paleta começa no \2c
+  const ytt = await toYtt(`{\\ytktFade\\ytktGradient(Time,400,${PAL})${SYLS}`);
+  assert.equal(lettersAt(ytt, 1450)[0][1], '#0000ff');
+  const early = lettersAt(ytt, 1050)[0][1];
+  assert.ok(parseInt(early.slice(3, 5), 16) > 150, `começo ainda perto do amarelo (${early})`);
+});
+
+test('\\ytktFade + \\ytktGradient com \\2c transparente: a letra aparece aos poucos', async () => {
+  const ytt = await toYtt(`{\\2a&HFF&\\ytktFade\\ytktGradient(Stretch,${PAL})${SYLS}`);
+  const line = YttDocument.parse(ytt).lines.find((l) => l.start <= 1150 && l.end > 1150);
+  const a = line.sections.find((s) => s.text.includes('A'));
+  assert.ok(a.foreColor.a > 0 && a.foreColor.a < 255, `opacidade no meio do fade: ${a.foreColor.a}`);
+});
+
+test('\\ytktfade em minúsculas, em outro bloco de tags, também combina com o \\ytktGradient', async () => {
+  const ytt = await toYtt(`{\\k50}{\\ytktfade}{\\ytktGradient(Stretch,${PAL})}Ab{\\k50}cd{\\k50}ef`);
+  const mid = lettersAt(ytt, 1250)[0][1];
+  assert.notEqual(mid, '#ff0000');
+  assert.equal(lettersAt(ytt, 1600)[0][1], '#ff0000');
+});

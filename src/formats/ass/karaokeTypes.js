@@ -9,7 +9,7 @@ import { BackColorAnimation, GlitchingCharAnimation, ForeColorAnimation, Karaoke
 import { RubyPart, ShadowType } from '../../enums.js';
 import { changeAlpha, Color } from '../../util/color.js';
 import { CharacterRange } from '../../util/misc.js';
-import { toInt, tryParseInt } from '../../util/numbers.js';
+import { toInt, tryParseFloat, tryParseHexInt, tryParseInt } from '../../util/numbers.js';
 import { TIME_BASE, addMs, frameToEndTime, minTime, roundTimeToFrameCenter, startTimeToFrame } from '../../util/time.js';
 import { AssLine, getRequired } from './assModel.js';
 
@@ -236,6 +236,131 @@ export class CursorKaraokeType extends SimpleKaraokeType {
   }
 }
 
+/**
+ * Extensão do port (conceito do Carlos, docs/karaoke-gradiente.md): karaokê em gradiente. Uma paleta de cores é
+ * empurrada pelo tempo do karaokê; as sílabas cantadas são partidas em letras para caber as cores.
+ *
+ * \ytktGradient(modo,[número],cor1,cor2,...)  (também \ytkt(Gradient,modo,...))
+ * - Tempo: cada letra passa pela paleta inteira depois de cantada (número = duração em ms, padrão 800).
+ *   É o \ytkt(Fade) com várias cores: precisa de um quadro por frame enquanto alguma letra está mudando.
+ * - Esticar: a paleta inteira cobre o trecho já cantado (primeira letra = cor1, letra do cursor = última cor).
+ * - Rastro: a cor1 fica no cursor e as seguintes ficam para trás (número = letras por cor, padrão 2); o resto
+ *   da linha acumula a última cor.
+ * Esticar e Rastro só mudam quando começa uma sílaba (um quadro por sílaba, como o karaokê simples).
+ * Só a cor (RGB) do texto muda: a opacidade (\fad, \alpha, \1a) continua valendo.
+ */
+export class GradientKaraokeType {
+  /**
+   * @param {'tempo'|'esticar'|'rastro'} mode
+   * @param {Color[]} colors
+   * @param {number|null} amount
+   */
+  constructor(mode, colors, amount) {
+    this.mode = mode;
+    this.colors = colors;
+    this.amount = amount;
+  }
+
+  apply(context) {
+    const { stepLine, originalLine, activeSectionsPerStep, numActiveSections } = context;
+    if (this.colors.length === 0) return SimpleKaraokeType.instance.apply(context);
+
+    // Momento em que cada trecho cantado começou (o passo em que ele ficou ativo).
+    const sungAt = [];
+    for (let step = 0, idx = 0; idx < numActiveSections; idx++) {
+      while (activeSectionsPerStep.values[step] <= idx) step++;
+      sungAt.push(roundTimeToFrameCenter(originalLine.start + activeSectionsPerStep.keys[step]));
+    }
+
+    // Parte os trechos cantados em letras ("partir as palavras até completar a janela de cores").
+    const sung = [];
+    const letters = [];
+    for (let idx = 0; idx < numActiveSections; idx++) {
+      const section = stepLine.sections[idx];
+      const chars = section.rubyPart === RubyPart.None ? Array.from(section.text) : [section.text];
+      if (chars.length <= 1) {
+        sung.push(section);
+        letters.push({ section, time: sungAt[idx], blank: section.text.trim().length === 0 });
+        continue;
+      }
+      let previous = null;
+      for (const ch of chars) {
+        // Espaço vai junto com a letra anterior do mesmo trecho (não vira um trecho vazio no .ytt)
+        if (previous != null && ch.trim().length === 0) {
+          previous.text += ch;
+          continue;
+        }
+        const part = section.clone();
+        part.text = ch;
+        sung.push(part);
+        letters.push({ section: part, time: sungAt[idx], blank: ch.trim().length === 0 });
+        previous = part;
+      }
+    }
+    stepLine.sections.splice(0, numActiveSections, ...sung);
+
+    const visible = letters.filter((l) => !l.blank);
+    const n = visible.length;
+    visible.forEach((letter, j) => {
+      const s = letter.section;
+      s.animations = s.animations.filter((a) => !(a instanceof ForeColorAnimation) || a.channel === 'alpha');
+      if (this.mode === 'tempo') {
+        const total = this.amount ?? 800;
+        const segment = total / Math.max(1, this.colors.length - 1);
+        s.foreColor = withRgbOf(s.foreColor, this.colors[0]);
+        for (let k = 1; k < this.colors.length; k++) {
+          const start = addMs(letter.time, (k - 1) * segment);
+          const anim = new ForeColorAnimation(start, this.colors[k - 1], addMs(letter.time, k * segment), this.colors[k], 1);
+          anim.channel = 'rgb';
+          s.animations.push(anim);
+        }
+      } else if (this.mode === 'rastro') {
+        const perColor = Math.max(1, toInt(this.amount ?? 2));
+        const slot = Math.min(toInt((n - 1 - j) / perColor), this.colors.length - 1);
+        s.foreColor = withRgbOf(s.foreColor, this.colors[slot]);
+      } else {
+        s.foreColor = withRgbOf(s.foreColor, paletteAt(this.colors, n > 1 ? j / (n - 1) : 0));
+      }
+    });
+    return [stepLine];
+  }
+}
+
+function withRgbOf(current, color) {
+  return Color.fromArgb(current.isEmpty ? 255 : current.a, color.r, color.g, color.b);
+}
+
+function paletteAt(colors, x) {
+  const pos = Math.max(0, Math.min(1, x)) * (colors.length - 1);
+  const i = Math.floor(pos);
+  if (i >= colors.length - 1) return colors[colors.length - 1];
+  const f = pos - i;
+  const a = colors[i];
+  const b = colors[i + 1];
+  const mix = (u, v) => Math.round(u + (v - u) * f);
+  return Color.fromArgb(255, mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b));
+}
+
+const GRADIENT_MODES = { tempo: 'tempo', time: 'tempo', esticar: 'esticar', stretch: 'esticar', rastro: 'rastro', trail: 'rastro' };
+
+/** Cor do .ass (&HBBGGRR&) para Color, sem depender de tags.js. */
+function parseAssColor(text) {
+  const bgr = tryParseHexInt(text.replaceAll('&', '').replaceAll('H', '').replaceAll('h', '').trim());
+  if (bgr == null) return null;
+  return Color.fromArgb(255, bgr & 255, (bgr >> 8) & 255, (bgr >> 16) & 255);
+}
+
+/** \ytktGradient(modo,[número],cores...) ou \ytkt(Gradient,modo,[número],cores...): args sem o "Gradient". */
+function createGradientKaraokeType(args) {
+  let rest = [...args];
+  let mode = 'tempo';
+  if (rest.length > 0 && GRADIENT_MODES[rest[0].toLowerCase()]) mode = GRADIENT_MODES[rest.shift().toLowerCase()];
+  let amount = null;
+  if (rest.length > 0 && !rest[0].includes('&') && tryParseFloat(rest[0]) != null) amount = tryParseFloat(rest.shift());
+  const colors = rest.map(parseAssColor).filter((c) => c != null);
+  return new GradientKaraokeType(mode, colors, amount);
+}
+
 const fadeKaraokeType = new FadeKaraokeType();
 const glitchKaraokeType = new GlitchKaraokeType();
 
@@ -271,6 +396,7 @@ export function createKaraokeType(typeName, args) {
     case 'glitch': return glitchKaraokeType;
     case 'cursor': return createCursorKaraokeType(args, false);
     case 'lcursor': return createCursorKaraokeType(args, true);
+    case 'gradient': return createGradientKaraokeType(args ? args.slice(1) : []);
     default: return SimpleKaraokeType.instance;
   }
 }

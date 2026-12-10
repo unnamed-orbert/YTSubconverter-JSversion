@@ -494,7 +494,10 @@ const karaokeTypeTag = {
   tag: 'ytkt',
   affectsWholeLine: true,
   handle(context, arg) {
-    const args = parseStringList(arg);
+    let args = parseStringList(arg);
+    // Extensão do port: \\ytktGradient(modo,cores...) = \\ytkt(Gradient,modo,cores...) (nome do tipo colado na tag)
+    const glued = args == null && arg != null ? /^\s*([A-Za-z]+)\s*(\(.*)$/.exec(arg) : null;
+    if (glued) args = [glued[1], ...(parseStringList(glued[2]) ?? [])];
     const typeName = args != null && args.length > 0 ? args[0] : arg;
     context.line.karaokeType = createKaraokeType(typeName, args);
   },

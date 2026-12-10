@@ -39,7 +39,8 @@ const ZERO_WIDTH_SPACE = '​';
 // .NET \w: letters, combining marks, decimal digits and connector punctuation
 const ITEM_LINE_RE = /^([\p{L}\p{Mn}\p{Nd}\p{Pc} ]+):\s*(.+)$/u;
 // Extensão do port: \\K (maiúsculo, igual a \\kf) também é lido; o C# só via minúsculas e o ignorava.
-const TAG_RE = /\\(?<tag>fn|r|K|\d?[a-z]+)\s*(?<arg>\([^()]*(?:\)|$)|[^\\()]*)/g;
+// \\ytktGradient(...) (extensão do port): o nome do tipo colado na tag leva os parênteses junto no argumento.
+const TAG_RE = /\\(?<tag>fn|r|K|\d?[a-z]+)\s*(?<arg>\([^()]*(?:\)|$)|(?<=\\ytkt\s*)[A-Za-z]+\s*\([^()]*(?:\)|$)|[^\\()]*)/g;
 
 /** Maior fps aceito pela opção animationFps (passo de ~8 ms). */
 export const MAX_ANIMATION_FPS = 120;

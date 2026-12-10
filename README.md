@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.17.1**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.18.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
@@ -296,7 +296,7 @@ karaoke timing. Modes: `Time` (each letter runs through the palette after it is 
 duration in ms, default 800; as heavy as `\ytktFade`), `Stretch` (the whole palette covers what has
 been sung) and `Trail` (the first color sits at the cursor and the rest trail behind; the number is letters
 per color, default 2). Stretch and trail only change when a syllable starts, so they cost one frame per syllable.
-Only the text RGB changes, so fades keep working. See `docs/karaoke-gradiente.md` and `exemplos/karaoke-gradiente.ass`.
+Only the text RGB changes, so fades keep working. `\ytktFade` on the same line combines with it: each letter comes in from `\2c` (color and opacity) instead of switching at once. Lowercase `\ytktfade` is accepted too (the original ignored it). See `docs/karaoke-gradiente.md` and `exemplos/karaoke-gradiente.ass`.
 
 ### Recover the original tags (.ytt/.json3 → .ass)
 

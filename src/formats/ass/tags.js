@@ -19,7 +19,7 @@ import { Color, changeAlpha } from '../../util/color.js';
 import { f32, toInt, tryParseFloat, tryParseHexInt, tryParseInt } from '../../util/numbers.js';
 import { addMs, roundTimeToFrameCenter } from '../../util/time.js';
 import { getAnchorPoint, getRequired } from './assModel.js';
-import { createKaraokeType } from './karaokeTypes.js';
+import { createKaraokeType, FadeKaraokeType, GradientKaraokeType } from './karaokeTypes.js';
 
 // ---------------------------------------------------------------------------------------------
 // AssTagHandlerBase helpers
@@ -493,13 +493,25 @@ function setKaraoke(context, arg, type) {
 const karaokeTypeTag = {
   tag: 'ytkt',
   affectsWholeLine: true,
+  // Extensão do port: \\ytktFade + \\ytktGradient na mesma linha se combinam (o gradiente ganha a entrada em fade);
+  // os outros tipos continuam "o primeiro vale".
+  wholeLineKey(arg) {
+    const name = /^\(?\s*([A-Za-z]+)/.exec(arg ?? '')?.[1]?.toLowerCase();
+    return name === 'fade' ? 'ytkt:fade' : 'ytkt';
+  },
   handle(context, arg) {
     let args = parseStringList(arg);
     // Extensão do port: \\ytktGradient(modo,cores...) = \\ytkt(Gradient,modo,cores...) (nome do tipo colado na tag)
     const glued = args == null && arg != null ? /^\s*([A-Za-z]+)\s*(\(.*)$/.exec(arg) : null;
     if (glued) args = [glued[1], ...(parseStringList(glued[2]) ?? [])];
     const typeName = args != null && args.length > 0 ? args[0] : arg;
-    context.line.karaokeType = createKaraokeType(typeName, args);
+    const type = createKaraokeType(typeName, args);
+    const current = context.line.karaokeType;
+    if (current instanceof GradientKaraokeType && type instanceof FadeKaraokeType) current.fade = true;
+    else {
+      if (type instanceof GradientKaraokeType && current instanceof FadeKaraokeType) type.fade = true;
+      context.line.karaokeType = type;
+    }
   },
 };
 

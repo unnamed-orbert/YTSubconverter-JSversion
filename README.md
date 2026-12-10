@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.16.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.17.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
@@ -287,6 +287,16 @@ rules: 16 px font per 360 px of height, 1.375 line height, every `<s>` as an `in
 player may wrap *between* segments, which is why the padding moves to lines of its own even with `--sem-quebra`),
 `.25em` padding on the first/last segment of each line, max-width limited by the distance to the edge, and the
 `\an4/5/6` height measured before that limit. When off, the preview shows the expected result, as before.
+
+### Gradient karaoke (`\ytktGradient`)
+
+A port extension: one more `\ytkt` type. `\ytktGradient(mode,[number],color1,color2,...)` (or
+`\ytkt(Gradient,mode,...)`) splits the sung syllables into letters and pushes a color palette through them with the
+karaoke timing. Modes: `Tempo`/`Time` (each letter runs through the palette after it is sung; the number is the
+duration in ms, default 800; as heavy as `\ytktFade`), `Esticar`/`Stretch` (the whole palette covers what has
+been sung) and `Rastro`/`Trail` (the first color sits at the cursor and the rest trail behind; the number is letters
+per color, default 2). Stretch and trail only change when a syllable starts, so they cost one frame per syllable.
+Only the text RGB changes, so fades keep working. See `docs/karaoke-gradiente.md` and `exemplos/karaoke-gradiente.ass`.
 
 ### Recover the original tags (.ytt/.json3 → .ass)
 

@@ -1,0 +1,176 @@
+﻿<?xml version="1.0" encoding="utf-8"?><timedtext format="3"><head><wp id="0" ap="7" ah="0" av="0" />
+<wp id="1" ap="1" ah="50" av="0" />
+<wp id="2" ap="7" ah="50" av="100" />
+<ws id="0" ju="2" pd="0" sd="0" wfo="0" />
+<ws id="1" ju="2" pd="0" sd="0" wfo="0" />
+<pen id="0" sz="100" fc="#000000" fo="0" bo="0" />
+<pen id="1" sz="0" fc="#A0AAB4" fo="0" bo="0" />
+<pen id="2" sz="0" fc="#FEFEFE" fo="254" bo="0" et="3" ec="#000000" />
+<pen id="3" sz="100" fc="#A0AAB4" fo="0" bo="0" />
+<pen id="4" fs="5" sz="100" b="1" fc="#FF2020" fo="254" bo="0" et="3" />
+<pen id="5" fs="5" sz="100" b="1" fc="#3A5BFF" fo="254" bo="0" et="3" />
+<pen id="6" fs="5" sz="100" b="1" fc="#FFFC4E" fo="254" bo="0" et="3" />
+<pen id="7" fs="5" sz="100" b="1" fc="#FF7245" fo="254" bo="0" et="3" />
+<pen id="8" fs="5" sz="100" b="1" fc="#BC3DEF" fo="254" bo="0" et="3" />
+<pen id="9" fs="5" sz="100" b="1" fc="#FF7606" fo="254" bo="0" et="3" />
+<pen id="10" fs="5" sz="100" b="1" fc="#FF5E7D" fo="254" bo="0" et="3" />
+<pen id="11" fs="5" sz="100" b="1" fc="#D73EE3" fo="254" bo="0" et="3" />
+<pen id="12" fs="5" sz="100" b="1" fc="#8742FF" fo="254" bo="0" et="3" />
+<pen id="13" fs="5" sz="100" b="1" fc="#FF5E0E" fo="254" bo="0" et="3" />
+<pen id="14" fs="5" sz="100" b="1" fc="#FF811E" fo="254" bo="0" et="3" />
+<pen id="15" fs="5" sz="100" b="1" fc="#FF5595" fo="254" bo="0" et="3" />
+<pen id="16" fs="5" sz="100" b="1" fc="#E23EDD" fo="254" bo="0" et="3" />
+<pen id="17" fs="5" sz="100" b="1" fc="#A83CF8" fo="254" bo="0" et="3" />
+<pen id="18" fs="5" sz="100" b="1" fc="#7149FF" fo="254" bo="0" et="3" />
+<pen id="19" fs="5" sz="100" b="1" fc="#FF4B13" fo="254" bo="0" et="3" />
+<pen id="20" fs="5" sz="100" b="1" fc="#FF7D2A" fo="254" bo="0" et="3" />
+<pen id="21" fs="5" sz="100" b="1" fc="#FF3FD0" fo="254" bo="0" et="3" />
+<pen id="22" fs="5" sz="100" b="1" fc="#AE3DF6" fo="254" bo="0" et="3" />
+<pen id="23" fs="5" sz="100" b="1" fc="#604FFF" fo="254" bo="0" et="3" />
+<pen id="24" fs="5" sz="100" b="1" fc="#FF4116" fo="254" bo="0" et="3" />
+<pen id="25" fs="5" sz="100" b="1" fc="#FF620C" fo="254" bo="0" et="3" />
+<pen id="26" fs="5" sz="100" b="1" fc="#FF8402" fo="254" bo="0" et="3" />
+<pen id="27" fs="5" sz="100" b="1" fc="#FF7A30" fo="254" bo="0" et="3" />
+<pen id="28" fs="5" sz="100" b="1" fc="#FF6370" fo="254" bo="0" et="3" />
+<pen id="29" fs="5" sz="100" b="1" fc="#FF4BB0" fo="254" bo="0" et="3" />
+<pen id="30" fs="5" sz="100" b="1" fc="#EF3FD7" fo="254" bo="0" et="3" />
+<pen id="31" fs="5" sz="100" b="1" fc="#D03EE6" fo="254" bo="0" et="3" />
+<pen id="32" fs="5" sz="100" b="1" fc="#B13DF4" fo="254" bo="0" et="3" />
+<pen id="33" fs="5" sz="100" b="1" fc="#933EFF" fo="254" bo="0" et="3" />
+<pen id="34" fs="5" sz="100" b="1" fc="#7548FF" fo="254" bo="0" et="3" />
+<pen id="35" fs="5" sz="100" b="1" fc="#5851FF" fo="254" bo="0" et="3" />
+<pen id="36" fs="5" sz="100" b="1" fc="#FF8C00" fo="254" bo="0" et="3" />
+<pen id="37" fs="5" sz="100" b="1" fc="#9A3CFF" fo="254" bo="0" et="3" />
+<pen id="38" fs="5" sz="100" b="1" fc="#FF680B" fo="254" bo="0" et="3" />
+<pen id="39" fs="5" sz="100" b="1" fc="#7A46FF" fo="254" bo="0" et="3" />
+<pen id="40" fs="5" sz="100" b="1" fc="#FF4415" fo="254" bo="0" et="3" />
+<pen id="41" fs="5" sz="100" b="1" fc="#FF598B" fo="254" bo="0" et="3" />
+<pen id="42" fs="5" sz="100" b="1" fc="#DD3EE0" fo="254" bo="0" et="3" />
+<pen id="43" fs="5" sz="100" b="1" fc="#5A51FF" fo="254" bo="0" et="3" />
+<pen id="44" fs="5" sz="100" b="1" fc="#FF3F17" fo="254" bo="0" et="3" />
+<pen id="45" fs="5" sz="100" b="1" fc="#FF7D05" fo="254" bo="0" et="3" />
+<pen id="46" fs="5" sz="100" b="1" fc="#FF6B59" fo="254" bo="0" et="3" />
+<pen id="47" fs="5" sz="100" b="1" fc="#C53DEB" fo="254" bo="0" et="3" />
+<pen id="48" fs="5" sz="100" b="1" fc="#8C40FF" fo="254" bo="0" et="3" />
+<pen id="49" fs="5" sz="100" b="1" fc="#5552FF" fo="254" bo="0" et="3" />
+<pen id="50" fs="5" sz="100" b="1" fc="#FF2A1D" fo="254" bo="0" et="3" />
+<pen id="51" fs="5" sz="100" b="1" fc="#FF5610" fo="254" bo="0" et="3" />
+<pen id="52" fs="5" sz="100" b="1" fc="#FF8104" fo="254" bo="0" et="3" />
+<pen id="53" fs="5" sz="100" b="1" fc="#FF8514" fo="254" bo="0" et="3" />
+<pen id="54" fs="5" sz="100" b="1" fc="#FF5791" fo="254" bo="0" et="3" />
+<pen id="55" fs="5" sz="100" b="1" fc="#E13FDE" fo="254" bo="0" et="3" />
+<pen id="56" fs="5" sz="100" b="1" fc="#B93DF0" fo="254" bo="0" et="3" />
+<pen id="57" fs="5" sz="100" b="1" fc="#913FFF" fo="254" bo="0" et="3" />
+<pen id="58" fs="5" sz="100" b="1" fc="#6A4BFF" fo="254" bo="0" et="3" />
+<pen id="59" fs="5" sz="100" b="1" fc="#4457FF" fo="254" bo="0" et="3" />
+<pen id="60" fs="5" sz="100" b="1" fc="#FF6668" fo="254" bo="0" et="3" />
+<pen id="61" fs="5" sz="100" b="1" fc="#7E45FF" fo="254" bo="0" et="3" />
+<pen id="62" fs="5" sz="100" b="1" fc="#FF47BB" fo="254" bo="0" et="3" />
+<pen id="63" fs="5" sz="100" b="1" fc="#5751FF" fo="254" bo="0" et="3" />
+<pen id="64" fs="5" sz="100" b="1" fc="#F53FD4" fo="254" bo="0" et="3" />
+<pen id="65" fs="5" sz="100" b="1" fc="#CD3EE7" fo="254" bo="0" et="3" />
+<pen id="66" fs="5" sz="100" b="1" fc="#A53DFA" fo="254" bo="0" et="3" />
+<pen id="67" fs="5" sz="100" b="1" fc="#FF753E" fo="254" bo="0" et="3" /></head><body><p t="517" d="7775" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Esticar,...): o gradiente cobre todo o trecho cantado​ ​</s><s p="1">​</s></p>
+<p t="517" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="5">a</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
+<p t="818" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="7">a</s><s p="8">ç</s><s p="5">a </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
+<p t="1118" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="9">a</s><s p="10">ç</s><s p="11">a </s><s p="12">c</s><s p="5">o</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
+<p t="1418" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="13">a</s><s p="14">ç</s><s p="15">a </s><s p="16">c</s><s p="17">o</s><s p="18">m</s><s p="5">o </s><s p="6">gostar​ ​</s><s p="3">​</s></p>
+<p t="1719" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="19">a</s><s p="9">ç</s><s p="20">a </s><s p="10">c</s><s p="21">o</s><s p="11">m</s><s p="22">o </s><s p="12">g</s><s p="23">o</s><s p="5">s</s><s p="6">tar​ ​</s><s p="3">​</s></p>
+<p t="2019" d="1668" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="24">a</s><s p="25">ç</s><s p="26">a </s><s p="27">c</s><s p="28">o</s><s p="29">m</s><s p="30">o </s><s p="31">g</s><s p="32">o</s><s p="33">s</s><s p="34">t</s><s p="35">a</s><s p="5">r​ ​</s><s p="3">​</s></p>
+<p t="3988" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="5">s</s><s p="6">sa é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="4288" d="267" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="7">s</s><s p="8">s</s><s p="5">a </s><s p="6">é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="4555" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="36">s</s><s p="21">s</s><s p="37">a </s><s p="5">é </s><s p="6">sua jornada​ ​</s><s p="3">​</s></p>
+<p t="4855" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="38">s</s><s p="7">s</s><s p="21">a </s><s p="8">é </s><s p="39">s</s><s p="5">u</s><s p="6">a jornada​ ​</s><s p="3">​</s></p>
+<p t="5155" d="234" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="13">s</s><s p="14">s</s><s p="15">a </s><s p="16">é </s><s p="17">s</s><s p="18">u</s><s p="5">a </s><s p="6">jornada​ ​</s><s p="3">​</s></p>
+<p t="5389" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="19">s</s><s p="9">s</s><s p="20">a </s><s p="10">é </s><s p="21">s</s><s p="11">u</s><s p="22">a </s><s p="12">j</s><s p="23">o</s><s p="5">r</s><s p="6">nada​ ​</s><s p="3">​</s></p>
+<p t="5689" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="40">s</s><s p="38">s</s><s p="36">a </s><s p="7">é </s><s p="41">s</s><s p="21">u</s><s p="42">a </s><s p="8">j</s><s p="37">o</s><s p="39">r</s><s p="43">n</s><s p="5">a</s><s p="6">da​ ​</s><s p="3">​</s></p>
+<p t="5990" d="2302" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="44">s</s><s p="13">s</s><s p="45">a </s><s p="14">é </s><s p="46">s</s><s p="15">u</s><s p="21">a </s><s p="16">j</s><s p="47">o</s><s p="17">r</s><s p="48">n</s><s p="18">a</s><s p="49">d</s><s p="5">a​ ​</s><s p="3">​</s></p>
+<p t="9093" d="7807" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Rastro,2,...): a cor nova fica no cursor, as velhas ficam para trás​ ​</s><s p="1">​</s></p>
+<p t="9093" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
+<p t="9393" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="36">​ ​Fa</s><s p="4">ça </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
+<p t="9693" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="21">​ ​Fa</s><s p="36">ça </s><s p="4">co</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
+<p t="9994" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="37">​ ​Fa</s><s p="21">ça </s><s p="36">co</s><s p="4">mo </s><s p="6">gostar​ ​</s><s p="3">​</s></p>
+<p t="10294" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faç</s><s p="37">a c</s><s p="21">om</s><s p="36">o g</s><s p="4">os</s><s p="6">tar​ ​</s><s p="3">​</s></p>
+<p t="10594" d="1702" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça co</s><s p="37">mo </s><s p="21">go</s><s p="36">st</s><s p="4">ar​ ​</s><s p="3">​</s></p>
+<p t="12596" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​Es</s><s p="6">sa é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="12896" d="267" wp="2" ws="1"><s p="3">​</s>​<s p="36">​ ​Es</s><s p="4">sa </s><s p="6">é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="13163" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="21">​ ​E</s><s p="36">ss</s><s p="4">a é </s><s p="6">sua jornada​ ​</s><s p="3">​</s></p>
+<p t="13464" d="267" wp="2" ws="1"><s p="3">​</s>​<s p="37">​ ​E</s><s p="21">ss</s><s p="36">a é </s><s p="4">su</s><s p="6">a jornada​ ​</s><s p="3">​</s></p>
+<p t="13731" d="267" wp="2" ws="1"><s p="3">​</s>​<s p="37">​ ​Es</s><s p="21">sa </s><s p="36">é s</s><s p="4">ua </s><s p="6">jornada​ ​</s><s p="3">​</s></p>
+<p t="13998" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Ess</s><s p="37">a é </s><s p="21">su</s><s p="36">a j</s><s p="4">or</s><s p="6">nada​ ​</s><s p="3">​</s></p>
+<p t="14298" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é </s><s p="37">su</s><s p="21">a j</s><s p="36">or</s><s p="4">na</s><s p="6">da​ ​</s><s p="3">​</s></p>
+<p t="14598" d="2302" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é su</s><s p="37">a j</s><s p="21">or</s><s p="36">na</s><s p="4">da​ ​</s><s p="3">​</s></p>
+<p t="17701" d="7808" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Tempo,800,...): cada letra passa pela paleta em 800 ms depois de cantada​ ​</s><s p="1">​</s></p>
+<p t="17701" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="50">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
+<p t="17768" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="51">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
+<p t="17835" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="52">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
+<p t="17901" d="101" wp="2" ws="1"><s p="3">​</s>​<s p="53">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
+<p t="18002" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="54">​ ​Fa</s><s p="50">ça </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
+<p t="18068" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="21">​ ​Fa</s><s p="51">ça </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
+<p t="18135" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="55">​ ​Fa</s><s p="52">ça </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
+<p t="18202" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="56">​ ​Fa</s><s p="53">ça </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
+<p t="18302" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="57">​ ​Fa</s><s p="54">ça </s><s p="50">co</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
+<p t="18369" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="58">​ ​Fa</s><s p="21">ça </s><s p="51">co</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
+<p t="18435" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="59">​ ​Fa</s><s p="55">ça </s><s p="52">co</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
+<p t="18502" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Fa</s><s p="56">ça </s><s p="53">co</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
+<p t="18602" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Fa</s><s p="57">ça </s><s p="54">co</s><s p="50">mo </s><s p="6">gostar​ ​</s><s p="3">​</s></p>
+<p t="18669" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Fa</s><s p="58">ça </s><s p="21">co</s><s p="51">mo </s><s p="6">gostar​ ​</s><s p="3">​</s></p>
+<p t="18736" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Fa</s><s p="59">ça </s><s p="55">co</s><s p="52">mo </s><s p="6">gostar​ ​</s><s p="3">​</s></p>
+<p t="18802" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça </s><s p="56">co</s><s p="53">mo </s><s p="6">gostar​ ​</s><s p="3">​</s></p>
+<p t="18902" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça </s><s p="57">co</s><s p="54">mo </s><s p="50">gos</s><s p="6">tar​ ​</s><s p="3">​</s></p>
+<p t="18969" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça </s><s p="58">co</s><s p="21">mo </s><s p="51">gos</s><s p="6">tar​ ​</s><s p="3">​</s></p>
+<p t="19036" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça </s><s p="59">co</s><s p="55">mo </s><s p="52">gos</s><s p="6">tar​ ​</s><s p="3">​</s></p>
+<p t="19103" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça co</s><s p="56">mo </s><s p="53">gos</s><s p="6">tar​ ​</s><s p="3">​</s></p>
+<p t="19203" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça co</s><s p="57">mo </s><s p="54">gos</s><s p="50">tar​ ​</s><s p="3">​</s></p>
+<p t="19269" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça co</s><s p="58">mo </s><s p="21">gos</s><s p="51">tar​ ​</s><s p="3">​</s></p>
+<p t="19336" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça co</s><s p="59">mo </s><s p="55">gos</s><s p="52">tar​ ​</s><s p="3">​</s></p>
+<p t="19403" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como </s><s p="56">gos</s><s p="53">tar​ ​</s><s p="3">​</s></p>
+<p t="19470" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como </s><s p="37">gos</s><s p="60">tar​ ​</s><s p="3">​</s></p>
+<p t="19536" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como </s><s p="61">gos</s><s p="62">tar​ ​</s><s p="3">​</s></p>
+<p t="19603" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como </s><s p="63">gos</s><s p="64">tar​ ​</s><s p="3">​</s></p>
+<p t="19670" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como gos</s><s p="65">tar​ ​</s><s p="3">​</s></p>
+<p t="19737" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como gos</s><s p="66">tar​ ​</s><s p="3">​</s></p>
+<p t="19803" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como gos</s><s p="57">tar​ ​</s><s p="3">​</s></p>
+<p t="19870" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como gos</s><s p="58">tar​ ​</s><s p="3">​</s></p>
+<p t="19937" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como gos</s><s p="59">tar​ ​</s><s p="3">​</s></p>
+<p t="20004" d="900" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Faça como gostar​ ​</s><s p="3">​</s></p>
+<p t="21205" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="50">​ ​Es</s><s p="6">sa é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21271" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="51">​ ​Es</s><s p="6">sa é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21338" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="52">​ ​Es</s><s p="6">sa é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21405" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="53">​ ​Es</s><s p="6">sa é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21505" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="54">​ ​Es</s><s p="50">sa </s><s p="6">é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21572" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="21">​ ​Es</s><s p="51">sa </s><s p="6">é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21638" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="55">​ ​Es</s><s p="52">sa </s><s p="6">é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21705" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="56">​ ​Es</s><s p="53">sa </s><s p="6">é sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21772" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="37">​ ​Es</s><s p="60">sa </s><s p="50">é </s><s p="6">sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21839" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="61">​ ​Es</s><s p="62">sa </s><s p="51">é </s><s p="6">sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21905" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="63">​ ​Es</s><s p="64">sa </s><s p="52">é </s><s p="6">sua jornada​ ​</s><s p="3">​</s></p>
+<p t="21972" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Es</s><s p="65">sa </s><s p="53">é </s><s p="6">sua jornada​ ​</s><s p="3">​</s></p>
+<p t="22072" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Es</s><s p="37">sa </s><s p="54">é </s><s p="50">su</s><s p="6">a jornada​ ​</s><s p="3">​</s></p>
+<p t="22139" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Es</s><s p="61">sa </s><s p="21">é </s><s p="51">su</s><s p="6">a jornada​ ​</s><s p="3">​</s></p>
+<p t="22206" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Es</s><s p="63">sa </s><s p="55">é </s><s p="52">su</s><s p="6">a jornada​ ​</s><s p="3">​</s></p>
+<p t="22272" d="101" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa </s><s p="56">é </s><s p="53">su</s><s p="6">a jornada​ ​</s><s p="3">​</s></p>
+<p t="22373" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa </s><s p="57">é </s><s p="54">su</s><s p="50">a </s><s p="6">jornada​ ​</s><s p="3">​</s></p>
+<p t="22439" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa </s><s p="58">é </s><s p="21">su</s><s p="51">a </s><s p="6">jornada​ ​</s><s p="3">​</s></p>
+<p t="22506" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa </s><s p="59">é </s><s p="55">su</s><s p="52">a </s><s p="6">jornada​ ​</s><s p="3">​</s></p>
+<p t="22606" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é </s><s p="66">su</s><s p="67">a </s><s p="50">jor</s><s p="6">nada​ ​</s><s p="3">​</s></p>
+<p t="22673" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é </s><s p="57">su</s><s p="54">a </s><s p="51">jor</s><s p="6">nada​ ​</s><s p="3">​</s></p>
+<p t="22740" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é </s><s p="58">su</s><s p="21">a </s><s p="52">jor</s><s p="6">nada​ ​</s><s p="3">​</s></p>
+<p t="22806" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é </s><s p="59">su</s><s p="55">a </s><s p="53">jor</s><s p="6">nada​ ​</s><s p="3">​</s></p>
+<p t="22906" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é su</s><s p="66">a </s><s p="54">jor</s><s p="50">na</s><s p="6">da​ ​</s><s p="3">​</s></p>
+<p t="22973" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é su</s><s p="57">a </s><s p="21">jor</s><s p="51">na</s><s p="6">da​ ​</s><s p="3">​</s></p>
+<p t="23040" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é su</s><s p="58">a </s><s p="55">jor</s><s p="52">na</s><s p="6">da​ ​</s><s p="3">​</s></p>
+<p t="23107" d="100" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é su</s><s p="59">a </s><s p="56">jor</s><s p="53">na</s><s p="6">da​ ​</s><s p="3">​</s></p>
+<p t="23207" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua </s><s p="57">jor</s><s p="54">na</s><s p="50">da​ ​</s><s p="3">​</s></p>
+<p t="23273" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua </s><s p="58">jor</s><s p="21">na</s><s p="51">da​ ​</s><s p="3">​</s></p>
+<p t="23340" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua </s><s p="59">jor</s><s p="55">na</s><s p="52">da​ ​</s><s p="3">​</s></p>
+<p t="23407" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jor</s><s p="56">na</s><s p="53">da​ ​</s><s p="3">​</s></p>
+<p t="23474" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jor</s><s p="37">na</s><s p="60">da​ ​</s><s p="3">​</s></p>
+<p t="23540" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jor</s><s p="61">na</s><s p="62">da​ ​</s><s p="3">​</s></p>
+<p t="23607" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jor</s><s p="63">na</s><s p="64">da​ ​</s><s p="3">​</s></p>
+<p t="23674" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jorna</s><s p="65">da​ ​</s><s p="3">​</s></p>
+<p t="23741" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jorna</s><s p="66">da​ ​</s><s p="3">​</s></p>
+<p t="23807" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jorna</s><s p="57">da​ ​</s><s p="3">​</s></p>
+<p t="23874" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jorna</s><s p="58">da​ ​</s><s p="3">​</s></p>
+<p t="23941" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jorna</s><s p="59">da​ ​</s><s p="3">​</s></p>
+<p t="24008" d="1501" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é sua jornada​ ​</s><s p="3">​</s></p></body></timedtext>

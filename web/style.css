@@ -54,7 +54,7 @@ h1 { font-size: 1.6rem; margin: 0 0 8px; }
 .srt-clean .upload-sim { flex-basis: 100%; }
 .srt-clean .warn { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .9rem; }
 select { font: inherit; padding: 4px 8px; margin-left: 6px; border-radius: 6px;
-  border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
 #results { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 #results > li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
@@ -87,6 +87,16 @@ button:hover { border-color: var(--accent); }
   background: linear-gradient(160deg, #4a5566 0%, #2a2f38 55%, #6b7a5e 100%); line-height: 1.25; }
 .stage.has-video { background: #000; }
 .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Vídeo do YouTube (embed): só imagem e som; os cliques ficam com o preview, que comanda o player. */
+.stage > iframe, .stage > .yt-embed-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  pointer-events: none; }
+.yt-embed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: .9rem; }
+.yt-embed-label { color: var(--muted); }
+.yt-embed-input { flex: 1 1 220px; min-width: 0; font: inherit; padding: 5px 8px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.yt-embed-status { flex-basis: 100%; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.yt-embed-status.ok { color: var(--ok, inherit); }
+.yt-embed-status.err { color: var(--err, #c0392b); }
 .cues { position: absolute; inset: 0; pointer-events: none; }
 .cue { position: absolute; white-space: pre; max-width: 96%; }
 /* Falas sem posição (<wp>) na janela padrão: o YouTube as empilha, embaixo no centro. */

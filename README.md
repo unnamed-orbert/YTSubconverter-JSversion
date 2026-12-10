@@ -6,7 +6,7 @@ JavaScript port (Node.js 18+, ESM, no dependencies) of
 [YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), which converts subtitles
 to YouTube's `.ytt` (srv3) format, preserving colors, positions, shadows, karaoke, etc.
 
-Current version: **YTSubConverter JS 1.15.2**, based on YTSubConverter 1.6.6 (shown in the page footer).
+Current version: **YTSubConverter JS 1.16.0**, based on YTSubConverter 1.6.6 (shown in the page footer).
 
 The goal is to produce **exactly** the same file as the original C# program. That's why the
 code reproduces .NET details: `float` arithmetic (via `Math.fround`), the banker's rounding
@@ -72,7 +72,7 @@ and without sending the file anywhere.
 After converting (or when you drop in a `.ytt`/`.srv3` directly), the page shows a **preview**: the subtitles
 drawn in a 16:9 area with position, font, size, colors, background, outline/shadow, karaoke, ruby and
 vertical text, with play/pause and a timeline. Drag a video onto the page (alone or together with the subtitles)
-or click "Drop a video or audio file here or click to choose" to see the subtitles on top of it, including in fullscreen ("Fullscreen" button, F key or double-click). An audio file (MP3, M4A, WAV, FLAC, OGG/Opus…) works too: the subtitles play along with it. The preview reads the generated `.ytt` itself (`web/preview.js`) and is an approximation
+or click "Drop a video or audio file here or click to choose" to see the subtitles on top of it, including in fullscreen ("Fullscreen" button, F key or double-click). An audio file (MP3, M4A, WAV, FLAC, OGG/Opus…) works too: the subtitles play along with it. A YouTube video works as well: paste its link in "Or use a YouTube video" below the preview (or paste/drop the link anywhere on the page) and it plays through the embedded player (`web/youtubeEmbed.js`, IFrame Player API) with YouTube's own captions off; videos whose owner blocked embedding can't be used. The preview reads the generated `.ytt` itself (`web/preview.js`) and is an approximation
 of the YouTube player; tricks that depend on exactly how YouTube renders things (for example, multiple
 shadows on the same line) may look slightly different. Videos are recognized by their content
 (`web/videoFile.js`), so a video dropped together with subtitles is never treated as a subtitle.

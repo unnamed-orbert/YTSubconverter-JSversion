@@ -116,7 +116,7 @@ function apiErrorText(err) {
 
 /**
  * @param {HTMLElement} root
- * @param {{openFiles: (files: File[]) => Promise<void>, listOutputs: () => {name: string, url: string}[]}} app
+ * @param {{openFiles: (files: File[]) => Promise<void>, showVideo?: (videoId: string, title: string) => void, listOutputs: () => {name: string, url: string}[]}} app
  */
 export function initYouTubePanel(root, app) {
   const $ = (sel) => root.querySelector(sel);
@@ -457,6 +457,7 @@ export function initYouTubePanel(root, app) {
       await addRecord({ kind: 'download', videoId: current.video.videoId, videoTitle: current.video.title, captionId: tr.id, language: tr.language, name: tr.name, fileName: name, blob }).catch((e) => console.error(e));
       await refreshHistory();
       setStatus('ytDownloaded', { name }, 'ok');
+      app.showVideo?.(current.video.videoId, current.video.title);
       await app.openFiles([new File([bytes], name)]);
     } catch (err) {
       setError(err);

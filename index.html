@@ -40,7 +40,7 @@
   "inLanguage": ["pt-BR", "en", "es", "fr"],
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "softwareVersion": "1.15.2",
+  "softwareVersion": "1.16.0",
   "license": "https://opensource.org/licenses/MIT",
   "codeRepository": "https://github.com/unnamed-orbert/YTSubconverter-JSversion",
   "isBasedOn": "https://github.com/arcusmaximus/YTSubConverter"
@@ -367,6 +367,14 @@
       <span class="video-pick-big" data-i18n="videoDrop">Solte um vídeo ou áudio aqui ou clique para escolher</span>
       <span class="video-name" data-i18n="videoPick">Ver sobre um vídeo ou ouvir com um áudio do seu computador</span>
     </label>
+    <form class="yt-embed">
+      <label class="yt-embed-label" for="ytEmbedInput" data-i18n="ytEmbedLabel">Ou use um vídeo do YouTube:</label>
+      <input type="text" id="ytEmbedInput" class="yt-embed-input" spellcheck="false" inputmode="url"
+        data-i18n-placeholder="ytEmbedPlaceholder" placeholder="Link do vídeo (youtube.com/watch?v=…, youtu.be/…)">
+      <button type="submit" data-i18n="ytEmbedUse">Usar</button>
+      <button type="button" class="yt-embed-clear" hidden data-i18n="ytEmbedClear">Tirar</button>
+      <p class="yt-embed-status" hidden></p>
+    </form>
     <label class="check yt-layout-toggle" data-i18n-title="ytLayoutTitle">
       <input type="checkbox" class="yt-layout-check"> <span data-i18n="ytLayoutToggle">Simular o player atual do YouTube (experimental)</span>
     </label>
@@ -476,7 +484,7 @@
       <p data-i18n-html="faq6a">Não. A conversão acontece no seu navegador e o arquivo não sai do seu computador.</p>
     </details>
   </section>
-  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.15.2, baseado no YTSubConverter 1.6.6.</footer>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.16.0, baseado no YTSubConverter 1.6.6.</footer>
 </main>
 <script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
 <script type="module" src="web/app.js"></script>

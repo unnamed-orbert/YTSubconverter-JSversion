@@ -70,7 +70,7 @@
 <pen id="64" fs="5" sz="100" b="1" fc="#F53FD4" fo="254" bo="0" et="3" />
 <pen id="65" fs="5" sz="100" b="1" fc="#CD3EE7" fo="254" bo="0" et="3" />
 <pen id="66" fs="5" sz="100" b="1" fc="#A53DFA" fo="254" bo="0" et="3" />
-<pen id="67" fs="5" sz="100" b="1" fc="#FF753E" fo="254" bo="0" et="3" /></head><body><p t="517" d="7775" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Esticar,...): o gradiente cobre todo o trecho cantado​ ​</s><s p="1">​</s></p>
+<pen id="67" fs="5" sz="100" b="1" fc="#FF753E" fo="254" bo="0" et="3" /></head><body><p t="517" d="7775" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Stretch,...): o gradiente cobre todo o trecho cantado​ ​</s><s p="1">​</s></p>
 <p t="517" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="5">a</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
 <p t="818" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="7">a</s><s p="8">ç</s><s p="5">a </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
 <p t="1118" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​F</s><s p="9">a</s><s p="10">ç</s><s p="11">a </s><s p="12">c</s><s p="5">o</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
@@ -85,7 +85,7 @@
 <p t="5389" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="19">s</s><s p="9">s</s><s p="20">a </s><s p="10">é </s><s p="21">s</s><s p="11">u</s><s p="22">a </s><s p="12">j</s><s p="23">o</s><s p="5">r</s><s p="6">nada​ ​</s><s p="3">​</s></p>
 <p t="5689" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="40">s</s><s p="38">s</s><s p="36">a </s><s p="7">é </s><s p="41">s</s><s p="21">u</s><s p="42">a </s><s p="8">j</s><s p="37">o</s><s p="39">r</s><s p="43">n</s><s p="5">a</s><s p="6">da​ ​</s><s p="3">​</s></p>
 <p t="5990" d="2302" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​E</s><s p="44">s</s><s p="13">s</s><s p="45">a </s><s p="14">é </s><s p="46">s</s><s p="15">u</s><s p="21">a </s><s p="16">j</s><s p="47">o</s><s p="17">r</s><s p="48">n</s><s p="18">a</s><s p="49">d</s><s p="5">a​ ​</s><s p="3">​</s></p>
-<p t="9093" d="7807" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Rastro,2,...): a cor nova fica no cursor, as velhas ficam para trás​ ​</s><s p="1">​</s></p>
+<p t="9093" d="7807" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Trail,2,...): a cor nova fica no cursor, as velhas ficam para trás​ ​</s><s p="1">​</s></p>
 <p t="9093" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="4">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
 <p t="9393" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="36">​ ​Fa</s><s p="4">ça </s><s p="6">como gostar​ ​</s><s p="3">​</s></p>
 <p t="9693" d="301" wp="2" ws="1"><s p="3">​</s>​<s p="21">​ ​Fa</s><s p="36">ça </s><s p="4">co</s><s p="6">mo gostar​ ​</s><s p="3">​</s></p>
@@ -100,7 +100,7 @@
 <p t="13998" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Ess</s><s p="37">a é </s><s p="21">su</s><s p="36">a j</s><s p="4">or</s><s p="6">nada​ ​</s><s p="3">​</s></p>
 <p t="14298" d="300" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é </s><s p="37">su</s><s p="21">a j</s><s p="36">or</s><s p="4">na</s><s p="6">da​ ​</s><s p="3">​</s></p>
 <p t="14598" d="2302" wp="2" ws="1"><s p="3">​</s>​<s p="5">​ ​Essa é su</s><s p="37">a j</s><s p="21">or</s><s p="36">na</s><s p="4">da​ ​</s><s p="3">​</s></p>
-<p t="17701" d="7808" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Tempo,800,...): cada letra passa pela paleta em 800 ms depois de cantada​ ​</s><s p="1">​</s></p>
+<p t="17701" d="7808" wp="1" ws="1"><s p="1">​</s>​<s p="2">​ ​\ytktGradient(Time,800,...): cada letra passa pela paleta em 800 ms depois de cantada​ ​</s><s p="1">​</s></p>
 <p t="17701" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="50">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
 <p t="17768" d="67" wp="2" ws="1"><s p="3">​</s>​<s p="51">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>
 <p t="17835" d="66" wp="2" ws="1"><s p="3">​</s>​<s p="52">​ ​Fa</s><s p="6">ça como gostar​ ​</s><s p="3">​</s></p>

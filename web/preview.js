@@ -6,6 +6,8 @@
 import { setText } from './i18n.js';
 import { DebugPanel } from './debugPanel.js';
 import { phoneLines } from './phoneSim.js';
+import { YouTubeMedia, embedErrorKey, startFromLink } from './youtubeEmbed.js';
+import { parseYouTubeLink } from '../src/youtube/api.js';
 import { AnchorPoint, HorizontalTextDirection, OffsetType, RubyPart, ShadowType, VerticalTextType } from '../src/enums.js';
 
 // Coordenadas dos .ytt lidos pelo port estão nesta resolução de referência.
@@ -341,6 +343,25 @@ export class YttPreview {
       this.updateMediaKind();
       this.updateDuration();
     });
+    // Vídeo do YouTube (embed) no lugar de um arquivo: link colado no campo embaixo do preview.
+    this.yt = null;
+    this.ytForm = root.querySelector('.yt-embed');
+    this.ytInput = root.querySelector('.yt-embed-input');
+    this.ytStatus = root.querySelector('.yt-embed-status');
+    this.ytClear = root.querySelector('.yt-embed-clear');
+    this.ytForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const parsed = parseYouTubeLink(this.ytInput.value);
+      if (!parsed?.videoId) {
+        this.setYouTubeStatus('ytEmbedBadLink', null, 'err');
+        return;
+      }
+      this.setYouTube(parsed.videoId, { start: startFromLink(this.ytInput.value) });
+    });
+    this.ytClear?.addEventListener('click', () => {
+      this.clearYouTube();
+      this.updateDuration();
+    });
     this.video.addEventListener('play', () => this.setPlaying(true));
     this.video.addEventListener('pause', () => this.setPlaying(false));
     this.stage.addEventListener('click', () => this.toggle());
@@ -413,7 +434,12 @@ export class YttPreview {
   }
 
   get hasVideo() {
-    return Boolean(this.video.src);
+    return Boolean(this.yt) || Boolean(this.video.src);
+  }
+
+  /** O que dá o tempo: o vídeo do YouTube (embed) ou o <video> com o arquivo do computador. */
+  get media() {
+    return this.yt ?? this.video;
   }
 
   /**
@@ -485,6 +511,7 @@ export class YttPreview {
 
   /** @param {File} file vídeo ou áudio (o mesmo elemento <video> toca os dois) */
   setVideo(file) {
+    this.clearYouTube();
     this.mediaName = file.name;
     if (this.videoName) setText(this.videoName, 'videoLoaded', { name: file.name });
     if (this.video.src) URL.revokeObjectURL(this.video.src);
@@ -494,6 +521,91 @@ export class YttPreview {
     this.stage.classList.add('has-video');
     this.stage.classList.remove('has-audio');
     this.video.currentTime = this.time / 1000;
+  }
+
+  /**
+   * Põe um vídeo do YouTube no fundo do preview (pelo embed). Tira o arquivo de vídeo/áudio, se tinha.
+   * @param {string} videoId
+   * @param {{start?: number | null, name?: string}} [opts] start: segundo do link (?t=…); sem ele, fica no ponto atual
+   */
+  setYouTube(videoId, { start = null, name = '' } = {}) {
+    if (this.yt?.videoId === videoId) {
+      if (start != null) this.setTime(start * 1000);
+      return;
+    }
+    this.clearYouTube();
+    this.setPlaying(false);
+    if (this.video.src) {
+      this.video.pause();
+      URL.revokeObjectURL(this.video.src);
+      this.video.removeAttribute('src');
+      this.video.load();
+    }
+    this.video.hidden = true;
+    this.stage.classList.remove('has-audio');
+    this.stage.classList.add('has-video', 'has-yt');
+    const host = document.createElement('div');
+    host.className = 'yt-embed-frame';
+    this.stage.insertBefore(host, this.layer);
+    if (start != null) this.time = start * 1000;
+    this.mediaName = name || videoId;
+    if (this.ytInput && !this.ytInput.value) this.ytInput.value = `https://youtu.be/${videoId}`;
+    this.setYouTubeStatus('ytEmbedLoading', { id: videoId });
+    if (this.videoName) setText(this.videoName, 'videoPick');
+    if (this.ytClear) this.ytClear.hidden = false;
+    const yt = new YouTubeMedia(host, videoId, {
+      start: this.time / 1000,
+      onReady: () => {
+        if (this.yt !== yt) return;
+        this.mediaName = yt.title || this.mediaName;
+        // Ainda sem legenda: o título do preview é o do vídeo.
+        if (this.noSubs && !this.noSubs.hidden && yt.title) this.title.textContent = yt.title;
+        this.setYouTubeStatus('ytEmbedLoaded', { name: this.mediaName }, 'ok');
+      },
+      onPlay: () => { if (this.yt === yt) this.setPlaying(true); },
+      onPause: () => {
+        if (this.yt !== yt) return;
+        this.time = yt.currentTime * 1000;
+        this.setPlaying(false);
+        this.render();
+      },
+      onDuration: () => { if (this.yt === yt) this.updateDuration(); },
+      onError: (code) => {
+        if (this.yt !== yt) return;
+        this.setYouTubeStatus(embedErrorKey(code), { code }, 'err');
+      },
+    });
+    yt.load.catch(() => {
+      if (this.yt === yt) this.setYouTubeStatus('ytEmbedNoApi', null, 'err');
+    });
+    this.yt = yt;
+    this.updateDuration();
+  }
+
+  /** Tira o vídeo do YouTube do fundo (o preview volta ao fundo normal ou ao arquivo). */
+  clearYouTube() {
+    if (!this.yt) return;
+    this.yt.destroy();
+    this.yt = null;
+    this.stage.querySelectorAll('.yt-embed-frame, :scope > iframe').forEach((n) => n.remove());
+    this.stage.classList.remove('has-yt', 'has-video');
+    this.setPlaying(false);
+    if (this.ytClear) this.ytClear.hidden = true;
+    if (this.ytInput) this.ytInput.value = '';
+    this.setYouTubeStatus(null);
+  }
+
+  setYouTubeStatus(key, params = null, level = '') {
+    if (!this.ytStatus) return;
+    this.ytStatus.className = `yt-embed-status ${level}`.trim();
+    if (!key) {
+      this.ytStatus.textContent = '';
+      delete this.ytStatus.dataset.i18n;
+      this.ytStatus.hidden = true;
+      return;
+    }
+    this.ytStatus.hidden = false;
+    setText(this.ytStatus, key, params ?? undefined);
   }
 
   /**
@@ -510,7 +622,7 @@ export class YttPreview {
 
   updateDuration() {
     const subsEnd = this.lines.reduce((max, l) => Math.max(max, l.end), 0);
-    const videoMs = this.hasVideo && Number.isFinite(this.video.duration) ? this.video.duration * 1000 : 0;
+    const videoMs = this.hasVideo && Number.isFinite(this.media.duration) ? this.media.duration * 1000 : 0;
     this.duration = Math.max(subsEnd + 1000, videoMs);
     this.seek.max = String(Math.ceil(this.duration));
     this.debug?.durationChanged();
@@ -519,14 +631,14 @@ export class YttPreview {
 
   setTime(ms) {
     this.time = Math.min(Math.max(0, ms), this.duration);
-    if (this.hasVideo) this.video.currentTime = this.time / 1000;
+    if (this.hasVideo) this.media.currentTime = this.time / 1000;
     this.clockOrigin = performance.now() - this.time;
     this.render();
   }
 
   toggle() {
     if (this.hasVideo) {
-      if (this.video.paused) this.video.play(); else this.video.pause();
+      if (this.media.paused) this.media.play(); else this.media.pause();
     } else {
       if (!this.playing && this.time >= this.duration) this.setTime(0);
       this.setPlaying(!this.playing);
@@ -545,7 +657,7 @@ export class YttPreview {
   tick() {
     if (!this.playing) return;
     if (this.hasVideo) {
-      this.time = this.video.currentTime * 1000;
+      this.time = this.media.currentTime * 1000;
     } else {
       this.time = performance.now() - this.clockOrigin;
       if (this.time >= this.duration) {

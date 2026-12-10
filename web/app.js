@@ -3,6 +3,8 @@ import { loadDocument, convertDocument, getInputFormat } from '../src/convert.js
 import { InputFormat, isFrameFormat } from '../src/detect.js';
 import { YttDocument } from '../src/formats/ytt.js';
 import { YttPreview } from './preview.js';
+import { startFromLink } from './youtubeEmbed.js';
+import { parseYouTubeLink } from '../src/youtube/api.js';
 import { canFixMassiveDuplication, fixMassiveDuplication, looksMassivelyDuplicated } from '../src/dedup.js';
 import { simulateYouTubeEditor } from '../src/youtubeEditor.js';
 import { srtTagsToAss } from '../src/srtTags.js';
@@ -573,11 +575,39 @@ window.addEventListener('drop', (e) => {
   markDropZone(null);
   const files = [...(e.dataTransfer?.files ?? [])];
   if (files.length) handleFiles(files);
+  else openYouTubeLink(e.dataTransfer?.getData('text/uri-list') || e.dataTransfer?.getData('text/plain'));
+});
+
+/**
+ * Link de um vídeo do YouTube (colado, solto ou do painel do canal): o vídeo vai para o fundo do preview pelo embed.
+ * @returns {boolean} se era um link de vídeo
+ */
+function openYouTubeLink(text, name = '') {
+  const parsed = parseYouTubeLink(String(text ?? '').split(/\s+/)[0]);
+  if (!parsed?.videoId) return false;
+  // Primeiro abre o preview (que começa do zero), depois o vídeo, que pode começar no ?t= do link.
+  preview.openForVideo(name || parsed.videoId);
+  preview.setYouTube(parsed.videoId, { start: startFromLink(text), name });
+  return true;
+}
+
+// Colar (Ctrl+V) um link do YouTube fora de um campo de texto também abre o vídeo no preview.
+document.addEventListener('paste', (e) => {
+  const target = /** @type {HTMLElement} */ (e.target);
+  if (target.closest?.('input, textarea, select, [contenteditable]')) return;
+  const text = e.clipboardData?.getData('text/plain');
+  if (text && openYouTubeLink(text.trim())) e.preventDefault();
 });
 
 // Legendas do canal pela API do YouTube: o que é baixado abre na lista como um arquivo solto, e o que é enviado pode ser
 // um dos arquivos já convertidos (o mais novo primeiro).
 initYouTubePanel(document.getElementById('ytapi'), {
   openFiles: (files) => handleFiles(files),
+  // Legenda baixada de um vídeo do canal: o preview usa o próprio vídeo (pelo embed), a não ser que já tenha um
+  // arquivo de vídeo/áudio do computador.
+  showVideo: (videoId, title) => {
+    if (preview.video.src) return;
+    preview.setYouTube(videoId, { name: title });
+  },
   listOutputs: () => entries.filter((e) => e.download && e.status.className === 'ok').map((e) => e.download).reverse(),
 });

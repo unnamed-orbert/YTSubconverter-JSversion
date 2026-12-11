@@ -1,153 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>https://petekamusic.com.br/?lang=pt</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/?lang=en</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/?lang=es</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/?lang=fr</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/"/>
-    <priority>0.5</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://petekamusic.com.br/</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/"/>
+    <lastmod>2026-12-11</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://petekamusic.com.br/documentacao/?lang=pt</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/documentacao/?lang=en</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/documentacao/?lang=es</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/documentacao/?lang=fr</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://petekamusic.com.br/documentacao/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/"/>
+    <lastmod>2026-12-11</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://petekamusic.com.br/documentacao/diferencas/?lang=pt</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/diferencas/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/diferencas/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/diferencas/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/diferencas/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/diferencas/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/documentacao/diferencas/?lang=en</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/diferencas/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/diferencas/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/diferencas/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/diferencas/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/diferencas/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/documentacao/diferencas/?lang=es</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/diferencas/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/diferencas/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/diferencas/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/diferencas/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/diferencas/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://petekamusic.com.br/documentacao/diferencas/?lang=fr</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/diferencas/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/diferencas/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/diferencas/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/diferencas/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/diferencas/"/>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://petekamusic.com.br/documentacao/diferencas/</loc>
-    <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/diferencas/?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://petekamusic.com.br/documentacao/diferencas/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://petekamusic.com.br/documentacao/diferencas/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/documentacao/diferencas/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/diferencas/"/>
-    <priority>0.4</priority>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.5</priority>
   </url>
 </urlset>

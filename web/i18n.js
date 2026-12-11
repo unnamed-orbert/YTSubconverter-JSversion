@@ -1321,10 +1321,6 @@ export function initI18n(select) {
     }),
   );
   const lang = initialLanguage();
-  // Cada versão ?lang=xx aponta para si mesma como endereço oficial (combina com os hreflang do <head>).
-  const fromUrl = urlLanguage();
-  const canonical = document.querySelector('link[rel="canonical"]');
-  if (fromUrl && canonical) canonical.href = new URL(`?lang=${fromUrl}`, canonical.href).href;
   select.value = lang;
   select.addEventListener('change', () => setLanguage(select.value));
   setLanguage(lang, { remember: false });

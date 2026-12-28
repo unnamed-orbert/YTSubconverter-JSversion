@@ -6,8 +6,104 @@ import { loadDocument, convertDocument, getInputFormat } from '../src/convert.js
 import { InputFormat, isFrameFormat } from '../src/detect.js';
 import { canFixMassiveDuplication, fixMassiveDuplication } from '../src/dedup.js';
 import { recoverTags } from '../src/recover/recoverTags.js';
+import { formatMessage } from '../src/messages.js';
+import { MESSAGES } from '../web/messages.i18n.js';
 
-const args = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const aliases = {
+  '--fade-shadows': '--fade-sombras',
+  '--original-mode': '--modo-original',
+  '--no-wrap': '--sem-quebra',
+  '--fit-edges': '--bordas',
+  '--layers': '--camadas',
+  '--no-alpha-wave': '--sem-onda-alpha',
+  '--no-font-size-animation': '--sem-animacao-fs',
+  '--no-shake': '--sem-tremor',
+  '--no-color-animation': '--sem-animacao-cor',
+  '--frames': '--quadros',
+  '--fps-target': '--fps-alvo',
+  '--duration': '--duracao',
+  '--no-chroma': '--sem-chroma',
+  '--static': '--estatica',
+  '--keep-duplication': '--manter-duplicacao',
+  '--fix-duplication': '--corrigir-duplicacao',
+  '--interpret-tags': '--interpretar-tags',
+  '--recover-tags': '--recuperar-tags',
+  '--capture-radius': '--raio-captura',
+};
+const langArg = rawArgs.find((a) => a.startsWith('--lang=') || a.startsWith('--idioma='));
+const langValue = langArg?.split('=')[1]?.trim().toLowerCase();
+const english = langValue
+  ? langValue.startsWith('en')
+  : rawArgs.some((a) => Object.hasOwn(aliases, a.split('=')[0])) ||
+    /^(en|C\.UTF-8$)/i.test(process.env.LC_ALL || process.env.LANG || '');
+const args = rawArgs.filter((a) => a !== langArg).map((a) => {
+  const eq = a.indexOf('=');
+  const name = eq === -1 ? a : a.slice(0, eq);
+  const rest = eq === -1 ? '' : a.slice(eq);
+  return (aliases[name] ?? name) + rest;
+});
+
+// Uma língua por execução: mensagem traduzível usa a tabela do idioma escolhido, e erro interno
+// antigo em inglês é traduzido no modo português em vez de misturar os dois na mesma saída.
+function errorText(err) {
+  if (err?.i18nKey) {
+    return formatMessage(
+      { key: err.i18nKey, params: err.i18nParams },
+      (key) => (english ? MESSAGES.en : MESSAGES.pt)[key],
+    );
+  }
+  const text = String(err?.message ?? err);
+  if (english) return text;
+  const patterns = [
+    [/^ENOENT: no such file or directory, open '(.+)'$/, 'arquivo não encontrado: $1'],
+    [/^EACCES: permission denied, open '(.+)'$/, 'permissão negada: $1'],
+    [/^EISDIR: illegal operation on a directory, read$/, 'a entrada é uma pasta'],
+    [/^abstract$/, 'método abstrato não implementado'],
+    [/^(.+) is not a valid alignment$/, '$1 não é um alinhamento válido'],
+    [/^(.+) is not a valid anchor point$/, '$1 não é um ponto de âncora válido'],
+    [/^(.+) is not a valid color$/, '$1 não é uma cor válida'],
+    [/^(.+) is not a valid timestamp$/, '$1 não é um tempo válido'],
+    [/^The given key '(.+)' was not present in the dictionary\.$/, "a chave '$1' não estava no dicionário."],
+    [/^An item with the same key has already been added: (.+)$/, 'já existe um item com a mesma chave: $1'],
+    [/^Section has no Format line \(needed for field "(.+)"\)$/, 'a seção não tem linha Format (necessária para o campo "$1")'],
+    [/^Item "(.+)" has no value for field "(.+)"$/, 'o item "$1" não tem valor para o campo "$2"'],
+    [/^Invalid shadow type (.+)$/, 'tipo de sombra inválido: $1'],
+    [/^Invalid boolean (.+)$/, 'booleano inválido: $1'],
+    [/^Invalid ruby sequence$/, 'sequência ruby inválida'],
+    [/^No style matches the structure \(background box\/shadow types\) of section "(.+)"$/, 'nenhum estilo combina com a estrutura da seção "$1"'],
+    [/^Invalid offset type: (.+)$/, 'tipo de deslocamento inválido: $1'],
+    [/^Tag argument (.+) is not an int \(wrap floats in Float\)$/, 'o argumento de tag $1 não é inteiro'],
+    [/^Not supported tag argument$/, 'argumento de tag não suportado'],
+    [/^Sequence contains no elements \(the \.ass file has no styles\)$/, 'o arquivo .ass não tem estilos'],
+    [/^Line "(.+)" refers to style "(.+)" which doesn't exist\.$/, 'a linha "$1" usa o estilo "$2", que não existe.'],
+    [/^Unrecognized line in \.ass: (.+)$/, 'linha não reconhecida no .ass: $1'],
+    [/^Line (.+) is not inside a section$/, 'a linha $1 não está dentro de uma seção'],
+    [/^Section has multiple Format items$/, 'a seção tem mais de um item Format'],
+    [/^The \.ass file has no \[(.+)\] section$/, 'o arquivo .ass não tem a seção [$1]'],
+    [/^Duplicate tag handler (.+)$/, 'manipulador de tag duplicado: $1'],
+    [/^(.+) does not support saving$/, '$1 não suporta salvar'],
+    [/^YTT lines must be reduced to one shadow color before saving$/, 'as linhas YTT precisam ficar com uma cor de sombra antes de salvar'],
+    [/^Attributes must be written right after the element start$/, 'atributos precisam vir logo depois do início do elemento'],
+    [/^Invalid XML character in text: (.+)$/, 'caractere XML inválido no texto: $1'],
+    [/^Invalid HTML color: (.+)$/, 'cor HTML inválida: $1'],
+    [/^Can't intersect with a non-overlapping time range$/, 'não dá para cruzar intervalos que não se sobrepõem'],
+    [/^Can't union with a non-overlapping time range$/, 'não dá para unir intervalos que não se sobrepõem'],
+    [/^No size factor defined for font (.+)$/, 'nenhum fator de tamanho definido para a fonte $1'],
+    [/^Invalid timestamp: (.+)$/, 'tempo inválido: $1'],
+    [/^Invalid anchor point: (.+)$/, 'ponto de âncora inválido: $1'],
+    [/^Invalid id: (.+)$/, 'id inválido: $1'],
+    [/^Invalid opacity: (.+)$/, 'opacidade inválida: $1'],
+    [/^Invalid edge type id: (.+)$/, 'id de tipo de borda inválido: $1'],
+    [/^Invalid offset type id: (.+)$/, 'id de tipo de deslocamento inválido: $1'],
+    [/^Invalid anchor point id: (.+)$/, 'id de ponto de âncora inválido: $1'],
+    [/^Invalid ruby part: (.+)$/, 'parte ruby inválida: $1'],
+  ];
+  for (const [pattern, replacement] of patterns) {
+    if (pattern.test(text)) return text.replace(pattern, replacement);
+  }
+  return text;
+}
 // --fade-sombras[=40]: no fade, tira sombra/contorno quando a opacidade do texto fica abaixo de 40% (ver YttDocument)
 const fadeArg = args.find((a) => a === '--fade-sombras' || a.startsWith('--fade-sombras='));
 const fadeShadowCutoff = fadeArg ? Number(fadeArg.split('=')[1] ?? 40) : null;
@@ -81,8 +177,12 @@ function parseDurationArg(text) {
   return Math.round(parts.reduce((acc, n) => acc * 60 + n, 0) * 1000) || null;
 }
 const [input, outputArg] = args.filter((a) => a !== fpsArg && a !== fpsTargetArg && a !== durationArg && a !== fadeArg && a !== ORIGINAL_FLAG && a !== NOWRAP_FLAG && a !== EDGES_FLAG && a !== layersArg && a !== NOWAVE_FLAG && a !== NOFS_FLAG && a !== NOSHAKE_FLAG && a !== NOCOLOR_FLAG && a !== framesArg && a !== NOCHROMA_FLAG && a !== STATIC_FLAG && a !== SAMI_FLAG && a !== DEDUP_FLAG && a !== KEEP_DUP_FLAG && a !== RECOVER_FLAG && a !== radiusArg && a !== TAGS_FLAG);
-if (!input || input === '-h' || input === '--help') {
-  console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3|ttml|vtt)> [saida.(ytt|srv3|srt|ass|ttml|vtt)] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--fps=N|auto [--fps-alvo=80] [--duracao=m:ss]] [--sem-chroma] [--estatica] [--sami] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
+if (!input || input === '-h' || input === '--help' || input === '--ajuda') {
+  if (english) {
+    console.error('Usage: ytsubconverter <input.(srt|sbv|ass|ytt|srv3|json3|ttml|vtt)> [output.(ytt|srv3|srt|ass|ttml|vtt)] [--lang=en|pt] [--fade-shadows[=40]] [--original-mode] [--no-wrap] [--fit-edges] [--layers=N] [--no-alpha-wave] [--no-font-size-animation] [--no-shake] [--no-color-animation] [--frames=N] [--fps=N|auto [--fps-target=80] [--duration=m:ss]] [--no-chroma] [--static] [--sami] [--keep-duplication | --fix-duplication] [--interpret-tags] [--recover-tags [--capture-radius=40]]');
+  } else {
+    console.error('Uso: ytsubconverter <entrada.(srt|sbv|ass|ytt|srv3|json3|ttml|vtt)> [saida.(ytt|srv3|srt|ass|ttml|vtt)] [--idioma=pt|en] [--fade-sombras[=40]] [--modo-original] [--sem-quebra] [--bordas] [--camadas=N] [--sem-onda-alpha] [--sem-animacao-fs] [--sem-tremor] [--sem-animacao-cor] [--quadros=N] [--fps=N|auto [--fps-alvo=80] [--duracao=m:ss]] [--sem-chroma] [--estatica] [--sami] [--manter-duplicacao | --corrigir-duplicacao] [--interpretar-tags] [--recuperar-tags [--raio-captura=40]]');
+  }
   process.exit(input ? 0 : 1);
 }
 
@@ -91,7 +191,7 @@ let content;
 try {
   content = readFileSync(input);
 } catch (err) {
-  console.error(`Erro: ${err.message}`);
+  console.error(`${english ? 'Error' : 'Erro'}: ${errorText(err)}`);
   process.exit(1);
 }
 const inputFormat = getInputFormat(input, content);
@@ -99,26 +199,34 @@ const inputFormat = getInputFormat(input, content);
 const base = input.replace(/\.txt$/i, '').replace(/\.[a-z0-9]{1,5}$/i, '') || input;
 const isYttLike = isFrameFormat(inputFormat);
 if (recover && !isYttLike) {
-  console.error('Erro: --recuperar-tags só vale para entrada .ytt/.srv3/.json3/.ttml/.vtt.');
+  console.error(english
+    ? 'Error: --recover-tags only works with .ytt/.srv3/.json3/.ttml/.vtt input.'
+    : 'Erro: --recuperar-tags só vale para entrada .ytt/.srv3/.json3/.ttml/.vtt.');
   process.exit(1);
 }
-const defaultExt = recover ? '.recuperado.ass' : isYttLike ? '.srt' : '.ytt';
+const defaultExt = recover ? (english ? '.recovered.ass' : '.recuperado.ass') : isYttLike ? '.srt' : '.ytt';
 // Nunca sobrescreve a entrada (ex.: um .ytt salvo como "legenda.srt" convertido para .srt).
-const output = outputArg ?? (base + defaultExt === input ? `${base}.convertido${defaultExt}` : base + defaultExt);
+const output = outputArg ?? (base + defaultExt === input ? `${base}.${english ? 'converted' : 'convertido'}${defaultExt}` : base + defaultExt);
 
 try {
   const doc = await loadDocument(input, content, { tagHierarchy, srtTags });
   if (recover) {
-    if (extname(output).toLowerCase() !== '.ass') throw new Error('--recuperar-tags gera .ass: use uma saída .ass.');
+    if (extname(output).toLowerCase() !== '.ass') {
+      throw new Error(english
+        ? '--recover-tags produces .ass: use an .ass output.'
+        : '--recuperar-tags gera .ass: use uma saída .ass.');
+    }
     const result = recoverTags({ lines: doc.lines, videoDimensions: doc.videoDimensions }, { captureRadius });
     writeFileSync(output, '\uFEFF' + result.ass, 'utf8');
-    console.log(`${input} -> ${output} (${result.events.length} linhas)`);
+    console.log(`${input} -> ${output} (${result.events.length} ${english ? 'lines' : 'linhas'})`);
     const tags = Object.entries(result.summary).map(([tag, n]) => `\\${tag} ×${n}`).join(', ');
-    console.log(`Tags recuperadas: ${tags || 'nenhuma'}`);
+    console.log(`${english ? 'Recovered tags' : 'Tags recuperadas'}: ${tags || (english ? 'none' : 'nenhuma')}`);
     if (result.styles.some((st) => st.shadowTypes.length > 1)) {
       const xml = output.replace(/\.ass$/i, '') + '.StyleOptions.xml';
       writeFileSync(xml, result.styleOptionsXml, 'utf8');
-      console.log(`Estilos com várias sombras: ${xml} (StyleOptions.xml para o YTSubConverter original)`);
+      console.log(english
+        ? `Styles with multiple shadows: ${xml} (StyleOptions.xml for the original YTSubConverter)`
+        : `Estilos com várias sombras: ${xml} (StyleOptions.xml para o YTSubConverter original)`);
     }
     // Refaz o .ytt a partir do .ass recuperado e compara com o original (a cada 100 ms).
     const { remakeYtt } = await import('../src/compare/remake.js');
@@ -126,9 +234,13 @@ try {
     const { doc: remade } = await remakeYtt(result);
     const cmp = compareDocuments((await loadDocument(input, content)).lines, remade.lines);
     const p = (v) => v.toFixed(1);
-    console.log(`Semelhança do .ytt refeito com o original: ${p(cmp.similarity)}% (texto ${p(cmp.byProperty.text)}%, ` +
-      `posição ${p(cmp.byProperty.position)}%, cor ${p(cmp.byProperty.color)}%, opacidade ${p(cmp.byProperty.opacity)}%; ` +
-      `${cmp.segments.length} trechos com diferença)`);
+    console.log(english
+      ? `Similarity between the rebuilt .ytt and the original: ${p(cmp.similarity)}% (text ${p(cmp.byProperty.text)}%, ` +
+        `position ${p(cmp.byProperty.position)}%, color ${p(cmp.byProperty.color)}%, opacity ${p(cmp.byProperty.opacity)}%; ` +
+        `${cmp.segments.length} differing segments)`
+      : `Semelhança do .ytt refeito com o original: ${p(cmp.similarity)}% (texto ${p(cmp.byProperty.text)}%, ` +
+        `posição ${p(cmp.byProperty.position)}%, cor ${p(cmp.byProperty.color)}%, opacidade ${p(cmp.byProperty.opacity)}%; ` +
+        `${cmp.segments.length} trechos com diferença)`);
     process.exit(0);
   }
   const outputExt = extname(output).toLowerCase();
@@ -152,18 +264,36 @@ try {
       loadOptions: { tagHierarchy, srtTags }, yttOptions, durationMs, target: fpsTarget, gzip: async (t) => gzipSync(t).length,
     });
     writeFileSync(output, '\uFEFF' + r.ytt, 'utf8');
-    const n = (v) => Math.round(v).toLocaleString('pt-BR');
-    console.log(`${input} -> ${output} (${r.fps ?? ORIGINAL_ANIMATION_FPS} fps nas animações, ~${n(r.bitsPerSecond)} bits/s)`);
-    if (r.recovered) console.log('Entrada .ytt/.json3: as tags foram recuperadas (heurística) e o .ytt foi refeito com mais quadros.');
-    if (r.tries) console.log(`Testados: ${r.tries.map((x) => `${x.fps ?? ORIGINAL_ANIMATION_FPS} fps = ${n(x.bitsPerSecond)} bits/s${x.fits ? '' : ' (acima do alvo)'}`).join('; ')}. Alvo: ${n(r.targetBitsPerSecond)} bits/s.`);
-    if (!durationMs) console.log('Sem --duracao: a taxa usa o fim da última legenda; num vídeo mais longo ela é menor.');
-    if (r.bitsPerSecond > 500) console.log('Aviso: acima de ~500 bits/s a legenda pode não aparecer na TV (estimativa dos testes).');
+    const n = (v) => Math.round(v).toLocaleString(english ? 'en-US' : 'pt-BR');
+    console.log(english
+      ? `${input} -> ${output} (${r.fps ?? ORIGINAL_ANIMATION_FPS} fps in animations, ~${n(r.bitsPerSecond)} bits/s)`
+      : `${input} -> ${output} (${r.fps ?? ORIGINAL_ANIMATION_FPS} fps nas animações, ~${n(r.bitsPerSecond)} bits/s)`);
+    if (r.recovered) {
+      console.log(english
+        ? '.ytt/.json3 input: tags were recovered (heuristic) and the .ytt was rebuilt with more frames.'
+        : 'Entrada .ytt/.json3: as tags foram recuperadas (heurística) e o .ytt foi refeito com mais quadros.');
+    }
+    if (r.tries) {
+      console.log(english
+        ? `Tested: ${r.tries.map((x) => `${x.fps ?? ORIGINAL_ANIMATION_FPS} fps = ${n(x.bitsPerSecond)} bits/s${x.fits ? '' : ' (above target)'}`).join('; ')}. Target: ${n(r.targetBitsPerSecond)} bits/s.`
+        : `Testados: ${r.tries.map((x) => `${x.fps ?? ORIGINAL_ANIMATION_FPS} fps = ${n(x.bitsPerSecond)} bits/s${x.fits ? '' : ' (acima do alvo)'}`).join('; ')}. Alvo: ${n(r.targetBitsPerSecond)} bits/s.`);
+    }
+    if (!durationMs) {
+      console.log(english
+        ? 'Without --duration: the rate uses the end of the last subtitle; on a longer video it is lower.'
+        : 'Sem --duracao: a taxa usa o fim da última legenda; num vídeo mais longo ela é menor.');
+    }
+    if (r.bitsPerSecond > 500) {
+      console.log(english
+        ? 'Warning: above ~500 bits/s, subtitles may not appear on TV (test estimate).'
+        : 'Aviso: acima de ~500 bits/s a legenda pode não aparecer na TV (estimativa dos testes).');
+    }
     process.exit(0);
   }
   const result = convertDocument(doc, outputExt, yttOptions);
   writeFileSync(output, result.save({ bom: true }), 'utf8');
   console.log(`${input} -> ${output}`);
 } catch (err) {
-  console.error(`Erro: ${err.message}`);
+  console.error(`${english ? 'Error' : 'Erro'}: ${errorText(err)}`);
   process.exit(1);
 }

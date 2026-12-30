@@ -1231,9 +1231,16 @@ function urlLanguage() {
   }
 }
 
+function pathLanguage() {
+  // A pagina estatica em ingles (/en/) abre em ingles; o seletor continua livre.
+  return location.pathname.startsWith('/en/') ? 'en' : null;
+}
+
 function initialLanguage() {
   const fromUrl = urlLanguage();
   if (fromUrl) return fromUrl;
+  const fromPath = pathLanguage();
+  if (fromPath) return fromPath;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && STRINGS[saved]) return saved;

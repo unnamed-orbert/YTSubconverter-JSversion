@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colored &amp; karaoke subtitles on YouTube · .ass/.srt to .ytt converter (YTSubConverter online)</title>
+<meta name="description" data-i18n-content="pageDescription" content="Make colored, animated and karaoke subtitles on YouTube: convert .ass, .srt, .vtt, .ttml and .json3 to .ytt (srv3) in your browser. YTSubConverter online, works on Windows, Mac, Linux and phones, free and nothing to install.">
+<link rel="canonical" href="https://petekamusic.com.br/en/">
+<link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/">
+<link rel="alternate" hreflang="en" href="https://petekamusic.com.br/en/">
+<link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/">
+<link rel="icon" href="../web/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#cc0000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YTSubConverter online">
+<meta property="og:url" content="https://petekamusic.com.br/en/">
+<meta property="og:title" content="Colored &amp; karaoke subtitles on YouTube (YTSubConverter online)">
+<meta property="og:description" content="Colors, karaoke, fades, positioning and outlines in YouTube subtitles. Convert .ass, .srt, .vtt, .ttml and .json3 to .ytt right in your browser, free.">
+<meta property="og:image" content="https://petekamusic.com.br/web/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "YTSubConverter online",
+  "alternateName": ["YTSubConverter JS", "Conversor de legendas para o YouTube", "Subtitle converter for YouTube"],
+  "url": "https://petekamusic.com.br/en/",
+  "description": "Converts .ass, .srt, .sbv, .vtt, .ttml and .json3 subtitles to YouTube's .ytt (srv3) format in the browser, keeping colors, karaoke, fades, positioning and outlines.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["pt-BR", "en", "es", "fr"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "softwareVersion": "1.18.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/unnamed-orbert/YTSubconverter-JSversion",
+  "isBasedOn": "https://github.com/arcusmaximus/YTSubConverter"
+}
+</script>
+<script>try{const t=localStorage.getItem('ytsubconverter.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../web/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "inLanguage": "en",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "How do I add colored subtitles on YouTube?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "YouTube supports colors, outlines, shadows and positioning in subtitles through the .ytt (srv3) format. Make the subtitle in Aegisub (.ass) or use an .srt, drop the file here, download the .ytt and upload it in YouTube Studio → Subtitles → Upload file."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I make animated or karaoke subtitles on YouTube?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. The .ass karaoke (\\k), fade (\\fad), movement (\\move) and color change (\\t) tags become animated subtitles in the .ytt. The preview shows how YouTube's player will draw them over your video."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is there a YTSubConverter online, for Mac, Linux or phones?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "This page is YTSubConverter in JavaScript: it runs entirely in the browser, so it works on Windows, Mac, Linux, Android and iPhone with nothing to install. It follows the same rules as the original YTSubConverter 1.6.6."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I convert .ass for YouTube?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Drop the .ass file in the box above and download the .ytt. Colors, fonts, outlines, shadows, positioning and karaoke are kept. YouTube doesn't accept .ass directly, only .ytt."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I download the subtitles of a YouTube video?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "In the \"Your YouTube channel's subtitles\" panel you sign in with your account and download, replace or upload the subtitles of your videos. A downloaded subtitle (.json3, .vtt, .ttml, .srv3) can also be dropped here to view it or convert it to .srt."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is my file uploaded to a server?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. The conversion happens in your browser and the file never leaves your computer."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <a class="catalog-link" href="https://petekamusic-catalogo.vercel.app/" data-i18n="catalogLink">Geek music catalog ↗</a>
+    <a class="docs-link" href="../documentacao/" data-i18n="docsLink">Documentation</a>
+    <a class="docs-link" href="../documentacao/diferencas/" data-i18n="diffLink">Differences from the original</a>
+    <label class="theme"><span data-i18n="theme">Tema</span>
+      <select id="theme">
+        <option value="auto" data-i18n="themeAuto">Automático</option>
+        <option value="light" data-i18n="themeLight">Claro</option>
+        <option value="dark" data-i18n="themeDark">Escuro</option>
+      </select>
+    </label>
+    <label class="lang"><span data-i18n="language">Idioma</span>
+      <select id="lang"></select>
+    </label>
+  </div>
+  <h1 data-i18n="heading">Colored and karaoke subtitles on YouTube: .ass to .ytt subtitle converter</h1>
+  <p class="sub" data-i18n-html="intro">Drop a <b>.srt</b>, <b>.sbv</b>, <b>.ass</b>, <b>.json3</b>, <b>.ttml</b> or <b>.vtt</b> subtitle (formats YouTube serves) and download a <b>.ytt</b> ready to upload to YouTube, or drop a <b>.ytt</b> to see how it looks. The format is detected from the content, so the file can have no extension or the wrong one. Everything happens in your browser: the file is never uploaded anywhere.</p>
+
+  <label id="drop" class="drop" tabindex="0">
+    <input id="file" type="file" multiple hidden>
+    <span class="big" data-i18n="dropBig">Drop your files here</span>
+    <span data-i18n="dropSmall">or click to choose</span>
+  </label>
+
+  <details id="ytapi" class="ytapi">
+    <summary><span data-i18n="ytHeading">Legendas do seu canal no YouTube (experimental)</span> <span class="yt-quota-badge"></span></summary>
+    <p class="yt-intro" data-i18n-html="ytIntro"></p>
+    <details class="yt-calc" open>
+      <summary data-i18n="ytCalcHeading">Calculadora da cota da API</summary>
+      <div class="yt-calc-bar"><div class="yt-calc-fill"></div></div>
+      <p class="yt-calc-summary"></p>
+      <table class="yt-calc-table">
+        <thead><tr><th data-i18n="ytCalcOp">Operação</th><th data-i18n="ytCalcCost">Custo</th><th data-i18n="ytCalcLeft">Ainda dá</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="yt-row yt-calc-controls">
+        <label><span data-i18n="ytCalcLimit">Cota do projeto por dia:</span>
+          <input type="number" class="yt-calc-limit" min="1" step="1" value="10000"></label>
+        <button type="button" class="yt-calc-reset" data-i18n="ytCalcReset">Zerar contador</button>
+      </div>
+      <p class="yt-hint" data-i18n="ytCalcNote"></p>
+    </details>
+    <details class="yt-help">
+      <summary data-i18n="ytHelpHeading">Como configurar (uma vez só)</summary>
+      <ol>
+        <li data-i18n-html="ytHelp1"></li>
+        <li data-i18n-html="ytHelp2"></li>
+        <li data-i18n-html="ytHelp3"></li>
+        <li><span data-i18n-html="ytHelp4"></span> <code class="yt-origin"></code></li>
+        <li data-i18n-html="ytHelp5"></li>
+      </ol>
+    </details>
+    <label class="yt-row"><span data-i18n="ytClientLabel">ID do cliente OAuth:</span>
+      <input type="text" class="yt-client" spellcheck="false" autocomplete="off" placeholder="1234…apps.googleusercontent.com"></label>
+    <div class="yt-row">
+      <button type="button" class="yt-login" data-i18n="ytLogin">Entrar com o Google</button>
+      <button type="button" class="yt-logout" hidden data-i18n="ytLogout">Sair</button>
+      <span class="yt-auth-status"></span>
+    </div>
+    <div class="yt-row">
+      <input type="text" class="yt-link" spellcheck="false" data-i18n-placeholder="ytLinkPlaceholder" placeholder="Link da playlist ou do vídeo">
+      <button type="button" class="yt-load" data-i18n="ytLoad">Carregar</button>
+      <button type="button" class="yt-mine" data-i18n="ytMine">Meus vídeos</button>
+    </div>
+    <p class="yt-status" role="status" aria-live="polite"></p>
+    <ul class="yt-videos"></ul>
+    <button type="button" class="yt-more" hidden data-i18n="ytMore">Carregar mais vídeos</button>
+
+    <section class="yt-video" hidden>
+      <h3><span class="yt-video-heading"></span> <a class="yt-video-link" target="_blank" rel="noopener"></a></h3>
+      <label class="yt-row"><span data-i18n="ytDlFormat">Baixar como:</span>
+        <select class="yt-dl-format">
+          <option value="" data-i18n="ytDlOriginal">arquivo original (como foi enviado)</option>
+          <option value="srt">.srt</option>
+          <option value="vtt">.vtt</option>
+          <option value="ttml">.ttml</option>
+          <option value="sbv">.sbv</option>
+        </select>
+      </label>
+      <ul class="yt-tracks"></ul>
+      <details class="yt-fallback">
+        <summary data-i18n="ytFbHeading">Vídeo de outro canal? Baixar a legenda pelo player do YouTube</summary>
+        <p class="yt-hint" data-i18n="ytFbWhy"></p>
+        <ol>
+          <li data-i18n-html="ytFb1"></li>
+          <li><span data-i18n-html="ytFb2"></span> <a class="yt-fb-video" target="_blank" rel="noopener"></a></li>
+          <li data-i18n-html="ytFb3"></li>
+          <li data-i18n-html="ytFb4"></li>
+        </ol>
+        <div class="yt-row">
+          <a class="btn yt-bookmarklet" data-i18n="ytFbBookmarklet" draggable="true">⬇ Baixar legenda (YouTube)</a>
+          <button type="button" class="yt-fb-copy" data-i18n="ytFbCopy">Copiar código (para o console)</button>
+          <label class="yt-fb-open"><input type="file" class="yt-fb-file" hidden><span class="btn-like" data-i18n="ytFbOpen">Abrir o arquivo baixado</span></label>
+        </div>
+        <p class="yt-hint yt-fb-status" role="status"></p>
+      </details>
+      <fieldset class="yt-send">
+        <legend data-i18n="ytSendHeading">Enviar legenda</legend>
+        <label class="yt-row"><span data-i18n="ytSendFile">Arquivo:</span>
+          <select class="yt-send-file"></select>
+          <input type="file" class="yt-send-pick" hidden>
+        </label>
+        <p class="yt-hint" data-i18n="ytSendHint"></p>
+        <label class="yt-row"><span data-i18n="ytSendLang">Idioma da faixa nova:</span>
+          <input type="text" class="yt-send-lang" list="yt-langs" size="8" spellcheck="false"></label>
+        <datalist id="yt-langs"></datalist>
+        <label class="yt-row"><span data-i18n="ytSendName">Nome da faixa nova (opcional):</span>
+          <input type="text" class="yt-send-track-name" maxlength="150"></label>
+        <label class="yt-check"><input type="checkbox" class="yt-send-draft"> <span data-i18n="ytSendDraft">Enviar como rascunho (não publicar)</span></label>
+        <label class="yt-check"><input type="checkbox" class="yt-backup" checked> <span data-i18n="ytBackup">Guardar a legenda atual no histórico antes de substituir ou apagar (+200 de cota)</span></label>
+        <button type="button" class="yt-insert" data-i18n="ytInsert">Enviar como faixa nova</button>
+      </fieldset>
+    </section>
+
+    <section class="yt-history">
+      <h3 data-i18n="ytHistHeading">Histórico neste navegador</h3>
+      <label class="yt-check"><input type="checkbox" class="yt-history-all"> <span data-i18n="ytHistAll">Mostrar de todos os vídeos</span></label>
+      <ul class="yt-history-list"></ul>
+      <p class="yt-hint"><span class="yt-storage"></span></p>
+    </section>
+  </details>
+
+  <div class="options">
+    <div class="opt-format">
+      <label><span data-i18n="convertTo">Converter para</span>
+        <select id="format">
+          <option value=".ass" data-i18n="optAss">.ass (Aegisub, com estilos)</option>
+          <option value=".ytt" selected data-i18n="optYtt">.ytt (YouTube, com estilos)</option>          
+          <option value=".ttml" data-i18n="optTtml">.ttml (TTML/DFXP, cores e posições)</option>
+          <option value=".vtt" data-i18n="optVtt">.vtt (WebVTT, cores e posições)</option>          
+          <option value=".srt" data-i18n="optSrt">.srt (texto simples)</option>        
+        </select>
+      </label>
+    </div>
+
+    <details class="opt-group" data-group="cleanup" open>
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupCleanup">Limpeza</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="dedupTitle">
+        <input type="checkbox" id="fixDuplication" checked> <span data-i18n="dedupLabel">Corrigir duplicação massiva (.json3/.ytt/.ttml/.vtt para .srt; .srt para todos)</span>
+      </label>
+      <label class="check" data-i18n-title="srtTagsTitle">
+        <input type="checkbox" id="interpretTags"> <span data-i18n="srtTagsLabel">Interpretar tags do .ass/.ytt dentro do .srt/.sbv ({\an8}, &lt;wp&gt;…)</span>
+      </label>
+    </details>
+
+    <details class="opt-group" data-group="effects" open>
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupEffects">Efeitos e hierarquia de tags</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="fadeTitle">
+        <input type="checkbox" id="fadeShadows" checked> <span data-i18n="fadeBefore">No fade, tirar sombra/contorno abaixo de</span>
+        <input type="number" id="fadeCutoff" value="40" min="1" max="100" step="1"><span data-i18n="fadeAfter">% de opacidade</span>
+      </label>
+      <label class="check" data-i18n-title="hierarchyTitle">
+        <input type="checkbox" id="tagHierarchy"> <span data-i18n="hierarchyLabel">Hierarquia de tags (fade + karaokê + chroma, contorno vai para a cor do texto no fade) (experimental)</span>
+      </label>
+      <label class="check" data-i18n-title="noWrapTitle">
+        <input type="checkbox" id="noWrapPadding"> <span data-i18n="noWrapLabel">Preenchimento sem quebra de linha (legendas perto das bordas) (experimental)</span>
+      </label>
+      <label class="check" data-i18n-title="fitEdgesTitle">
+        <input type="checkbox" id="fitEdges"> <span data-i18n="fitEdgesLabel">Âncora no lado da borda (legendas coladas na borda esquerda/direita) (experimental)</span>
+      </label>
+    </details>
+
+    <details class="opt-group experimental" data-group="rate">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupRate">Reduzir taxa (experimental)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="maxLayersTitle">
+        <span data-i18n="maxLayersLabel">Camadas simultâneas do mesmo texto (sombras, \ytchroma; menos = arquivo mais leve):</span>
+        <select id="maxLayers">
+          <option value="" data-i18n="maxLayersAll">todas</option>
+          <option value="2">2</option>
+          <option value="1">1</option>
+        </select>
+      </label>
+      <label class="check" data-i18n-title="noFontSizeTitle">
+        <input type="checkbox" id="noFontSize"> <span data-i18n="noFontSizeLabel">Sem animação de \fs (cada letra fica com um tamanho só; arquivo mais leve)</span>
+      </label>
+      <label class="check" data-i18n-title="noShakeTitle">
+        <input type="checkbox" id="noShake"> <span data-i18n="noShakeLabel">Sem tremor (\shake: posição que vai e volta fica parada)</span>
+      </label>
+      <label class="check" data-i18n-title="noColorAnimTitle">
+        <input type="checkbox" id="noColorAnim"> <span data-i18n="noColorAnimLabel">Sem animação rápida de cor (arco-íris, cores do \ytchroma, \t de cor; o karaokê troca direto)</span>
+      </label>
+      <label class="check" data-i18n-title="noChromaTitle">
+        <input type="checkbox" id="noChroma"> <span data-i18n="noChromaLabel">Sem \ytchroma (tira as cópias coloridas do efeito)</span>
+      </label>
+      <label class="check" data-i18n-title="staticLinesTitle">
+        <input type="checkbox" id="staticLines"> <span data-i18n="staticLinesLabel">Legenda estática (cada fala num quadro só, no estado final; sem karaokê nem animação)</span>
+      </label>
+      <label class="check" data-i18n-title="framePercentTitle">
+        <span data-i18n="framePercentLabel">Quadros das animações mantidos:</span>
+        <input type="number" id="framePercent" value="100" min="10" max="100" step="5"><span>%</span>
+      </label>
+      <label class="check" data-i18n-title="noAlphaWaveTitle">
+        <input type="checkbox" id="noAlphaWave"> <span data-i18n="noAlphaWaveLabel">Sem onda de \alpha (letras aparecem/somem direto, sem os quadros de fade; arquivo mais leve)</span>
+      </label>
+    </details>
+
+    <details class="opt-group experimental" data-group="fps">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupFps">Mais fluidez (experimental)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="animFpsTitle">
+        <span data-i18n="animFpsLabel">Quadros por segundo nas animações (fade, onda de \alpha, \t, \move, karaokê):</span>
+        <select id="animFps">
+          <option value="" selected data-i18n="animFpsOriginal">~15 (original)</option>
+          <option value="20">20</option>
+          <option value="24">24</option>
+          <option value="30" data-i18n="animFps30">30 (todo quadro do pseudo-vídeo)</option>
+          <option value="60" data-i18n="animFps60">60 (fora da grade, não testado)</option>
+          <option value="auto" data-i18n="animFpsAuto">automático (até 30, o máximo que cabe)</option>
+        </select>
+      </label>
+      <label class="check" data-i18n-title="fpsTargetTitle">
+        <span data-i18n="fpsTargetLabel">Alvo do automático:</span>
+        <input type="number" id="fpsTarget" value="80" min="10" max="100" step="5"><span data-i18n="fpsTargetAfter">% do limite do navegador</span>
+      </label>
+      <p class="opt-note" data-i18n="fpsNote">Mais quadros = arquivo mais pesado. Acima de ~500 bits/s a TV já não mostra a legenda (estimativa dos testes). Num .ytt/.json3 as tags são recuperadas e o .ytt é refeito, então confira no preview.</p>
+    </details>
+
+    <details class="opt-group experimental" data-group="phone">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupPhone">Celular (experimental)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="samiTagsTitle">
+        <input type="checkbox" id="samiTags"> <span data-i18n="samiTagsLabel">Negrito/sublinhado no celular (truque SAMI; gambiarra: o YouTube pode corrigir e na TV não foi testado)</span>
+      </label>
+    </details>
+
+    <details class="opt-group" data-group="recover">
+      <summary data-i18n-title="groupToggleTitle"><span data-i18n="groupRecover">Recuperar tags (.ytt → .ass)</span> <span class="group-count"></span></summary>
+      <label class="check" data-i18n-title="captureTitle">
+        <span data-i18n="captureLabel">Raio de captura do \ytchroma (recuperar tags)</span>
+        <input type="number" id="captureRadius" value="40" min="5" max="400" step="5"><span>px</span>
+      </label>
+    </details>
+
+    <button type="button" id="refresh" hidden data-i18n="refreshBtn" data-i18n-title="refreshTitle">Atualizar arquivos</button>
+  </div>
+
+  <ul id="results"></ul>
+
+  <section id="preview" class="preview" hidden tabindex="-1">
+    <div class="preview-head">
+      <h2><span data-i18n="previewHeading">Preview:</span> <span class="title"></span></h2>
+      <a class="btn download" hidden>Baixar</a>
+    </div>
+    <div class="player">
+      <div class="stage">
+        <video playsinline hidden></video>
+        <div class="cues"></div>
+        <p class="no-subs" hidden data-i18n="videoNoSubs">Solte uma legenda para ver por cima do vídeo.</p>
+      </div>
+      <div class="controls">
+        <button type="button" class="play" data-i18n="play">Tocar</button>
+        <input type="range" class="seek" min="0" max="0" step="10" value="0" aria-label="Posição" data-i18n-aria-label="position">
+        <span class="time">0:00.00</span>
+        <button type="button" class="fs" title="Tela cheia (F)" data-i18n="fullscreen" data-i18n-title="fullscreenTitle">Tela cheia</button>
+      </div>
+    </div>
+    <label class="video-pick" tabindex="0">
+      <input type="file" class="video-input" accept="video/*,audio/*,.mkv,.webm,.mp4,.mov,.m4v,.avi,.ts,.flv,.wmv,.ogv,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.wma,.aiff,.aif,.amr,.caf" hidden>
+      <span class="video-pick-big" data-i18n="videoDrop">Solte um vídeo ou áudio aqui ou clique para escolher</span>
+      <span class="video-name" data-i18n="videoPick">Ver sobre um vídeo ou ouvir com um áudio do seu computador</span>
+    </label>
+    <form class="yt-embed">
+      <label class="yt-embed-label" for="ytEmbedInput" data-i18n="ytEmbedLabel">Ou use um vídeo do YouTube:</label>
+      <input type="text" id="ytEmbedInput" class="yt-embed-input" spellcheck="false" inputmode="url"
+        data-i18n-placeholder="ytEmbedPlaceholder" placeholder="Link do vídeo (youtube.com/watch?v=…, youtu.be/…)">
+      <button type="submit" data-i18n="ytEmbedUse">Usar</button>
+      <button type="button" class="yt-embed-clear" hidden data-i18n="ytEmbedClear">Tirar</button>
+      <p class="yt-embed-status" hidden></p>
+    </form>
+    <label class="check yt-layout-toggle" data-i18n-title="ytLayoutTitle">
+      <input type="checkbox" class="yt-layout-check"> <span data-i18n="ytLayoutToggle">Simular o player atual do YouTube (experimental)</span>
+    </label>
+    <label class="check phone-toggle" data-i18n-title="phoneTitle">
+      <span data-i18n="phoneLabel">Testar como usuário de smartphone (experimental):</span>
+      <select class="phone-mode">
+        <option value="" data-i18n="phoneOff">desligado</option>
+        <option value="android">Android</option>
+        <option value="ios">iPhone (iOS)</option>
+      </select>
+    </label>
+    <fieldset class="srt-clean">
+      <legend data-i18n="cleanHeading">Simular o editor de legendas do YouTube</legend>
+      <p class="warn" data-i18n="cleanWarn">⚠ Isso acontece se você mexer no editor de legendas do YouTube: ele não lida com as tags do .ass, e sim com o XML do .ytt, e ao salvar ali o &lt;head&gt; se perde. As falas continuam, mas os estilos (&lt;pen&gt;), as janelas (&lt;ws&gt;) e as posições (&lt;wp&gt;) definidos no &lt;head&gt; somem, e os estilos simples perdem as propriedades (cor, fonte, contorno…). Marque o que quer ver perdido no preview; o arquivo baixado não muda.</p>
+      <label class="check" data-i18n-title="cleanPositionsTitle">
+        <input type="checkbox" id="cleanPositions"> <span data-i18n="cleanPositions">Remover posições (&lt;wp&gt;)</span>
+      </label>
+      <label class="check" data-i18n-title="cleanWindowTitle">
+        <input type="checkbox" id="cleanWindow"> <span data-i18n="cleanWindow">Remover estilos da janela (&lt;ws&gt;)</span>
+      </label>
+      <label class="check" data-i18n-title="cleanStylesTitle">
+        <input type="checkbox" id="cleanStyles"> <span data-i18n="cleanStyles">Remover estilos (&lt;pen&gt;)</span>
+      </label>
+      <button type="button" id="cleanAll" data-i18n="cleanAll">Remover todos (perder o &lt;head&gt;)</button>
+      <label class="check upload-sim" data-i18n-title="uploadSimTitle">
+        <input type="checkbox" id="simulateUpload"> <span data-i18n="uploadSim">Simular o envio do .srt/.sbv ao YouTube (tags do .ass ficam no texto)</span>
+      </label>
+    </fieldset>
+    <label class="check debug-toggle" data-i18n-title="debugToggleTitle">
+      <input type="checkbox" class="debug-check"> <span data-i18n="debugToggle">Mostrar tabela de debug</span>
+    </label>
+    <div class="debug" hidden>
+      <div class="debug-head">
+        <span class="debug-summary"></span>
+        <button type="button" class="debug-copy" data-i18n="debugCopy">Copiar tabela</button>
+      </div>
+      <details class="debug-rate" open>
+        <summary data-i18n="rateHeading">Calculadora de taxa (limite do YouTube)</summary>
+        <label class="rate-duration"><span data-i18n="rateDurationLabel">Duração do vídeo (opcional):</span>
+          <input type="text" class="rate-duration-input" placeholder="m:ss" inputmode="decimal" size="9"
+            data-i18n-title="rateDurationTitle"></label>
+        <div class="rate-body"></div>
+        <p class="debug-note" data-i18n="rateNote"></p>
+      </details>
+      <p class="debug-note" data-i18n="debugNote"></p>
+      <div class="debug-scroll"><table class="debug-table"></table></div>
+    </div>
+    <p class="note" data-i18n="previewNote">Aproximação de como o player do YouTube mostra a legenda. Confira no YouTube antes de publicar.</p>
+  </section>
+
+  <section id="compare" class="compare" hidden tabindex="-1">
+    <div class="preview-head">
+      <h2><span data-i18n="compareHeading">Comparação:</span> <span class="title"></span></h2>
+      <a class="btn download" hidden></a>
+    </div>
+    <p class="cmp-summary"><strong class="cmp-sim"></strong> <span class="cmp-props"></span> · <span class="cmp-segs"></span></p>
+    <div class="cmp-stages">
+      <figure><figcaption data-i18n="compareOriginal">Original</figcaption><div class="stage"><div class="cues"></div></div></figure>
+      <figure><figcaption data-i18n="compareRemade">Refeito a partir do .ass recuperado</figcaption><div class="stage"><div class="cues"></div></div></figure>
+    </div>
+    <div class="controls">
+      <button type="button" class="play" data-i18n="play">Tocar</button>
+      <input type="range" class="seek" min="0" max="0" step="10" value="0" aria-label="Posição" data-i18n-aria-label="position">
+      <span class="time">0:00.00</span>
+    </div>
+    <div class="cmp-timeline">
+      <div class="cmp-labels"></div>
+      <div class="cmp-track"><canvas class="cmp-bar"></canvas><div class="cmp-cursor"></div></div>
+    </div>
+    <div class="cmp-nav">
+      <button type="button" class="cmp-prev" data-i18n="comparePrev">◀ Diferença anterior</button>
+      <span class="cmp-now"></span>
+      <button type="button" class="cmp-next" data-i18n="compareNext">Próxima diferença ▶</button>
+    </div>
+    <ul class="cmp-diffs"></ul>
+    <p class="note" data-i18n="compareNote"></p>
+  </section>
+
+  <noscript><p class="err" lang="en">This page needs JavaScript.</p><p class="err">Esta página precisa de JavaScript.</p></noscript>
+  <p id="filewarn" class="err" hidden data-i18n="fileWarn">Abra esta página por um servidor (por exemplo o GitHub Pages);
+    abrindo o arquivo direto do disco o navegador bloqueia os módulos JavaScript.</p>
+
+  <section class="faq" id="faq">
+    <h2 data-i18n="faqHeading">Frequently asked questions</h2>
+    <details>
+      <summary data-i18n="faq1q">How do I add colored subtitles on YouTube?</summary>
+      <p data-i18n-html="faq1a">YouTube supports colors, outlines, shadows and positioning in subtitles through the <b>.ytt</b> (srv3) format. Make the subtitle in Aegisub (.ass) or use an .srt, drop the file here, download the .ytt and upload it in YouTube Studio → Subtitles → Upload file.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq2q">Can I make animated or karaoke subtitles on YouTube?</summary>
+      <p data-i18n-html="faq2a">Yes. The .ass karaoke (<code>\k</code>), fade (<code>\fad</code>), movement (<code>\move</code>) and color change (<code>\t</code>) tags become animated subtitles in the .ytt. The preview shows how YouTube's player will draw them over your video.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq3q">Is there a YTSubConverter online, for Mac, Linux or phones?</summary>
+      <p data-i18n-html="faq3a">This page is YTSubConverter in JavaScript: it runs entirely in the browser, so it works on Windows, Mac, Linux, Android and iPhone with nothing to install. It follows the same rules as the original YTSubConverter 1.6.6.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq4q">How do I convert .ass for YouTube?</summary>
+      <p data-i18n-html="faq4a">Drop the .ass file in the box above and download the .ytt. Colors, fonts, outlines, shadows, positioning and karaoke are kept. YouTube doesn't accept .ass directly, only .ytt.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq5q">How do I download the subtitles of a YouTube video?</summary>
+      <p data-i18n-html="faq5a">In the "Your YouTube channel's subtitles" panel you sign in with your account and download, replace or upload the subtitles of your videos. A downloaded subtitle (.json3, .vtt, .ttml, .srv3) can also be dropped here to view it or convert it to .srt.</p>
+    </details>
+    <details>
+      <summary data-i18n="faq6q">Is my file uploaded to a server?</summary>
+      <p data-i18n-html="faq6a">No. The conversion happens in your browser and the file never leaves your computer.</p>
+    </details>
+  </section>
+  <footer data-i18n-html="footer">Port em JavaScript do <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.18.0, baseado no YTSubConverter 1.6.6.</footer>
+</main>
+<script>if (location.protocol === 'file:') document.getElementById('filewarn').hidden = false;</script>
+<script type="module" src="../web/app.js"></script>
+</body>
+</html>

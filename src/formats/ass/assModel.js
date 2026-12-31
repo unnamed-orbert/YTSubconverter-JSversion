@@ -220,10 +220,11 @@ export class AssDocumentItem {
 
   getColor(field) {
     const value = this.getString(field);
-    if (value.length !== 10 || !value.startsWith('&H') || !/^[0-9a-fA-F]{8}$/.test(value.substring(2)))
+    // Zeros à esquerda são opcionais: o FFmpeg escreve &Hffffff e &H0 em vez de &H00FFFFFF e &H00000000.
+    if (!/^&H[0-9a-fA-F]{1,8}$/.test(value))
       throw new Error(`${value} is not a valid color`);
 
-    const abgr = parseInt(value.substring(2), 16) >>> 0;
+    const abgr = parseInt(value.substring(2).padStart(8, '0'), 16) >>> 0;
     const a = 255 - (abgr >>> 24);
     const r = abgr & 255;
     const g = (abgr >>> 8) & 255;

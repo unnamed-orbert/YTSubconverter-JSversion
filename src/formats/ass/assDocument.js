@@ -37,7 +37,8 @@ const EFFECT_NO_ANDROID_DARK_TEXT_HACK = 'no_android_dark_text_hack';
 const ZERO_WIDTH_SPACE = '​';
 
 // .NET \w: letters, combining marks, decimal digits and connector punctuation
-const ITEM_LINE_RE = /^([\p{L}\p{Mn}\p{Nd}\p{Pc} ]+):\s*(.+)$/u;
+// O valor pode faltar: linha de cabeçalho sem valor (Title:) é aceita e ignorada na prática.
+const ITEM_LINE_RE = /^([\p{L}\p{Mn}\p{Nd}\p{Pc} ]+):\s*(.*)$/u;
 // Extensão do port: \\K (maiúsculo, igual a \\kf) também é lido; o C# só via minúsculas e o ignorava.
 // \\ytktGradient(...) (extensão do port): o nome do tipo colado na tag leva os parênteses junto no argumento.
 // "ytkt" vem antes de [a-z]+ para \\ytktfade/\\ytktgradient(...) em minúsculas também valerem (o C# ignorava).
@@ -384,6 +385,7 @@ export class AssDocument extends SubtitleDocument {
 function readDocument(text) {
   const sections = new Map();
   let currentSection = null;
+  let currentSectionName = null;
 
   for (const line of readLines(text)) {
     if (line.trim().length === 0 || line.startsWith(';')) continue;
@@ -392,9 +394,14 @@ function readDocument(text) {
       const name = line.substring(1, line.length - 1);
       if (sections.has(name)) throw new Error(`An item with the same key has already been added: [${name}]`);
       currentSection = new AssDocumentSection();
+      currentSectionName = name;
       sections.set(name, currentSection);
       continue;
     }
+
+    // Fonte e imagem embutidas: os dados codificados não são itens "tipo: valor" e não servem
+    // para a conversão, então a seção inteira é pulada.
+    if (currentSectionName === 'Fonts' || currentSectionName === 'Graphics') continue;
 
     const match = ITEM_LINE_RE.exec(line);
     if (!match) throw new Error(`Unrecognized line in .ass: ${line}`);

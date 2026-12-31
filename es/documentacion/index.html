@@ -1,0 +1,388 @@
+<!doctype html>
+<!-- Página gerada por documentacao/gerar-paginas-idioma.mjs a partir de documentacao/index.html.
+     Não editar na mão: editar a documentação e rodar o gerador de novo. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentación · Conversor de subtítulos</title>
+<meta name="description" content="Cómo usar el conversor de subtítulos .ass a .ytt de YouTube: formatos aceptados, etiquetas de Aegisub (\c, \k, \fad, \pos, \move…), opciones, límite de tasa y línea de comandos.">
+<link rel="canonical" href="https://petekamusic.com.br/es/documentacion/">
+<link rel="alternate" hreflang="pt-BR" href="https://petekamusic.com.br/documentacao/">
+<link rel="alternate" hreflang="en" href="https://petekamusic.com.br/en/documentation/">
+<link rel="alternate" hreflang="es" href="https://petekamusic.com.br/es/documentacion/">
+<link rel="alternate" hreflang="fr" href="https://petekamusic.com.br/fr/documentation/">
+<link rel="alternate" hreflang="x-default" href="https://petekamusic.com.br/documentacao/">
+<link rel="icon" href="../../web/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="YTSubConverter online">
+<meta property="og:url" content="https://petekamusic.com.br/es/documentacion/">
+<meta property="og:title" content="Documentación · Conversor de subtítulos para YouTube">
+<meta property="og:description" content="Cómo usar el conversor de subtítulos .ass a .ytt de YouTube: formatos aceptados, etiquetas de Aegisub (\c, \k, \fad, \pos, \move…), opciones, límite de tasa y línea de comandos.">
+<meta property="og:image" content="https://petekamusic.com.br/web/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('ytsubconverter.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../documentacao/docs.css">
+</head>
+<body data-page-lang="es">
+<main class="docs">
+  <div class="topbar">
+    <a class="docs-link" href="../../?lang=es" data-i18n="docsBack">← Volver al conversor</a>
+    <a class="docs-link" href="../../documentacao/diferencas/?lang=es" data-i18n="diffLink">Diferencias con el original</a>
+    <label class="theme"><span data-i18n="theme">Tema</span>
+      <select id="theme">
+        <option value="auto" data-i18n="themeAuto">Automático</option>
+        <option value="light" data-i18n="themeLight">Claro</option>
+        <option value="dark" data-i18n="themeDark">Oscuro</option>
+      </select>
+    </label>
+    <label class="lang"><span data-i18n="language">Idioma</span>
+      <select id="lang"></select>
+    </label>
+  </div>
+
+  <article data-lang="es" lang="es">
+  <h1>Documentación</h1>
+  <p class="sub">Todo lo que hace el conversor: formatos, conversiones, etiquetas y estilos, las opciones de la página, la línea de comandos y las limitaciones.
+    Es un port a JavaScript de <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a> que genera el mismo .ytt que el programa original y funciona entero en el navegador. Versión actual: YTSubConverter JS 1.18.0, basado en YTSubConverter 1.6.6 (también en el pie de página).</p>
+
+  <nav class="toc"><ol>
+    <li><a href="#es-formatos">Formatos y detección</a></li>
+    <li><a href="#es-conversiones">Conversiones</a></li>
+    <li><a href="#es-etiquetas">Etiquetas del .ass</a></li>
+    <li><a href="#es-srt">Etiquetas del .srt</a></li>
+    <li><a href="#es-estilos">Estilos del .ass</a></li>
+    <li><a href="#es-opciones">Opciones de la página</a></li>
+    <li><a href="#es-tasa">Aligerar el archivo</a></li>
+    <li><a href="#es-fluidez">Más fluidez en las animaciones</a></li>
+    <li><a href="#es-preview">Vista previa, pantalla completa y depuración</a></li>
+    <li><a href="#es-player">Cómo dibuja el reproductor de YouTube</a></li>
+    <li><a href="#es-recuperar">Recuperar etiquetas y comparar</a></li>
+    <li><a href="#es-cli">Línea de comandos</a></li>
+    <li><a href="#es-youtube">Subir a YouTube</a></li>
+    <li><a href="#es-limites">Limitaciones</a></li>
+  </ol></nav>
+
+  <h2 id="es-formatos">Formatos y detección</h2>
+  <div class="table"><table>
+    <tr><th>Formato</th><th>Lee</th><th>Escribe</th><th>Observación</th></tr>
+    <tr><td><code>.ytt</code> / <code>.srv3</code></td><td>sí</td><td>sí</td><td>El formato con estilos de YouTube. Al leerlo se deshacen los trucos del conversor (espacios de relleno, la copia clara del texto oscuro, etc.).</td></tr>
+    <tr><td><code>.ass</code></td><td>sí</td><td>sí</td><td>Aegisub. La salida usa los estilos <code>YT*</code>.</td></tr>
+    <tr><td><code>.srt</code></td><td>sí</td><td>sí</td><td>Texto simple, con <code>&lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;font color&gt;</code>.</td></tr>
+    <tr><td><code>.sbv</code></td><td>sí</td><td>no</td><td>Lo que descarga el editor de YouTube. El original tampoco lo escribe.</td></tr>
+    <tr><td><code>.json3</code></td><td>sí</td><td>no</td><td>Lo que descarga el reproductor de YouTube (<code>/api/timedtext?…&amp;fmt=json3</code>). Extra, no está en el original.</td></tr>
+    <tr><td><code>.ttml</code> / <code>.dfxp</code></td><td>sí</td><td>sí</td><td>Lo que sirve YouTube en <code>/api/timedtext?…&amp;fmt=ttml</code>, y el formato de varios servicios de streaming. Extra, no está en el original. Es un apaño sobre el .ytt: YouTube descarta posición, sombras, contorno, karaoke y tamaño, y cada capa de sombra se vuelve una copia igual de la línea. Al leer se mantienen colores, fondo, negrita/cursiva/subrayado, fuente, tamaño, contorno, región (pasa a ser la posición) y el <code>begin</code> de un <code>&lt;span&gt;</code> (pasa a ser karaoke); las copias iguales se descartan y el fondo negro opaco se vuelve la caja por defecto. En un TTML que YouTube generó de un .ytt de YTSubConverter (perfil sdp-us y el relleno entre zwsp), el texto negro puro y el zwsp #A0AAB4 vuelven a ser invisibles (eran texto oculto con opacidad 0, que el TTML pierde) y no hay caja (YouTube siempre escribe "black"). Aun así, fundidos, posición, tamaño y sombras no están en el TTML: usa el .json3 o el .ytt del mismo video cuando puedas. Al escribir salen colores con transparencia, estilos, una región por posición y el karaoke; las sombras que no son contorno salen como <code>tts:textShadow</code> (TTML 2).</td></tr>
+    <tr><td><code>.vtt</code></td><td>sí</td><td>sí</td><td>Lo que sirve YouTube en <code>/api/timedtext?…&amp;fmt=vtt</code>, y el formato de subtítulos de los navegadores. Extra, no está en el original. Como el TTML, es un truco sobre el .ytt: quedan los colores, negrita/cursiva/subrayado y una posición aproximada (arriba o abajo, y la columna); YouTube descarta opacidad, sombras, contorno, tamaño y fuente. En la lectura valen los bloques <code>STYLE</code> con <code>::cue</code> (color y fondo con transparencia, fuente, tamaño, <code>text-shadow</code> pasa a contorno/sombra), las clases de color por defecto y las <code>colorRRGGBB</code> de YouTube, <code>&lt;c&gt; &lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;v&gt; &lt;ruby&gt;</code>, los tiempos <code>&lt;00:01.500&gt;</code> dentro de la línea (karaoke) y <code>line</code>/<code>position</code>/<code>align</code>/<code>region</code> (pasan a posición). En un VTT de YouTube hecho de un .ytt de YTSubConverter (relleno entre zwsp), el zwsp #A0AAB4 y el texto negro vuelven a ser invisibles y queda sin caja. En la escritura sale un bloque <code>STYLE</code> con una clase por estilo, la posición en <code>line</code>/<code>position</code>/<code>align</code>, ruby y karaoke.</td></tr>
+  </table></div>
+  <p>El formato se reconoce <b>por el contenido</b>, no por la extensión. Un json3 descargado como <code>timedtext</code> sin extensión, o un .ytt guardado como <code>.txt</code>, funcionan igual.
+    El orden de prueba es: JSON con <code>events</code> (json3), XML con <code>&lt;timedtext&gt;</code> (ytt), XML con raíz <code>&lt;tt&gt;</code> (ttml), inicio <code>WEBVTT</code> (vtt), secciones del .ass con líneas <code>Dialogue:</code> (ass), tiempos con <code>--&gt;</code> (srt) y tiempos separados por coma (sbv).
+    La extensión solo se usa cuando el contenido no se reconoce.</p>
+
+  <h2 id="es-conversiones">Conversiones</h2>
+  <div class="table"><table>
+    <tr><th>Entrada</th><th>Salida</th><th>Qué pasa</th></tr>
+    <tr><td>.srt, .sbv, .ass</td><td>.ytt</td><td>La conversión principal: colores, posiciones, sombras, karaoke, fundidos y efectos se convierten en el .ytt listo para YouTube.</td></tr>
+    <tr><td>.srt, .sbv, .ass</td><td>.ass</td><td>Genera un .ass con los estilos <code>YT*</code> para seguir editando en Aegisub (útil para dar estilo a un .sbv descargado de YouTube).</td></tr>
+    <tr><td>.ytt, .json3</td><td>.srt</td><td>Texto limpio, una línea por frase cuando la corrección de duplicación está activada.</td></tr>
+    <tr><td>.ytt, .json3</td><td>.ass</td><td>Cada cuadro de animación se convierte en una línea. Para reconstruir las etiquetas, usa <a href="#es-recuperar">Recuperar etiquetas</a>.</td></tr>
+    <tr><td>.json3</td><td>.ytt</td><td>Reescribe el json3 como .ytt.</td></tr>
+    <tr><td>.ttml, .vtt</td><td>.srt</td><td>La corrección de duplicación trata las líneas simultáneas como apiladas (el TTML no tiene posición y el VTT de YouTube solo tiene arriba/abajo), como en un .srt.</td></tr>
+    <tr><td>cualquiera</td><td>.ttml, .vtt</td><td>La vista previa muestra lo que guarda el archivo generado.</td></tr>
+    <tr><td>.ytt</td><td>.ytt</td><td>El archivo sale como entró (salvo que la opción de fundido esté activada). Sirve para ver la vista previa.</td></tr>
+  </table></div>
+  <p>El archivo descargado se llama como la entrada con la nueva extensión (<code>subtitulo.json3.txt</code> pasa a <code>subtitulo.srt</code>). Los archivos de texto se guardan en UTF-8 con BOM.</p>
+
+  <h2 id="es-etiquetas">Etiquetas del .ass</h2>
+  <p><b>En la práctica, casi todo el aspecto de un subtítulo viene de las etiquetas en línea</b> (<code>{\…}</code>). El estilo de la línea solo da el punto de partida: fuente, colores, alineación y el tipo de sombra.</p>
+  <p>El subtítulo <a href="../../exemplos/demonstracao-tags.ass">demonstracao-tags.ass</a> las muestra todas, una pantalla por grupo (el <a href="../../exemplos/demonstracao-tags.ytt">.ytt convertido</a> se puede abrir en la vista previa).
+    Las coordenadas usan la resolución del script (<code>PlayResX</code>/<code>PlayResY</code>, por ejemplo 1280×720), los colores son <code>&amp;HBBGGRR&amp;</code> y la transparencia va de <code>&amp;H00&amp;</code> (opaco) a <code>&amp;HFF&amp;</code> (invisible).</p>
+
+  <h3>Cómo sale cada etiqueta en el .ytt</h3>
+  <div class="table"><table>
+    <tr><th>En el .ass</th><th>En el .ytt</th></tr>
+    <tr><td><code>\b</code> <code>\i</code> <code>\u</code> <code>\fn</code> <code>\fs</code> <code>\c</code> <code>\1a</code></td><td>Atributos del <code>&lt;pen&gt;</code> del fragmento (<code>b</code>, <code>i</code>, <code>u</code>, <code>fs</code>, <code>sz</code>, <code>fc</code>, <code>fo</code>). Cada fragmento con aspecto distinto se vuelve un <code>&lt;s&gt;</code> con su propio pen.</td></tr>
+    <tr><td><code>\3c</code> <code>\4c</code></td><td><code>et</code> (tipo de borde, que viene del nombre del estilo) y <code>ec</code> (color). Una línea con varios tipos de sombra se escribe una vez por tipo. Si el estilo no tiene contorno ni sombra, estos colores no aparecen.</td></tr>
+    <tr><td><code>\3a</code> (estilo <code>…Box</code>)</td><td><code>bc</code> y <code>bo</code>: color y opacidad del fondo.</td></tr>
+    <tr><td><code>\an</code> <code>\pos</code></td><td><code>&lt;wp&gt;</code> (<code>ap</code>, <code>ah</code>, <code>av</code>) y <code>&lt;ws&gt;</code> (alineación). <code>ah</code>/<code>av</code> son porcentajes enteros (1 unidad ≈ 0,96% de la pantalla), así que la posición se redondea.</td></tr>
+    <tr><td><code>\fad</code> <code>\fade</code> <code>\move</code> <code>\t</code> <code>\kf</code> <code>\ytktFade</code> <code>\ytshake</code> <code>\ytchroma</code></td><td>El .ytt no tiene animación: la línea se vuelve una secuencia de <code>&lt;p&gt;</code>, un estado cada 2 fotogramas (unos 15 por segundo), cada uno con los colores, opacidades y la posición de ese instante. Por eso los efectos largos generan archivos grandes.</td></tr>
+    <tr><td><code>\k</code> <code>\ko</code></td><td>Cada sílaba se vuelve un <code>&lt;s&gt;</code> y cada cambio de sílaba, un <code>&lt;p&gt;</code> nuevo. Con <code>\2a</code> totalmente transparente, usa el karaoke nativo: un solo <code>&lt;p&gt;</code> en el que cada <code>&lt;s&gt;</code> tiene el tiempo <code>t</code> en que aparece.</td></tr>
+    <tr><td><code>\bord</code> <code>\shad</code> <code>\be</code> <code>\blur</code> <code>\fscx</code> <code>\fscy</code> <code>\fsp</code> <code>\frz</code> <code>\frx</code> <code>\fry</code> <code>\fax</code> <code>\clip</code> <code>\p</code></td><td>No existen en el .ytt y se ignoran. El grosor del contorno y de la sombra no cambia nada: solo importa si el estilo tiene contorno o sombra.</td></tr>
+  </table></div>
+
+  <h3>Texto y color</h3>
+  <div class="table"><table>
+    <tr><th>Etiqueta</th><th>Qué hace</th></tr>
+    <tr><td><code>\b</code> <code>\i</code> <code>\u</code></td><td>Negrita, cursiva y subrayado (<code>\b1</code> activa, <code>\b0</code> desactiva).</td></tr>
+    <tr><td><code>\fn</code></td><td>Fuente, solo las 7 que acepta YouTube.</td></tr>
+    <tr><td><code>\fs</code></td><td>Tamaño, relativo al estilo "Default" (mínimo 75%).</td></tr>
+    <tr><td><code>\c</code> / <code>\1c</code></td><td>Color del texto.</td></tr>
+    <tr><td><code>\2c</code></td><td>Color del karaoke todavía no cantado.</td></tr>
+    <tr><td><code>\3c</code></td><td>Color del contorno.</td></tr>
+    <tr><td><code>\4c</code></td><td>Color de la sombra.</td></tr>
+    <tr><td><code>\1a</code></td><td>Transparencia del texto.</td></tr>
+    <tr><td><code>\2a</code></td><td>Transparencia del karaoke no cantado. Totalmente transparente usa el karaoke nativo de YouTube, que oculta el texto y el fondo no cantados incluso en el móvil.</td></tr>
+    <tr><td><code>\3a</code></td><td>Transparencia del fondo.</td></tr>
+    <tr><td><code>\4a</code></td><td>Transparencia de la sombra. Solo funciona con el color <code>&amp;H222222&amp;</code> e igual a la del texto.</td></tr>
+    <tr><td><code>\alpha</code></td><td>Todas las transparencias a la vez.</td></tr>
+    <tr><td><code>\r</code>, <code>\rEstilo</code></td><td>Vuelve al estilo de la línea o a otro estilo.</td></tr>
+    <tr><td><code>\N</code></td><td>Salto de línea.</td></tr>
+  </table></div>
+
+  <h3>Posición, movimiento y animación</h3>
+  <div class="table"><table>
+    <tr><th>Etiqueta</th><th>Qué hace</th></tr>
+    <tr><td><code>\an1</code> … <code>\an9</code></td><td>Alineación (posición en el teclado numérico).</td></tr>
+    <tr><td><code>\pos(x,y)</code></td><td>Posición.</td></tr>
+    <tr><td><code>\move(x1,y1,x2,y2[,t1,t2])</code></td><td>Mueve de un punto a otro, opcionalmente solo entre t1 y t2 (ms). Con t1 y t2 iguales a 0 (o negativos), se mueve durante toda la línea, como en libass. Vale el primer <code>\pos</code> o <code>\move</code> de la línea. Si el fundido de salida empieza justo cuando termina el movimiento, el subtítulo llega al destino antes del fundido.</td></tr>
+    <tr><td><code>\fad(entrada,salida)</code></td><td>Fundido simple. <code>\fade(entrada,salida)</code>, con 2 valores, hace lo mismo.</td></tr>
+    <tr><td><code>\fade(a1,a2,a3,t1,t2,t3,t4)</code></td><td>Fundido completo. El .ytt no tiene transparencia de sombra/contorno: con la <a href="#es-opciones">jerarquía de etiquetas</a>, el contorno va hacia el color del texto y se quita por debajo del corte (40%); en el modo original, sombra y contorno solo acompañan el fundido si son <code>&amp;H222222&amp;</code>.</td></tr>
+    <tr><td><code>\t([t1,t2,][acel,]etiquetas)</code></td><td>Anima colores, transparencias y tamaño, con tiempo y aceleración. Con la jerarquía de etiquetas, un <code>\t</code> de color y un <code>\t</code> de transparencia corren juntos, y una etiqueta fija después del <code>\t</code> solo fija su parte (<code>\c</code> mantiene el fundido de un <code>\t(\alpha)</code>), como en libass.</td></tr>
+  </table></div>
+
+  <h3>Karaoke</h3>
+  <div class="table"><table>
+    <tr><th>Etiqueta</th><th>Qué hace</th></tr>
+    <tr><td><code>\k</code></td><td>Duración de la sílaba, en centésimas de segundo. La sílaba pasa del color <code>\2c</code> a <code>\1c</code> cuando se canta.</td></tr>
+    <tr><td><code>\kf</code> / <code>\K</code></td><td>La sílaba pasa poco a poco del <code>\2c</code> al <code>\1c</code> durante su duración. El .ytt no tiene el relleno de izquierda a derecha, así que la sílaba entera cambia a la vez.</td></tr>
+    <tr><td><code>\ko</code></td><td>Como <code>\k</code>, pero la sílaba no cantada queda sin contorno. <code>\k</code>, <code>\kf</code> y <code>\ko</code> se pueden mezclar en la misma línea.</td></tr>
+    <tr><td><code>\k</code> + <code>\t</code></td><td>Se combinan: el cambio de color del karaoke va hasta el color que la sílaba tiene en ese momento, con el <code>\t</code> aplicado, en vez de borrar el <code>\t</code>.</td></tr>
+    <tr><td><code>\ytktFade</code></td><td>Karaoke con transición gradual. Queda bonito, pero genera archivos grandes y puede trabar algunos dispositivos.</td></tr>
+    <tr><td><code>\ytktGlitch</code></td><td>Cada sílaba aparece como caracteres aleatorios (latinos, chinos, japoneses o coreanos) antes de convertirse en el texto. Funciona mejor alineado a la izquierda y con lo no cantado invisible.</td></tr>
+    <tr><td><code>\ytkt(Cursor,texto)</code></td><td>Pone el texto (por ejemplo <code>_</code>) después de la palabra que se está cantando.</td></tr>
+    <tr><td><code>\ytkt(Cursor,etiquetas,texto)</code></td><td>Igual, con el aspecto del cursor definido por etiquetas.</td></tr>
+    <tr><td><code>\ytkt(Cursor,intervalo,etiquetas1,texto1,etiquetas2,texto2,…)</code></td><td>Cursor animado: cada cuadro dura <code>intervalo</code> ms.</td></tr>
+    <tr><td><code>\ytkt(LCursor,…)</code></td><td>Como Cursor, pero antes (a la izquierda) de la palabra cantada.</td></tr>
+    <tr><td><code>\ytktGradient(modo,color1,color2,…)</code></td><td>Extensión del port: karaoke en degradado. Las sílabas cantadas se parten en letras y una paleta de colores (<code>&amp;HBBGGRR&amp;</code>) avanza con el tiempo del karaoke. <code>Time</code> (tiempo): cada letra recorre la paleta después de cantada (<code>\ytktGradient(Time,800,…)</code>, en ms; es el <code>\ytktFade</code> con varios colores y pesa igual). <code>Stretch</code> (estirar): toda la paleta cubre lo ya cantado. <code>Trail</code> (rastro): el primer color queda en el cursor y los demás quedan atrás (<code>\ytktGradient(Trail,2,…)</code> = letras por color). Stretch y Trail solo cambian cuando empieza una sílaba, así que son livianos. Con <code>\ytktFade</code> en la misma línea, se combinan: la letra entra desde el <code>\2c</code> (color y opacidad). Los nombres de los modos son solo en inglés. También vale <code>\ytkt(Gradient,modo,…)</code>.</td></tr>
+  </table></div>
+
+  <h3>Efectos</h3>
+  <div class="table"><table>
+    <tr><th>Etiqueta</th><th>Qué hace</th></tr>
+    <tr><td><code>\ytshake</code></td><td>El subtítulo tiembla durante toda su duración, hasta 20 px de su posición.</td></tr>
+    <tr><td><code>\ytshake(radio)</code>, <code>\ytshake(rx,ry)</code></td><td>Radio propio, o un radio por eje.</td></tr>
+    <tr><td><code>\ytshake(radio,t1,t2)</code>, <code>\ytshake(rx,ry,t1,t2)</code></td><td>Tiembla solo entre t1 y t2 (ms desde el inicio de la línea).</td></tr>
+    <tr><td><code>\ytchroma</code></td><td>Aberración cromática: copias roja, verde y azul se juntan al principio y se separan al final (20 px, 270 ms).</td></tr>
+    <tr><td><code>\ytchroma(entrada,salida)</code></td><td>Tiempo de unión y de separación, en ms.</td></tr>
+    <tr><td><code>\ytchroma(dx,dy,entrada,salida)</code></td><td>Distancia de la primera copia (la última queda en el lado opuesto). Puede ser negativa.</td></tr>
+    <tr><td><code>\ytchroma(color1,color2,…,alpha,dx,dy,entrada,salida)</code></td><td>Cambia rojo/verde/azul por cualquier número de colores (<code>&amp;H…&amp;</code>).</td></tr>
+  </table></div>
+
+  <h3>Solo en PC</h3>
+  <div class="table"><table>
+    <tr><th>Etiqueta</th><th>Qué hace</th></tr>
+    <tr><td><code>\ytruby</code> / <code>\ytruby8</code> / <code>\ytruby2</code></td><td>Ruby (furigana): <code>{\ytruby}これは[漢/かん][字/じ]です</code>. 8 pone el ruby arriba (predeterminado), 2 abajo. En el móvil aparece <code>漢(かん)</code>.</td></tr>
+    <tr><td><code>\ytsub</code>, <code>\ytsup</code>, <code>\ytsur</code></td><td>Subíndice, superíndice y vuelta a lo normal.</td></tr>
+    <tr><td><code>\ytvert9</code></td><td>Texto vertical, columnas de derecha a izquierda.</td></tr>
+    <tr><td><code>\ytvert7</code></td><td>Texto vertical, columnas de izquierda a derecha.</td></tr>
+    <tr><td><code>\ytvert1</code></td><td>Subtítulo girado 90° en sentido antihorario.</td></tr>
+    <tr><td><code>\ytvert3</code></td><td>Girado 90° con el orden de las líneas invertido.</td></tr>
+    <tr><td><code>\ytpack1</code> / <code>\ytpack0</code></td><td>Activa o desactiva el empaquetado del texto en el espacio de un carácter ancho (texto vertical).</td></tr>
+    <tr><td><code>\ytdir4</code> / <code>\ytdir6</code></td><td>Marca la línea como de derecha a izquierda (árabe en un subtítulo en inglés, por ejemplo). <code>\ytdir6</code> no funciona en la práctica por un error de YouTube.</td></tr>
+  </table></div>
+
+  <h2 id="es-srt">Etiquetas del .srt</h2>
+  <p>El .srt acepta <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code> y <code>&lt;font color="#rrggbb"&gt;</code>. No hay posición: el subtítulo queda siempre abajo, en el centro. Mira <a href="../../exemplos/demonstracao-tags.srt">demonstracao-tags.srt</a>.</p>
+
+  <h2 id="es-estilos">Estilos del .ass</h2>
+  <p>El estilo de cada línea es el punto de partida de las etiquetas. Lo único que define solo el estilo es el tipo de sombra.</p>
+  <ul>
+    <li><b>Fuente.</b> YouTube solo acepta 7 fuentes: Roboto (predeterminada), Courier New, Times New Roman, Lucida Console, Comic Sans MS, Monotype Corsiva y Carrois Gothic SC. Cualquier otra pasa a Roboto.</li>
+    <li><b>Tamaño.</b> El estilo "Default" (o el primero, si no hay "Default") siempre tiene el tamaño estándar de YouTube y los demás son relativos a él: Default 15 y otro estilo 30 dan 100% y 200%. El mínimo es 75%, y la app de Android ignora el tamaño.</li>
+    <li><b>Negrita, cursiva, subrayado</b> y los cuatro colores: texto, karaoke no cantado, contorno y sombra.</li>
+    <li><b>Alineación.</b> Además de la posición, define hacia dónde se mueve el subtítulo cuando el ratón pasa sobre el video: 7/8/9 bajan, 4/5/6 se quedan y 1/2/3 suben.</li>
+    <li><b>Contorno y sombra.</b> Solo importa si el valor es 0 o mayor que 0. El <b>tipo</b> de sombra viene del nombre del estilo:
+      <code>YTPlain</code> (ninguna), <code>YTGlow</code> (brillo, igual al contorno), <code>YTSoftShadow</code> (sombra suave), <code>YTHardShadow</code> (sombra dura) y <code>YTBevel</code> (relieve).
+      Las versiones <code>…Box</code> tienen fondo. Para combinar varios tipos en el mismo estilo, junta los nombres (<code>YTGlowSoftShadow</code>).</li>
+    <li><b>Layer.</b> Cuando hay líneas fuera del Layer 0, la de Layer mayor queda encima en el .ytt (en el mismo Layer, la que empieza después).</li>
+  </ul>
+
+  <h2 id="es-opciones">Opciones de la página</h2>
+  <div class="table"><table>
+    <tr><th>Opción</th><th>Qué hace</th></tr>
+    <tr><td>Convertir a</td><td>.ytt (predeterminado), .ass o .srt. Vale para todos los archivos que sueltes después de elegir.</td></tr>
+    <tr><td>En los fundidos, quitar sombra/contorno por debajo del <b>40</b>% de opacidad</td><td>Activada por defecto. YouTube no deja que la sombra/contorno sea transparente (solo el color #222222), así que en un fundido el texto desaparece y el contorno queda, dejando un rastro negro.
+      Activada, cuando la opacidad del texto baja de ese porcentaje (1 a 100, predeterminado 40) se quita la sombra/contorno y el texto desaparece solo (el "true fade"). Desactivada, el resultado es igual al YTSubConverter original.</td></tr>
+    <tr><td>Jerarquía de etiquetas</td><td>Experimental, desactivada por defecto en la página (en la línea de comandos sigue activada). Fundido, karaoke y \ytchroma se combinan en vez de cancelarse: en el fundido solo el contorno va hacia el color del texto y, por debajo del porcentaje de al lado (40%), se quita y el texto desaparece solo; las sombras suave, dura y relieve oscuras se vuelven la sombra #222222 y desaparecen con el texto. También separa el color y la transparencia en los <code>\t</code>. Desactivada (y sin la opción de arriba), el .ytt sale igual al del YTSubConverter original. Mira las <a href="../../documentacao/diferencas/?lang=es">diferencias con el original</a>.</td></tr>
+    <tr><td>Relleno sin salto de línea</td><td>Experimental, desactivada por defecto. El conversor rodea cada línea con un relleno invisible (espacios de ancho cero y un espacio) para esquivar bugs antiguos de YouTube. Cerca de los bordes YouTube ahora reduce el ancho máximo, y ese relleno pasaba a líneas propias: el subtítulo quedaba más alto y saltaba (sobre todo con \an5 y \move). Activada, el relleno usa caracteres que no saltan de línea (U+2060 y espacio duro). No lo resuelve todo, porque el reproductor todavía salta de línea entre fragmentos (mira <a href="#es-player">cómo dibuja el reproductor</a>).</td></tr>
+    <tr><td>Ancla del lado del borde</td><td>Experimental, desactivada por defecto. El reproductor limita el ancho del subtítulo por la distancia del ancla al borde, así que un subtítulo centrado pegado al borde (una columna de letras con \an2 cerca de la izquierda, por ejemplo) queda con casi 0% de ancho y salta de línea en todas partes. Activada, cuando el ancho estimado del texto no cabe, el ancla pasa al lado del borde y la posición se ajusta para que el texto quede en el mismo lugar. La alineación entre líneas sigue siendo la original.</td></tr>
+    <tr><td>Opciones para bajar la tasa</td><td>Experimentales, todas desactivadas por defecto: capas simultáneas, sin onda de \alpha, sin animación de \fs, sin temblor, sin animación rápida de color, sin \ytchroma, subtítulo estático y % de cuadros de las animaciones. Mira <a href="#es-tasa">aligerar el archivo</a>.</td></tr>
+    <tr><td>Más fluidez</td><td>Experimental, desactivada por defecto: cuadros por segundo en las animaciones (~15 como el original, 20, 24, 30, 60 o automático) y el objetivo del automático. Mira <a href="#es-fluidez">más fluidez en las animaciones</a>.</td></tr>
+    <tr><td>Negrita/subrayado en el celular (truco SAMI)</td><td>Experimental, desactivada por defecto. La app del celular no muestra la negrita ni el subrayado del .ytt, pero lee las etiquetas <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code> escritas en el texto. Activada, el conversor escribe esas etiquetas escondidas en el ruby (que el navegador no muestra) y empieza la línea con un <code>&lt;s&gt;</code> vacío para que el navegador las ignore; en el PC la negrita sigue viniendo del estilo. La cursiva va también. Los grupos usan siempre los mismos 3 estilos, así que la tasa sube poco (4% a 13% en los archivos de prueba). Viene de la <a href="https://github.com/arcusmaximus/YTSubConverter/issues/101">issue #101</a> del original, que el autor rechazó por ser un parche: YouTube puede corregir este comportamiento y romper subtítulos ya publicados, y en TV/consola las etiquetas pueden aparecer como texto (no probado).</td></tr>
+    <tr><td>Radio de captura del \ytchroma</td><td>Se usa al <a href="#es-recuperar">recuperar etiquetas</a>: distancia (5 a 400 px, predeterminado 40) dentro de la cual las copias de color del \ytchroma se reconocen y se unen a la línea principal.</td></tr>
+    <tr><td>Interpretar etiquetas del .ass/.ytt dentro del .srt/.sbv</td><td>Desactivada por defecto. Para un .srt/.sbv con etiquetas del .ass (<code>{\an8}</code>, <code>{\pos}</code>, <code>{\c}</code>, <code>{\fad}</code>…) o del .ytt (<code>&lt;wp&gt;</code>, <code>&lt;ws&gt;</code>, <code>&lt;p&gt;</code>) en el texto, que YouTube muestra como texto. Activada, el .srt se vuelve un .ass: las etiquetas del .ass valen, <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>/<code>&lt;u&gt;</code>/<code>&lt;font color&gt;</code> se vuelven las etiquetas equivalentes y los ids del .ytt se vuelven estilos con el mismo nombre (<code>wp="2"</code> se vuelve el estilo <code>wp2</code>, copia del Default, para ajustar en Aegisub). Con salida .ass se descarga ese .ass; con salida .ytt los efectos se convierten.</td></tr>
+    <tr><td>Corregir duplicación masiva</td><td>Activada por defecto. En un .json3/.ytt solo vale para la salida .srt; en un .srt/.sbv con duplicación masiva vale para todas las salidas. Un .json3/.ytt lleno de animación repite la misma frase en cientos de líneas, una por cuadro.
+      La corrección agrupa por posición en pantalla (cuadrícula del 20%), une cuadros con el mismo texto (o texto que crece) separados por menos de 200 ms, descarta frases de menos de 300 ms, se queda con la de abajo cuando dos se solapan y cierra huecos de hasta 500 ms.</td></tr>
+    <tr><td>Simular el editor de subtítulos de YouTube</td><td>Está debajo del preview y solo cambia el preview (el archivo descargado sigue igual). Esto pasa si tocas el editor de subtítulos de YouTube: no trabaja con las etiquetas del .ass sino con el XML del .ytt, y al guardar allí se pierde el <code>&lt;head&gt;</code>. Las líneas siguen, pero los estilos simples pierden sus propiedades.
+      <b>Quitar posiciones</b> quita los <code>&lt;wp&gt;</code> (el subtítulo va abajo, al centro, y las líneas simultáneas chocan: el reproductor las apila, la más antigua arriba); <b>Quitar estilos de la ventana</b> quita los <code>&lt;ws&gt;</code>; <b>Quitar estilos</b> quita los <code>&lt;pen&gt;</code> (color, fuente, contorno…). <b>Quitar todos</b> es perder el <code>&lt;head&gt;</code> entero. Con <b>Quitar posiciones</b> y <b>Corregir duplicación masiva</b> marcadas, las copias de cada cuadro (una por capa de sombra, por ejemplo), que el reproductor apilaría, aparecen una sola vez, como la corrección deja el .srt que sale del editor.</td></tr>
+    <tr><td>Simular el envío del .srt/.sbv a YouTube</td><td>También debajo del preview, solo cambia el preview. En un .srt/.sbv enviado, YouTube solo entiende <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code> y a veces <code>&lt;font color&gt;</code>. Las etiquetas del .ass (<code>{\an8}</code>, <code>{\pos}</code>…) no se quitan y aparecen en el texto; si la entrada tiene otras etiquetas (<code>&lt;ws&gt;</code>, <code>&lt;wp&gt;</code>…) hasta el <code>&lt;b&gt;</code> queda como texto; y una línea de tiempo con algo después de los tiempos (<code>X1:… Y1:…</code>) hace desaparecer la entrada. Reglas deducidas del .json3 que YouTube devolvió para un .srt de prueba.</td></tr>
+    <tr><td>Actualizar archivos</td><td>Al cambiar cualquier opción de arriba, los archivos ya cargados se vuelven a convertir solos: descarga, vista previa, recuperación de etiquetas y comparador se actualizan, y la vista previa y el comparador siguen en el mismo punto. El botón hace lo mismo al instante.</td></tr>
+    <tr><td>Tema</td><td>Automático (sigue al sistema), Claro u Oscuro. Queda guardado y vale también para la documentación.</td></tr>
+    <tr><td>Idioma</td><td>Portugués, inglés, español o francés. Empieza en el idioma del navegador y queda guardado para las próximas visitas.</td></tr>
+  </table></div>
+  <p class="tip">Los archivos nunca salen de tu computadora: la conversión se hace en el navegador, con los mismos módulos que la línea de comandos.</p>
+
+  <h2 id="es-tasa">Aligerar el archivo</h2>
+  <p>La <b>tasa</b> es el json3 comprimido, en bits, dividido por la duración del video en segundos. En el navegador el límite recomendado es <b>10240 bits/s</b> (README del YTSubConverter original), y en el móvil las pruebas indican el mismo límite.
+    El README dice que por encima el subtítulo no aparece, pero en las pruebas del 04/12/2026 el límite no se aplicó de verdad: por encima pasa a ser un <b>"quizá no funcione"</b>. El subtítulo todavía puede aparecer, pero puede tardar en cargar o trabar la página del video (un .ytt de 13,8 MB, un 40% por encima del límite, funcionó).
+    En la <b>TV</b> no hay número documentado: en las pruebas del 29/11/2026 un subtítulo de <b>310 bits/s</b> funcionó, y el límite estimado queda por debajo de <b>500 bits/s</b> (todavía sin probar).
+    Un subtítulo con muchos efectos lo supera fácil, porque el .ytt no tiene animación y cada cuadro se vuelve un <code>&lt;p&gt;</code>. Mira la tasa en la <a href="#es-preview">calculadora de tasa</a>.</p>
+  <p>Las opciones de abajo están en la página y en la línea de comandos, son experimentales y están desactivadas por defecto. Solo cambian el .ytt generado, cambiando un poco del efecto por un archivo más pequeño. Con cualquiera activada, la calculadora muestra la tasa sin ellas y con ellas.</p>
+  <div class="table"><table>
+    <tr><th>Opción</th><th>Línea de comandos</th><th>Qué hace</th></tr>
+    <tr><td>Capas simultáneas del mismo texto</td><td><code>--camadas=N</code></td><td>Como máximo N copias del mismo texto al mismo tiempo (en la página: todas, 2 o 1). El .ytt solo acepta un tipo de sombra por fragmento, así que cada tipo de sombra es una copia entera de cada cuadro. Las copias en el mismo lugar se unen y solo se escriben N tipos de sombra (contorno primero, luego sombra suave, dura y relieve); de las copias cercanas (\ytchroma, líneas repetidas) quedan las más opacas. También sale la copia clara del texto oscuro para Android. Con 1 capa queda solo el contorno.</td></tr>
+    <tr><td>Sin onda de \alpha</td><td><code>--sem-onda-alpha</code></td><td>Cada letra que pasa por una opacidad intermedia (por menos de 250 ms) salta al estado estable más cercano: el fundido se vuelve un corte seco en el medio, y la revelación letra por letra o palabra por palabra sigue en los mismos momentos. Color, karaoke y movimiento se mantienen.</td></tr>
+    <tr><td>Sin animación de \fs</td><td><code>--sem-animacao-fs</code></td><td><code>\fs</code>, <code>\fscx</code> y <code>\fscy</code> animados cambian el tamaño en cada cuadro, y cada tamaño es un <code>&lt;pen&gt;</code> nuevo. Cada letra se queda con el tamaño que tiene por más tiempo (en un crecimiento continuo, el final).</td></tr>
+    <tr><td>Sin temblor</td><td><code>--sem-tremor</code></td><td>El mismo texto con la posición yendo y viniendo (al menos dos cambios de dirección, dentro del 5% de la pantalla) queda quieto en la posición media. Un <code>\move</code> no cambia.</td></tr>
+    <tr><td>Sin animación rápida de color</td><td><code>--sem-animacao-cor</code></td><td>Cada estado de letra que dura menos de 250 ms pasa al estado estable anterior (o al siguiente); una letra que nunca deja de cambiar se queda con el color que más dura. Arcoíris, colores del \ytchroma y <code>\t</code> cortos de color se detienen; el karaoke <code>\k</code> sigue cambiando en el mismo momento.</td></tr>
+    <tr><td>Sin \ytchroma</td><td><code>--sem-chroma</code></td><td>Quita las copias de color del efecto (sin contorno, semitransparentes, en rojo, verde o azul puros). Una línea que solo existe como esas copias desaparece también.</td></tr>
+    <tr><td>Subtítulo estático</td><td><code>--estatica</code></td><td>El mismo texto en el mismo lugar se vuelve un solo cuadro, con cada letra en el último estado en que aparece. Sin karaoke, revelación ni animación de color o tamaño. Es el corte más fuerte.</td></tr>
+    <tr><td>Cuadros de las animaciones mantenidos</td><td><code>--quadros=N</code></td><td>El mismo texto en cuadros seguidos cortos (menos de 150 ms) se queda con cerca del N% de los cuadros (10 a 100, predeterminado 100), repartidos por igual. Cada cuadro que sale lo cubre el anterior: la animación queda más trabada, al mismo ritmo. Sirve para el ajuste fino.</td></tr>
+  </table></div>
+  <p>Ejemplo real, una canción de 3:07 con 4 tipos de sombra, \ytchroma y revelación palabra por palabra con \alpha: 8023 bits/s sin las opciones, 1992 con 1 capa y sin onda de \alpha, 1412 sumando sin \fs, unos 1250 sumando sin temblor y 70% de los cuadros, y unos 650 sumando sin animación rápida de color. Para acercarse a lo que acepta la TV, el subtítulo estático es la opción que más recorta.</p>
+
+  <h3 id="es-fluidez">Más fluidez en las animaciones (lo contrario)</h3>
+  <p>Cuando el archivo todavía está muy por debajo del límite, se puede usar ese margen para animaciones más suaves. El original no usa el video real: las animaciones se calculan en un pseudo-video fijo de 29,97 fps (que empieza el 1/1/2000) y genera un cuadro cada 2 cuadros de ese pseudo-video, unos 15 por segundo, mientras ocurre una animación (fundido, onda de \alpha, <code>\t</code>, <code>\move</code>, karaoke).</p>
+  <div class="table"><table>
+    <tr><th>Opción</th><th>Línea de comandos</th><th>Qué hace</th></tr>
+    <tr><td>Cuadros por segundo en las animaciones</td><td><code>--fps=N</code></td><td>20, 24 o 30 cuadros por segundo en la misma grilla (30 = todo cuadro del pseudo-video; 20 y 24 alternan pasos de 1 y 2 cuadros). El archivo crece más o menos en proporción a los cuadros. 60 también se acepta, pero sale de la grilla y no fue probado: no se sabe si el reproductor de YouTube redibuja el subtítulo más de 30 veces por segundo.</td></tr>
+    <tr><td>Automático</td><td><code>--fps=auto</code></td><td>Prueba 20, 24 y 30 y se queda con el mayor que deja la tasa hasta el objetivo.</td></tr>
+    <tr><td>Objetivo del automático</td><td><code>--fps-alvo=80</code></td><td>Porcentaje del límite de 10240 bits/s (predeterminado 80, para dejar margen).</td></tr>
+    <tr><td>Duración del video</td><td><code>--duracao=m:ss</code></td><td>El límite divide por la duración del video al que se subirá el subtítulo. En la página vale la duración escrita en la calculadora o la del video cargado en el preview; sin ellas, el final del último subtítulo. La conversión en sí no usa el video.</td></tr>
+  </table></div>
+  <p>Solo para la salida .ytt/.srv3. Un .ytt/.json3 no guarda las animaciones, así que se <a href="#es-recuperar">recuperan las etiquetas</a> y se rehace el .ytt, lo que puede cambiar algún detalle: revise el preview. Por encima de ~500 bits/s el subtítulo puede no aparecer en la TV (estimación de las pruebas).</p>
+
+  <h2 id="es-preview">Vista previa, pantalla completa y depuración</h2>
+  <ul>
+    <li><b>Vista previa.</b> Aparece después de convertir, o al soltar un .ytt/.srv3. Dibuja el subtítulo en un área 16:9 con posición, fuente, tamaño, colores, fondo, contorno/sombra, karaoke, ruby y texto vertical. Tiene Reproducir/Pausa, línea de tiempo y el botón para descargar el archivo convertido.</li>
+    <li><b>Video.</b> Arrastra un video a la página (solo o junto con los subtítulos) o haz clic en "Suelta un video aquí o haz clic para elegir" y ve el subtítulo encima. El video se reconoce por el contenido, así que no se trata como subtítulo.</li>
+    <li><b>Audio.</b> Del mismo modo, puedes soltar un audio (MP3, M4A, AAC, WAV, FLAC, OGG/Opus, AIFF, AMR) para escucharlo junto con el subtítulo; el fondo del preview sigue igual y el tiempo sigue al audio.</li>
+    <li><b>Video de YouTube.</b> En el campo "O usa un video de YouTube", debajo del preview, pega el enlace de un video (youtube.com/watch?v=…, youtu.be/…, /shorts/…) y haz clic en Usar: el video se reproduce en el reproductor insertado de YouTube, con el subtítulo encima, controlado por los botones del preview. También puedes pegar el enlace (<kbd>Ctrl</kbd>+<kbd>V</kbd>) o soltarlo en cualquier parte de la página, y un <code>?t=</code> en el enlace elige el punto de inicio. Los subtítulos del propio YouTube quedan desactivados. Al descargar un subtítulo desde el panel del canal, el preview usa su video enseguida (si no hay un archivo de video cargado). Necesita internet y no funciona con videos cuyo dueño bloqueó la inserción en otros sitios: en ese caso, descarga el video y suelta el archivo.</li>
+    <li><b>Simular el reproductor actual de YouTube</b> (experimental). Casilla debajo de la vista previa. Dibuja el .ytt tal como se escribió, con el relleno invisible, y con las reglas del reproductor actual (mira <a href="#es-player">cómo dibuja el reproductor de YouTube</a>). Sirve para ver, antes de subirlo, si un subtítulo cerca del borde va a saltar de línea o a moverse. Desactivada, la vista previa muestra el resultado esperado.</li>
+    <li><b>Pantalla completa.</b> El botón "Pantalla completa", la tecla <kbd>F</kbd> o doble clic en el video.</li>
+    <li><b>Tabla de depuración.</b> "Mostrar tabla de depuración" lista, en el tiempo actual, cada línea en pantalla y lo que dibuja cada fragmento, con los efectos detectados y las etiquetas .ass probables. Pasa el ratón por una fila para resaltarla en el video. "Copiar tabla" la copia como texto.</li>
+    <li><b>Calculadora de tasa.</b> Arriba del área de depuración: tamaño del .ytt y del json3, cantidad de &lt;p&gt;/&lt;s&gt;/&lt;pen&gt;/&lt;ws&gt;/&lt;wp&gt;, y el json3 comprimido en bits por segundo de video comparado con el límite de 10240 bits/s del navegador (README del YTSubConverter original). Escribe la duración del video si es más largo que el subtítulo. También muestra el pico de eventos por segundo y los tramos de 10 s más pesados (clic para ir). También muestra una línea de la <b>TV</b> (estimación de las pruebas, no documentada): verde hasta 310 bits/s, "sin probar" hasta 500 y rojo por encima. Con alguna <a href="#es-tasa">opción de tasa</a> activada, muestra la tasa sin y con ellas.</li>
+    <li><b>Probar como usuario de smartphone</b> (experimental). Elige Android o iPhone debajo de la vista previa para ver el subtítulo con las limitaciones de las apps móviles que documenta el README original: el fondo es siempre un rectángulo negro (el color y la transparencia del fondo no valen); en Android la transparencia del texto no vale, el tamaño es siempre el mismo y el texto oscuro muestra la copia clara; en iPhone el texto oscuro queda negro sobre negro; el ruby se vuelve texto entre paréntesis; subíndice/superíndice y texto vertical solo funcionan en PC.</li>
+    <li><b>Compatibilidad en la lista de archivos</b> (experimental). En la salida .ytt, cada archivo convertido dice si el subtítulo funciona en PC (navegador), móvil y TV. La tasa se cuenta hasta el final del último subtítulo (en un video más largo es menor): 10240 bits/s para PC y móvil, 310/500 para la TV. En el móvil, el texto con contraste menor que 3:1 sobre la caja negra (azul puro, o texto negro, que el iPhone muestra negro sobre negro) cuenta como ilegible; texto oscuro que solo se lee por el contorno, transparencia que Android ignora (fundidos, \alpha, texto invisible que aparece), caja de color y funciones solo de PC son avisos. La negrita/subrayado sin el truco SAMI es un aviso en el celular (allí sale normal); con el truco, celular y TV avisan que es experimental.</li>
+  </ul>
+  <p>La vista previa es una aproximación del reproductor de YouTube. Los trucos que dependen de cómo dibuja YouTube (por ejemplo, varias sombras en la misma línea) pueden verse un poco distintos, así que revisa en YouTube antes de publicar.</p>
+
+  <h2 id="es-player">Cómo dibuja el reproductor de YouTube</h2>
+  <p>Reglas del reproductor de YouTube en el navegador (el <code>captions.js</code> de 2026). Explican buena parte de las diferencias entre lo que el .ass muestra en Aegisub y lo que aparece en YouTube, y son el motivo de las opciones experimentales y de la simulación en la vista previa.</p>
+  <ul>
+    <li><b>Tamaño de fuente.</b> La base es <code>altura del reproductor ÷ 360 × 16</code> px: 16 px en un reproductor de 360 px de alto, 48 px en 1080p. El 16 viene de una configuración enviada por el servidor de YouTube, así que la fuente puede cambiar (en una prueba A/B, por ejemplo) sin que cambie el archivo. En videos verticales se usa el ancho: <code>ancho ÷ 640 × 16</code>.</li>
+    <li><b>Tamaño relativo.</b> El .ytt guarda el tamaño en <code>sz</code> (porcentaje), pero el reproductor solo aplica un cuarto de la diferencia: escala = <code>1 + (sz ÷ 100 − 1) ÷ 4</code>. Por eso el conversor escribe <code>sz = 100 + (escala − 1) × 400</code>: un estilo del doble del "Default" (200%) sale con <code>sz="500"</code>, y el mínimo de 75% es <code>sz="0"</code>.</li>
+    <li><b>Altura de línea.</b> 1,375 veces el tamaño de la fuente. El primer y el último fragmento de cada línea reciben 0,25 em de margen en los extremos (donde el fondo se ve más allá del texto).</li>
+    <li><b>Ancho máximo por el borde.</b> El ancho de cada subtítulo se limita por el espacio entre el ancla y el borde de la pantalla. Con la posición horizontal <code>l = ah × 0,96 + 2</code> (en %), el límite es <code>98 − l</code> con el ancla a la izquierda, <code>l − 2</code> a la derecha y <code>2 × min(l − 2, 98 − l)</code> en el centro. Antes era siempre 96%. Un subtítulo centrado cerca del borde queda estrecho y salta de línea; la opción "Ancla del lado del borde" lo evita.</li>
+    <li><b>Saltos entre fragmentos.</b> Cada fragmento de estilo (<code>&lt;s&gt;</code>) es un bloque propio que puede pasar a la línea siguiente, incluso sin espacio entre ellos. Por eso el "Relleno sin salto de línea" solo no resuelve todos los casos.</li>
+    <li><b>\an4, \an5 y \an6.</b> La altura de los subtítulos del medio se mide con un ancho de 96% y se fija antes del límite del borde. Si el texto salta de línea después, se desborda hacia abajo en vez de seguir centrado.</li>
+  </ul>
+
+  <h2 id="es-recuperar">Recuperar etiquetas y comparar</h2>
+  <p>Convertir un .ytt a .ass devuelve cada cuadro de animación como una línea separada. El botón <b>"Intentar recuperar las etiquetas originales (heurística)"</b>, que aparece para cada .ytt/.srv3/.json3, hace el camino inverso e intenta reconstruir el .ass de origen:</p>
+  <ul>
+    <li>une las copias de una línea hechas para cada tipo de sombra en un único estilo (<code>YTGlowSoftShadowHardShadowBevel</code>…);</li>
+    <li>une cuadros seguidos con el mismo texto en una línea, y las líneas en frases como la corrección de duplicación;</li>
+    <li>mira la línea entera: la opacidad de todas las letras cambiando a la vez se vuelve <code>\fad</code>/<code>\fade</code>, una posición que avanza en línea recta se vuelve <code>\move</code>, una posición que salta alrededor de un punto se vuelve <code>\ytshake</code>;</li>
+    <li>mira cada sílaba: colores que cambian en secuencia se vuelven <code>\k</code> (y <code>\ytktFade</code> si el cambio es gradual), el karaoke nativo se vuelve <code>\k</code>, cambios en momentos distintos se vuelven un <code>\t</code> por fragmento, y un karaoke seguido de un cambio en toda la línea se vuelve <code>\k</code> + un <code>\t</code> de la línea;</li>
+    <li>texto que cambia en el mismo lugar: una sílaba que se convierte en un carácter aleatorio en el primer cuadro en que se canta se vuelve <code>\ytkt(Glitch)</code>, y un cursor corto que avanza por la línea se vuelve <code>\ytkt(Cursor,…)</code> o <code>\ytkt(LCursor,…)</code>;</li>
+    <li>el rastro de copias sin sombra, cada una de un color, que se dispersan alrededor del texto se vuelve <code>\ytchroma</code> (dentro del radio de captura).</li>
+  </ul>
+  <p>Descarga <code>nombre.recuperado.ass</code> y, si algún estilo tiene más de una sombra, un <code>StyleOptions.xml</code> para el YTSubConverter original. Tiempos, radios y posiciones son aproximados, porque el .ytt guarda posiciones en porcentajes enteros y un estado cada dos cuadros.</p>
+  <p>Después, <b>"Comparar original × rehecho"</b> convierte el .ass recuperado de nuevo a .ytt y muestra los dos lado a lado, reproduciéndose juntos. Cada 100 ms las líneas en pantalla de los dos lados se emparejan (por texto y posición) y se comparan por texto, posición, color y opacidad.
+    La página muestra la similitud general y por propiedad, una barra de tiempo con la similitud en cada punto, botones para saltar entre diferencias y, en el instante actual, qué difiere en cada línea (contorno naranja: línea distinta; rojo: línea que solo existe de un lado). El .ytt rehecho también se puede descargar.</p>
+
+  <h2 id="es-cli">Línea de comandos</h2>
+  <p>Necesita Node.js 18 o más reciente, sin dependencias.</p>
+  <pre><code>node bin/ytsubconverter.js &lt;entrada&gt; [salida] [opciones]
+
+node bin/ytsubconverter.js subtitulo.srt               # genera subtitulo.ytt
+node bin/ytsubconverter.js subtitulo.ass salida.ytt
+node bin/ytsubconverter.js subtitulo.ytt               # genera subtitulo.srt
+node bin/ytsubconverter.js subtitulo.srt salida.ass    # .ass con los estilos YT*
+node bin/ytsubconverter.js subtitulo.json3 salida.srt  # .srt limpio, una línea por frase
+node bin/ytsubconverter.js subtitulo.ytt --recuperar-tags</code></pre>
+  <p>Sin salida, .ytt/.srv3/.json3/.ttml/.vtt pasan a .srt y el resto a .ytt, con el nombre de la entrada. La entrada nunca se sobrescribe: si los nombres coinciden, la salida queda <code>nombre.convertido.ext</code>. El formato de salida viene de su extensión (.ytt, .srv3, .srt, .ass o .ttml).</p>
+  <div class="table"><table>
+    <tr><th>Opción</th><th>Qué hace</th></tr>
+    <tr><td><code>--fade-sombras[=40]</code></td><td>En los fundidos, quita sombra/contorno cuando la opacidad del texto baja del porcentaje (predeterminado 40).</td></tr>
+    <tr><td><code>--modo-original</code></td><td>Desactiva la jerarquía de etiquetas: las sombras quedan como en el YTSubConverter original.</td></tr>
+    <tr><td><code>--sem-quebra</code></td><td>Relleno sin salto de línea (experimental, mira las <a href="#es-opciones">opciones</a>).</td></tr>
+    <tr><td><code>--bordas</code></td><td>Ancla del lado del borde (experimental).</td></tr>
+    <tr><td><code>--camadas=N</code></td><td>Como máximo N copias simultáneas del mismo texto (experimental, mira <a href="#es-tasa">aligerar el archivo</a>).</td></tr>
+    <tr><td><code>--sem-onda-alpha</code></td><td>Sin los cuadros intermedios de fundido (experimental).</td></tr>
+    <tr><td><code>--sem-animacao-fs</code></td><td>Cada letra con un solo tamaño (experimental).</td></tr>
+    <tr><td><code>--sem-tremor</code></td><td>El temblor queda quieto en la posición media (experimental).</td></tr>
+    <tr><td><code>--sem-animacao-cor</code></td><td>El color que cambia en cada cuadro queda en el estado estable (experimental).</td></tr>
+    <tr><td><code>--sem-chroma</code></td><td>Quita las copias de color del \ytchroma (experimental).</td></tr>
+    <tr><td><code>--estatica</code></td><td>Cada línea en un solo cuadro, en su estado final (experimental).</td></tr>
+    <tr><td><code>--sami</code></td><td>Negrita/subrayado en el celular con el truco SAMI (experimental, vea las <a href="#es-opciones">opciones</a>).</td></tr>
+    <tr><td><code>--quadros=N</code></td><td>Mantiene cerca del N% de los cuadros de las animaciones (experimental).</td></tr>
+    <tr><td><code>--fps=N|auto</code></td><td>Cuadros por segundo en las animaciones (experimental, mira <a href="#es-fluidez">más fluidez</a>).</td></tr>
+    <tr><td><code>--fps-alvo=80</code></td><td>Objetivo de <code>--fps=auto</code>, en % del límite de 10240 bits/s.</td></tr>
+    <tr><td><code>--duracao=m:ss</code></td><td>Duración del video usada en la tasa de <code>--fps</code>.</td></tr>
+    <tr><td><code>--manter-duplicacao</code></td><td>Desactiva la corrección de duplicación (automática en la salida .srt, y en cualquier salida para un .srt/.sbv repetido).</td></tr>
+    <tr><td><code>--corrigir-duplicacao</code></td><td>Aplica la corrección también en la salida .ytt/.ass.</td></tr>
+    <tr><td><code>--interpretar-tags</code></td><td>Interpreta las etiquetas del .ass/.ytt dentro de un .srt/.sbv (ver las <a href="#es-opciones">opciones</a>).</td></tr>
+    <tr><td><code>--recuperar-tags</code></td><td>.ytt/.srv3/.json3 a .ass con las etiquetas reconstruidas (salida predeterminada <code>nombre.recuperado.ass</code>). También guarda <code>nombre.StyleOptions.xml</code> cuando hay estilos con varias sombras y muestra las etiquetas encontradas y la similitud con el original.</td></tr>
+    <tr><td><code>--raio-captura=40</code></td><td>Radio de captura del \ytchroma, en px, usado con <code>--recuperar-tags</code>.</td></tr>
+    <tr><td><code>-h</code>, <code>--help</code></td><td>Muestra el uso.</td></tr>
+  </table></div>
+  <p>También se puede usar como biblioteca:</p>
+  <pre><code>import { SrtDocument, YttDocument } from './src/index.js';
+const ytt = new YttDocument(SrtDocument.parse(textoSrt)).save();
+const doc = YttDocument.parse(textoYtt);</code></pre>
+
+  <h2 id="es-youtube">Subir a YouTube</h2>
+  <ol>
+    <li>En YouTube Studio, abre <b>Subtítulos</b> y haz clic en el video.</li>
+    <li>Si hace falta, haz clic en <b>Añadir idioma</b>. Si ya hay un borrador en la columna Subtítulos, bórralo.</li>
+    <li>Haz clic en <b>Añadir</b> en la columna Subtítulos, luego en <b>Subir archivo</b>, elige <b>Con sincronización</b> y selecciona el .ytt.</li>
+    <li>Haz clic en <b>Publicar</b>.</li>
+  </ol>
+  <p>La vista previa del editor de YouTube no muestra los estilos, y es normal: aparecen en el reproductor. Si cambias cualquier cosa en el editor, los estilos se pierden y hay que volver a subir el archivo.</p>
+
+  <h3 id="es-youtube-api">Desde la página, con la API de YouTube (experimental)</h3>
+  <p>El panel <b>Subtítulos de tu canal de YouTube</b>, justo debajo del área para soltar archivos, hace lo mismo sin abrir YouTube Studio. Pega el enlace de una lista o de un video (o haz clic en <b>Mis videos</b>), elige el video y mira sus pistas de subtítulos. En cada pista puedes:</p>
+  <ul>
+    <li><b>Descargar</b>: llega el archivo como se subió (el .ytt original, si era un .ytt) o convertido por YouTube a .srt, .vtt, .ttml o .sbv. Se abre directo en el conversor, con vista previa y recuperación de etiquetas.</li>
+    <li><b>Reemplazar</b>: cambia el archivo de la pista por uno ya convertido en la página o por uno del equipo. El idioma y el nombre se mantienen; para cambiar el nombre, súbelo como pista nueva y borra la vieja.</li>
+    <li>Antes de subir (reemplazar o pista nueva), la página revisa el archivo. La API acepta subtítulos de hasta <b>100 MB</b>; por encima la subida se rechaza. Un .ytt o .json3 por encima de la <a href="#es-tasa">tasa recomendada</a> (10240 bits/s sobre la duración del video, que la página le pide a la API por 1 unidad de cuota) todavía se puede subir: la página avisa que el subtítulo quizá no funcione, o tarde y trabe la página del video, y pide confirmación.</li>
+    <li><b>Borrar</b> la pista, o <b>Subir como pista nueva</b> con idioma, nombre y opción de borrador.</li>
+  </ul>
+  <p>YouTube no guarda la versión anterior de un subtítulo. Por eso, antes de reemplazar o borrar, la página descarga la pista actual y la guarda en el <b>historial</b>, junto con todo lo descargado y subido. El historial vive en el IndexedDB de este navegador (puede usar buena parte del disco libre, mucho más que los ~5 MB del localStorage) y desaparece si borras los datos del sitio.</p>
+  <p>Límites: la API solo muestra subtítulos de videos que la cuenta conectada puede editar, así que no sirve para descargar subtítulos de otras personas. Hay que crear un proyecto en Google Cloud una vez y pegar el <b>ID de cliente de OAuth</b> (los pasos están en el panel). Cada proyecto tiene 10.000 unidades de cuota por día: listar las pistas cuesta 50, descargar 200, subir 400, reemplazar 450 y borrar 50. El inicio de sesión y los envíos van directo del navegador a Google.</p>
+
+  <p>La <b>calculadora de la cuota</b> está arriba del panel: muestra cuánto se usó hoy, cuánto queda y cuántas veces cabe todavía cada operación. El título del panel también muestra lo que queda. La cuenta la hace el navegador; si Google aumenta la cuota de tu proyecto, cambia el valor ahí.</p>
+  <p><b>Video de otro canal:</b> la API rechaza la descarga (error de permiso), y ese bloqueo es de Google. El plan B está en el propio video elegido, en <b>¿Video de otro canal?</b>: arrastra el botón <b>⬇ Descargar subtítulo (YouTube)</b> a los marcadores, abre el video en YouTube, activa el subtítulo (CC) y haz clic en el marcador. Reutiliza la dirección que el reproductor usó para cargar el subtítulo y guarda un <b>.json3</b> (con colores, posiciones y estilos), sin gastar cuota. Después suelta el archivo en la página para verlo en la vista previa. Sin marcadores (en el celular, por ejemplo), el mismo código se puede copiar y pegar en la consola del navegador.</p>
+
+  <h2 id="es-limites">Limitaciones</h2>
+  <h3>De YouTube</h3>
+  <ul>
+    <li>En el navegador, el tamaño del archivo (en bits, convertido a json3 y comprimido) dividido por la duración del video en segundos debería quedar hasta 10240. Por encima el subtítulo quizá no funcione: puede aparecer, pero tardar en cargar o trabar la página del video. Es difícil llegar, pero los efectos pesados lo consiguen.</li>
+    <li>En el móvil, las pruebas indican el mismo límite de tasa del navegador, y los subtítulos con muchos efectos (transformaciones, fundidos, movimientos) pueden ni siquiera aparecer como opción.</li>
+    <li>En la TV el límite no está documentado: 310 bits/s funcionó en las pruebas y el límite estimado queda por debajo de 500 bits/s. Mira <a href="#es-tasa">aligerar el archivo</a>.</li>
+    <li>Las apps móviles ignoran el fondo: siempre muestran un rectángulo negro. Para el texto oscuro, el conversor agrega una copia clara invisible que solo muestra Android; en iOS el texto oscuro queda ilegible.</li>
+    <li>En el modo cine del PC, los subtítulos fuera del centro se alejan hacia los lados y pueden salirse del video.</li>
+    <li>Ruby, subíndice/superíndice, texto vertical y <code>\ytpack</code> solo funcionan en PC. La app de Android usa siempre el mismo tamaño de fuente.</li>
+    <li>Sombra y contorno no pueden ser transparentes (salvo <code>&amp;H222222&amp;</code>), por eso existe la opción de fundido.</li>
+    <li>En el navegador, el ancho de cada subtítulo se limita por la distancia al borde y el tamaño de la fuente sigue una configuración del servidor: los subtítulos cerca de los bordes pueden saltar de línea o moverse, y el tamaño puede cambiar sin aviso. Mira <a href="#es-player">cómo dibuja el reproductor de YouTube</a>.</li>
+  </ul>
+  <h3>De este port</h3>
+  <ul>
+    <li>.sbv y .json3 solo se leen. El .ttml y el .vtt de YouTube no tienen sombras ni la posición exacta: el .ytt rehecho a partir de él es más simple que el original.</li>
+    <li>La vista previa es una aproximación del reproductor de YouTube.</li>
+    <li>La recuperación de etiquetas es heurística: tiempos, radios y posiciones son aproximados, y efectos mezclados pueden leerse como otra etiqueta. Usa el comparador para ver dónde difiere.</li>
+    <li>En la página, en un .json3/.ytt la corrección de duplicación solo vale para la salida .srt (en la línea de comandos, <code>--corrigir-duplicacao</code> la aplica a las demás). En un .srt/.sbv con duplicación masiva vale para todas las salidas.</li>
+    <li>La prueba como smartphone, la compatibilidad por aparato y la línea de la TV siguen el README original y pocas pruebas; YouTube no documenta números para móvil ni TV.</li>
+    <li>Las opciones experimentales y la simulación del reproductor se basan en el <code>captions.js</code> de 2026 y pueden dejar de valer si YouTube cambia el reproductor.</li>
+  </ul>
+
+  <p class="tip">Poco usados y no portados: el modo "visual" de la salida .ass del original (<code>VisualizingAssDocument</code>) y la ventana de opciones de estilo. Un <code>StyleOptions.xml</code> del original se sigue leyendo, si tienes uno.</p>
+  </article>
+
+  <footer data-i18n-html="footer">Puerto en JavaScript del <a href="https://github.com/arcusmaximus/YTSubConverter">YTSubConverter</a>.<br>YTSubConverter JS 1.18.0, basado en YTSubConverter 1.6.6.</footer>
+</main>
+<script type="module" src="../../documentacao/docs.js"></script>
+</body>
+</html>

@@ -1232,8 +1232,10 @@ function urlLanguage() {
 }
 
 function pathLanguage() {
-  // A pagina estatica em ingles (/en/) abre em ingles; o seletor continua livre.
-  return location.pathname.startsWith('/en/') ? 'en' : null;
+  // As páginas estáticas por idioma (/en/, /es/, /fr/) abrem no idioma do endereço;
+  // o seletor continua livre.
+  const lang = location.pathname.split('/')[1];
+  return ['en', 'es', 'fr'].includes(lang) ? lang : null;
 }
 
 function initialLanguage() {

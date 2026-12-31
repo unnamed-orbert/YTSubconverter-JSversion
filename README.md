@@ -63,7 +63,10 @@ The page is hosted at **https://petekamusic.com.br/**: open it in the browser, n
 
 To link the page in a specific language, add `?lang=pt`, `?lang=en`, `?lang=es` or `?lang=fr` (for example
 https://petekamusic.com.br/?lang=en). Search engines find the page through `robots.txt` and `sitemap.xml` at the root;
-when adding a new page, list it in `sitemap.xml`.
+when adding a new page, list it in `sitemap.xml`. The documentation has an indexable URL per language
+(`/documentacao/`, `/en/documentation/`, `/es/documentacion/`, `/fr/documentation/`); the last three are
+generated from `documentacao/index.html` by `node documentacao/gerar-paginas-idioma.mjs`, so edit the
+documentation there and rerun the generator instead of editing the generated pages.
 
 `index.html` is a simple page: drag in an `.srt`, `.sbv` or `.ass` subtitle and download the `.ytt`
 (or `.srt`). It runs entirely in the browser using the same modules from `src/`, with no server
